@@ -1,0 +1,41 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Tests (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+      - name: gofmt
+        if: runner.os == 'Linux'
+        run: make fmt-check
+      - name: go.mod à jour (go mod tidy)
+        if: runner.os == 'Linux'
+        run: go mod tidy -diff
+      - run: go vet ./...
+      - name: go vet (GOOS=windows)
+        if: runner.os == 'Linux'
+        run: GOOS=windows go vet ./...
+      - run: go test -race ./...
+      - name: suitecheck sur l'outil d'exemple
+        shell: bash
+        run: |
+          go build -o example${{ runner.os == 'Windows' && '.exe' || '' }} ./suite/conformance/testdata/example
+          go run ./cmd/suitecheck -tool exemple -interrupt lent -- ./example${{ runner.os == 'Windows' && '.exe' || '' }}
