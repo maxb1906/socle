@@ -5,26 +5,50 @@ import (
 	"testing/fstest"
 )
 
-func TestBundle(t *testing.T) {
-	fsys := fstest.MapFS{
-		"i18n/fr.json": {Data: []byte(`{"hello":"Bonjour {name}","n":"{1} sur {2}","only_fr":"seul"}`)},
-		"i18n/en.json": {Data: []byte(`{"hello":"Hello {name}","n":"{1} of {2}"}`)},
+func TestCommonComplete(t *testing.T) {
+	if m := Default.Missing(); len(m) > 0 {
+		t.Fatalf("clés manquantes: %v", m)
 	}
-	b, err := Load(fsys, "i18n")
-	if err != nil {
+	if m := Default.FormatMismatch(); len(m) > 0 {
+		t.Fatalf("verbes fmt incohérents: %v", m)
+	}
+}
+
+func TestTAndFallback(t *testing.T) {
+	b := NewBundle()
+	fsys := fstest.MapFS{
+		"l/fr.json": {Data: []byte(`{"a":"bonjour %s","b":"seulement fr"}`)},
+		"l/nl.json": {Data: []byte(`{"a":"hallo %s"}`)},
+		"l/en.json": {Data: []byte(`{"a":"hello %s","c":"only en"}`)},
+	}
+	if err := b.Load(fsys, "l", "t"); err != nil {
 		t.Fatal(err)
 	}
-	en := b.Translator("en")
-	if en.T("hello", "name", "Max") != "Hello Max" || en.N("n", 1, 3) != "1 of 3" || en.T("only_fr") != "seul" || en.T("zz") != "zz" {
-		t.Error("T/N")
+	if got := b.T("nl", "a", "Jan"); got != "hallo Jan" {
+		t.Fatal(got)
 	}
-	if b.Translator("de").Lang() != "fr" {
-		t.Error("fallback")
+	if got := b.T("nl", "c"); got != "only en" {
+		t.Fatal("repli anglais", got)
 	}
-	if err := b.CheckComplete(); err == nil {
-		t.Error("missing key not detected")
+	if got := b.T("fr", "zz"); got != "zz" {
+		t.Fatal("clé inconnue", got)
 	}
-	if b.Catalog("en")["only_fr"] != "seul" {
-		t.Error("catalog")
+	if len(b.Missing()) != 4 { // nl:b, en:b, fr:c, nl:c
+		t.Fatalf("Missing: %v", b.Missing())
+	}
+	if err := b.Load(fstest.MapFS{"x/fr.json": {Data: []byte(`{}`)}}, "x", "x"); err == nil {
+		t.Fatal("fichier de langue manquant accepté")
+	}
+}
+
+func TestNormalize(t *testing.T) {
+	for in, want := range map[string]string{"fr-BE": "fr", "nl_BE.UTF-8": "nl", "EN": "en", "de": "", "": ""} {
+		if got := Normalize(in); got != want {
+			t.Errorf("%q→%q", in, got)
+		}
+	}
+	t.Setenv("CASSE_LANG", "nl-BE")
+	if Detect() != "nl" {
+		t.Fatal("CASSE_LANG ignoré")
 	}
 }

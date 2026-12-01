@@ -15,7 +15,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/maxb1906/socle/suite/conformance"
+	"github.com/maxb1906/socle/v2/suite/conformance"
 )
 
 func main() {

@@ -36,7 +36,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/maxb1906/socle/suite"
+	"github.com/maxb1906/socle/v2/suite"
 )
 
 // Options décrit l'outil à vérifier.

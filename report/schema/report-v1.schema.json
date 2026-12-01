@@ -1,0 +1,74 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://suites.local/schema/report-v1.json",
+  "title": "Rapport commun des suites Casse / Géomètre / Établi",
+  "type": "object",
+  "required": ["$schema", "schema_version", "suite", "tool", "tool_version", "language", "title", "host", "started_at", "finished_at", "findings"],
+  "properties": {
+    "$schema": {"type": "string"},
+    "schema_version": {"type": "string", "pattern": "^1\\.[0-9]+$"},
+    "suite": {"type": "string"},
+    "tool": {"type": "string"},
+    "tool_version": {"type": "string"},
+    "language": {"type": "string", "enum": ["fr", "nl", "en"]},
+    "title": {"type": "string"},
+    "host": {
+      "type": "object",
+      "required": ["name", "os", "elevated"],
+      "properties": {
+        "name": {"type": "string"}, "os": {"type": "string"},
+        "user": {"type": "string"}, "elevated": {"type": "boolean"}
+      }
+    },
+    "started_at": {"type": "string", "format": "date-time"},
+    "finished_at": {"type": "string", "format": "date-time"},
+    "findings": {"type": "array", "items": {"$ref": "#/$defs/finding"}},
+    "sections": {"type": "array", "items": {"$ref": "#/$defs/section"}},
+    "actions": {"type": "array", "items": {"$ref": "#/$defs/action"}},
+    "limits": {"type": "array", "items": {"type": "string"}},
+    "databases": {
+      "type": "array",
+      "items": {"type": "object", "required": ["name", "version"],
+        "properties": {"name": {"type": "string"}, "version": {"type": "string"}, "license": {"type": "string"}}}
+    },
+    "data": {},
+    "children": {"type": "array", "items": {"$ref": "#"}}
+  },
+  "$defs": {
+    "finding": {
+      "type": "object",
+      "required": ["code", "severity", "title"],
+      "properties": {
+        "code": {"type": "string"},
+        "severity": {"type": "string", "enum": ["ok", "info", "warning", "problem", "critical"]},
+        "title": {"type": "string"}, "detail": {"type": "string"},
+        "remediation": {"type": "string"}, "subject": {"type": "string"},
+        "evidence": {"type": "object", "additionalProperties": {"type": "string"}},
+        "source": {"type": "string"}, "needs_admin": {"type": "boolean"}
+      }
+    },
+    "section": {
+      "type": "object",
+      "required": ["id", "title"],
+      "properties": {
+        "id": {"type": "string"}, "title": {"type": "string"}, "text": {"type": "string"},
+        "kv": {"type": "array", "items": {"type": "array", "items": {"type": "string"}}},
+        "tables": {"type": "array", "items": {"type": "object", "required": ["columns", "rows"],
+          "properties": {"columns": {"type": "array", "items": {"type": "string"}},
+            "rows": {"type": "array", "items": {"type": "array", "items": {"type": "string"}}}}}},
+        "children": {"type": "array", "items": {"$ref": "#/$defs/section"}}
+      }
+    },
+    "action": {
+      "type": "object",
+      "required": ["time", "tool", "plan", "action", "phase"],
+      "properties": {
+        "time": {"type": "string", "format": "date-time"}, "tool": {"type": "string"},
+        "plan": {"type": "string"}, "action": {"type": "string"},
+        "phase": {"type": "string", "enum": ["simulated", "refused", "confirmed", "backup", "done", "failed", "skipped"]},
+        "target": {"type": "string"}, "detail": {"type": "string"}, "error": {"type": "string"},
+        "backups": {"type": "array", "items": {"type": "string"}}
+      }
+    }
+  }
+}

@@ -1,0 +1,51 @@
+version: "2"
+run:
+  timeout: 10m
+  build-tags: [desktop, production]
+linters:
+  default: standard
+  enable:
+    - bodyclose
+    - errorlint
+    - gosec
+    - nilerr
+    - unconvert
+  settings:
+    gosec:
+      excludes:
+        - G104 # erreurs ignorées volontairement (Close sur lecture)
+        - G115 # conversions d'entiers : vérifiées au cas par cas dans les décodeurs binaires
+        - G204 # exec de commandes système connues (sc, tesseract)
+        - G301
+        - G302
+        - G304 # lecture de fichiers choisis par l'utilisateur : c'est la fonction de l'outil
+        - G306
+        - G402 # TLS sans vérification : sondes de diagnostic explicites (IPPS, SMTP), jamais pour des données
+        - G103 # unsafe : API Windows
+        - G117
+        - G602
+    errcheck:
+      exclude-functions:
+        - (io.Closer).Close
+        - (*os.File).Close
+        - fmt.Fprint
+        - fmt.Fprintf
+        - fmt.Fprintln
+        - golang.org/x/sys/windows.CloseHandle
+        - golang.org/x/sys/windows.CloseServiceHandle
+        - (*golang.org/x/sys/windows/svc/mgr.Service).Close
+        - (golang.org/x/sys/windows/registry.Key).Close
+        - (*golang.org/x/sys/windows.LazyProc).Call
+        - (golang.org/x/sys/windows.DevInfo).Close
+        - (golang.org/x/sys/windows.Token).Close
+  exclusions:
+    generated: lax
+    rules:
+      - path: _test\.go
+        linters: [gosec, errcheck]
+      - path: third_party/
+        linters: [gosec, errcheck, staticcheck, unused, govet, ineffassign, misspell, errorlint]
+      - path: tools/
+        linters: [gosec, errcheck]
+formatters:
+  enable: [gofmt]
