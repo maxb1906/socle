@@ -6,7 +6,7 @@ import (
 	"strconv"
 	"strings"
 
-	"golang.org/x/sys/windows/registry"
+	"github.com/maxb1906/socle/v2/winlite/registry"
 )
 
 // osName renvoie par exemple « Windows 11 Pro 24H2 (26100) ».

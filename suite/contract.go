@@ -1,27 +1,54 @@
-// Package suite implémente le contrat « suite » v1 : la seule surface que la
-// console Géomètre connaît d'un outil (Arpent, Aplomb, Jalon, Relevé,
-// Cadastre, Rodage, Tamis, Scellé, Trousseau).
+// Package suite implémente le contrat « suite » v2 : la seule surface que les
+// consoles Géomètre (audit), Casse (dépannage) et Établi (intervention)
+// connaissent d'un outil. Voir CONTRACT.md.
 //
 // Un outil expose deux commandes :
 //
 //	<outil> suite info --json
 //	<outil> suite run --profile <id> --out <dossier> --data <dossier>
-//	                  --lang fr|en --report-lang fr|en
+//	                  --lang fr|nl|en --report-lang fr|nl|en
 //	                  [--params params.json] [--deadline 600s] --events ndjson
 //
 // Main analyse ces arguments, applique les règles du contrat (aucune
 // interface, événements NDJSON sur la sortie standard, rien en dehors de
-// --out et --data, délai respecté, codes de sortie 0 à 4) et écrit
+// --out et --data, délai respecté, codes de sortie 0 à 8) et écrit
 // result.json ; l'outil ne fournit que son manifeste et sa fonction Run.
 package suite
 
 import (
 	"encoding/json"
+	"errors"
 	"time"
 )
 
 // ContractVersion est la version du contrat implémentée par ce paquet.
-const ContractVersion = "1"
+const ContractVersion = "2"
+
+// AcceptedContracts liste les versions de contrat qu'une console sait lire
+// (compatibilité v1 le temps de la migration des outils).
+var AcceptedContracts = []string{"1", "2"}
+
+// ContractAccepted indique si une version de contrat est lisible par la console.
+func ContractAccepted(v string) bool {
+	for _, a := range AcceptedContracts {
+		if a == v {
+			return true
+		}
+	}
+	return false
+}
+
+// Languages liste les langues du contrat v2 (interface et rapports).
+var Languages = []string{"fr", "nl", "en"}
+
+// ValidLang indique une langue du contrat.
+func ValidLang(l string) bool { return l == "fr" || l == "nl" || l == "en" }
+
+// TicketMin et TicketMax bornent le résumé « ticket » de result.json.
+const (
+	TicketMin = 5
+	TicketMax = 10
+)
 
 // ResultFile est le nom de l'enveloppe commune écrite dans --out.
 const ResultFile = "result.json"
@@ -30,14 +57,21 @@ const ResultFile = "result.json"
 // dans le rapport natif de l'outil).
 const MaxFindings = 20
 
-// Codes de sortie, alignés sur Jalon.
+// Codes de sortie uniques des trois suites (contrat v2).
 const (
 	ExitOK          = 0 // aucun problème
 	ExitWarn        = 1 // avertissements
-	ExitFail        = 2 // problèmes critiques
-	ExitError       = 3 // erreur d'utilisation ou d'exécution
-	ExitInterrupted = 4 // interrompu (délai ou annulation)
+	ExitFail        = 2 // problèmes / non conforme
+	ExitError       = 3 // erreur d'exécution
+	ExitInterrupted = 4 // interrompu (délai, annulation pendant l'exécution)
+	ExitNoRights    = 5 // droits insuffisants
+	ExitRefused     = 6 // action refusée (confirmation non donnée)
+	ExitUsage       = 7 // mauvaise utilisation (arguments)
+	ExitReboot      = 8 // redémarrage requis
 )
+
+// ExitMax est le plus grand code de sortie du contrat.
+const ExitMax = ExitReboot
 
 // Status est le statut global d'une exécution.
 type Status string
@@ -48,12 +82,14 @@ const (
 	StatusFail    Status = "fail"
 	StatusPartial Status = "partial" // résultat partiel (délai, annulation)
 	StatusError   Status = "error"   // l'outil n'a pas pu s'exécuter
+	StatusDenied  Status = "denied"  // droits insuffisants (v2)
+	StatusRefused Status = "refused" // confirmation non donnée (v2)
 )
 
 // Valid indique si le statut fait partie du contrat.
 func (s Status) Valid() bool {
 	switch s {
-	case StatusOK, StatusWarn, StatusFail, StatusPartial, StatusError:
+	case StatusOK, StatusWarn, StatusFail, StatusPartial, StatusError, StatusDenied, StatusRefused:
 		return true
 	}
 	return false
@@ -70,10 +106,14 @@ func (s Status) Rank() int {
 		return 2
 	case StatusFail:
 		return 3
-	case StatusError:
+	case StatusRefused:
 		return 4
+	case StatusDenied:
+		return 5
+	case StatusError:
+		return 6
 	}
-	return 5
+	return 7
 }
 
 // ExitCode renvoie le code de sortie correspondant au statut.
@@ -87,8 +127,32 @@ func (s Status) ExitCode() int {
 		return ExitFail
 	case StatusPartial:
 		return ExitInterrupted
+	case StatusDenied:
+		return ExitNoRights
+	case StatusRefused:
+		return ExitRefused
 	}
 	return ExitError
+}
+
+// StatusForExit renvoie le statut correspondant à un code de sortie
+// (console : outil qui n'a pas écrit result.json).
+func StatusForExit(code int) Status {
+	switch code {
+	case ExitOK, ExitReboot:
+		return StatusOK
+	case ExitWarn:
+		return StatusWarn
+	case ExitFail:
+		return StatusFail
+	case ExitInterrupted:
+		return StatusPartial
+	case ExitNoRights:
+		return StatusDenied
+	case ExitRefused:
+		return StatusRefused
+	}
+	return StatusError
 }
 
 // Severity est la sévérité d'un point d'attention.
@@ -149,18 +213,27 @@ const (
 // Valid indique si la valeur fait partie du contrat.
 func (a Admin) Valid() bool { return a == AdminNo || a == AdminRecommended || a == AdminRequired }
 
-// Text est un texte pré-rendu en français et en anglais.
+// Text est un texte pré-rendu en français, néerlandais et anglais. FR et EN
+// sont obligatoires ; NL est facultatif (repli sur l'anglais, puis le
+// français) tant que les catalogues d'un outil ne sont pas traduits.
 type Text struct {
 	FR string `json:"fr"`
+	NL string `json:"nl,omitempty"`
 	EN string `json:"en"`
 }
 
-// T construit un Text.
+// T construit un Text français/anglais.
 func T(fr, en string) Text { return Text{FR: fr, EN: en} }
 
-// In rend le texte dans la langue demandée (repli sur l'autre langue).
+// T3 construit un Text dans les trois langues.
+func T3(fr, nl, en string) Text { return Text{FR: fr, NL: nl, EN: en} }
+
+// In rend le texte dans la langue demandée (nl → en → fr ; en → fr).
 func (t Text) In(lang string) string {
-	if lang == "en" && t.EN != "" {
+	if lang == "nl" && t.NL != "" {
+		return t.NL
+	}
+	if (lang == "en" || lang == "nl") && t.EN != "" {
 		return t.EN
 	}
 	if t.FR != "" {
@@ -169,8 +242,8 @@ func (t Text) In(lang string) string {
 	return t.EN
 }
 
-// IsZero indique un texte vide dans les deux langues.
-func (t Text) IsZero() bool { return t.FR == "" && t.EN == "" }
+// IsZero indique un texte vide dans toutes les langues.
+func (t Text) IsZero() bool { return t.FR == "" && t.EN == "" && t.NL == "" }
 
 // Profile est un profil d'exécution annoncé par le manifeste.
 type Profile struct {
@@ -290,6 +363,40 @@ const (
 	KindAttachment = "attachment"
 )
 
+// Phases d'une action du journal (garde-fou d'écriture, socle/safety).
+const (
+	PhaseSimulated = "simulated"
+	PhaseRefused   = "refused"
+	PhaseConfirmed = "confirmed"
+	PhaseBackup    = "backup"
+	PhaseDone      = "done"
+	PhaseFailed    = "failed"
+)
+
+// Action est une entrée du journal des actions effectuées (contrat v2,
+// repris du journal de socle/safety) : ce que l'outil a modifié, simulé ou
+// refusé, avec les sauvegardes faites avant.
+type Action struct {
+	Time    time.Time `json:"time"`
+	Tool    string    `json:"tool"`
+	Plan    string    `json:"plan"`
+	Action  string    `json:"action"`
+	Phase   string    `json:"phase"` // simulated, refused, confirmed, backup, done, failed
+	Target  string    `json:"target,omitempty"`
+	Detail  string    `json:"detail,omitempty"`
+	Error   string    `json:"error,omitempty"`
+	Backups []string  `json:"backups,omitempty"`
+}
+
+// ValidPhase indique une phase d'action connue.
+func ValidPhase(p string) bool {
+	switch p {
+	case PhaseSimulated, PhaseRefused, PhaseConfirmed, PhaseBackup, PhaseDone, PhaseFailed:
+		return true
+	}
+	return false
+}
+
 // Result est l'enveloppe commune écrite dans --out/result.json.
 type Result struct {
 	Contract  string     `json:"contract"`
@@ -307,8 +414,26 @@ type Result struct {
 	Findings  []Finding  `json:"findings"`
 	Gaps      []Gap      `json:"gaps"`
 	Artifacts []Artifact `json:"artifacts"`
+	// Journal : actions effectuées (v2) ; [] pour un outil en lecture seule.
+	Journal []Action `json:"journal"`
+	// Ticket : résumé de 5 à 10 lignes à coller dans un ticket, dans la
+	// langue du rapport (v2).
+	Ticket []string `json:"ticket"`
+	// RebootRequired : l'opération exige un redémarrage (code 8 si le
+	// statut est ok ou warn).
+	RebootRequired bool `json:"reboot_required,omitempty"`
 	// Extra porte des données propres à l'outil, ignorées par la console.
 	Extra json.RawMessage `json:"extra,omitempty"`
+}
+
+// ExitCode renvoie le code de sortie du résultat : celui du statut, ou 8
+// (redémarrage requis) si le statut est ok ou warn et qu'un redémarrage est
+// demandé. Un échec reste visible même si un redémarrage est aussi requis.
+func (r *Result) ExitCode() int {
+	if r.RebootRequired && (r.Status == StatusOK || r.Status == StatusWarn) {
+		return ExitReboot
+	}
+	return r.Status.ExitCode()
 }
 
 // Request est une demande d'exécution analysée par Main.
@@ -316,8 +441,8 @@ type Request struct {
 	Profile    string
 	Out        string // dossier de sortie (absolu, créé)
 	Data       string // dossier de données de l'outil (absolu, créé)
-	Lang       string // fr | en
-	ReportLang string // fr | en
+	Lang       string // fr | nl | en
+	ReportLang string // fr | nl | en
 	Params     map[string]any
 	Deadline   time.Duration // 0 : pas de délai
 	RunID      string
@@ -438,3 +563,10 @@ func trimSpace(s string) string {
 	}
 	return s[i:j]
 }
+
+// Erreurs typées qu'un outil peut renvoyer de Run (enveloppées ou non) :
+// ErrDenied donne le statut « denied » (code 5), ErrRefused « refused » (code 6).
+var (
+	ErrDenied  = errors.New("droits insuffisants / insufficient rights")
+	ErrRefused = errors.New("action refusée / action refused")
+)

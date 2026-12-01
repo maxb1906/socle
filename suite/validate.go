@@ -47,7 +47,7 @@ func (c *checker) err() error {
 // ValidateManifest vérifie un manifeste « suite info ».
 func ValidateManifest(m *Manifest) error {
 	c := &checker{}
-	c.check(m.Contract == ContractVersion, "contract: %q, expected %q", m.Contract, ContractVersion)
+	c.check(ContractAccepted(m.Contract), "contract: %q not accepted", m.Contract)
 	c.check(reToolName.MatchString(m.Tool), "tool: invalid name %q", m.Tool)
 	c.check(m.Version != "", "version: empty")
 	c.check(m.Arch != "", "arch: empty")
@@ -69,7 +69,7 @@ func ValidateManifest(m *Manifest) error {
 // ValidateResult vérifie une enveloppe result.json.
 func ValidateResult(r *Result) error {
 	c := &checker{}
-	c.check(r.Contract == ContractVersion, "contract: %q, expected %q", r.Contract, ContractVersion)
+	c.check(ContractAccepted(r.Contract), "contract: %q not accepted", r.Contract)
 	c.check(reToolName.MatchString(r.Tool), "tool: invalid name %q", r.Tool)
 	c.check(r.Version != "", "version: empty")
 	c.check(r.RunID != "", "run_id: empty")
@@ -112,6 +112,20 @@ func ValidateResult(r *Result) error {
 			c.check(false, "artifacts[%d].kind: invalid %q", i, a.Kind)
 		}
 	}
+	if r.Contract != "1" {
+		c.check(r.Journal != nil, "journal: missing (use [])")
+		for i, a := range r.Journal {
+			c.check(a.Action != "", "journal[%d].action: empty", i)
+			c.check(ValidPhase(a.Phase), "journal[%d].phase: invalid %q", i, a.Phase)
+			c.check(!a.Time.IsZero(), "journal[%d].time: empty", i)
+		}
+		c.check(len(r.Ticket) >= TicketMin && len(r.Ticket) <= TicketMax, "ticket: %d lines, expected %d-%d", len(r.Ticket), TicketMin, TicketMax)
+		for i, l := range r.Ticket {
+			c.check(!strings.ContainsAny(l, "\r\n"), "ticket[%d]: line break inside a line", i)
+		}
+	} else {
+		c.check(r.Status != StatusDenied && r.Status != StatusRefused, "status: %q requires contract 2", r.Status)
+	}
 	if len(r.Extra) > 0 {
 		c.check(json.Valid(r.Extra), "extra: invalid JSON")
 	}
@@ -142,7 +156,7 @@ func ValidateEvent(e *Event) error {
 		}
 	case EvEnd:
 		c.check(e.Status.Valid(), "end: invalid status %q", e.Status)
-		c.check(e.Exit != nil && *e.Exit >= 0 && *e.Exit <= 4, "end: exit must be 0-4")
+		c.check(e.Exit != nil && *e.Exit >= 0 && *e.Exit <= ExitMax, "end: exit must be 0-8")
 	default:
 		c.check(false, "type: unknown %q", e.Type)
 	}

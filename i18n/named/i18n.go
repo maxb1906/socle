@@ -1,7 +1,12 @@
-// Package i18n est le module de traduction commun à la suite (jusqu'ici
-// copié entre Arpent, Aplomb et Jalon) : catalogues JSON par langue
-// (<langue>.json, clé → texte), variables {nom} ou {1}, {2}…, repli sur le
-// français pour une clé absente.
+// Package named est la forme « variables nommées » des catalogues de
+// traduction (Géomètre, Arpent, Aplomb, Jalon, Établi) : catalogues JSON par
+// langue (<langue>.json, clé → texte), variables {nom} ou {1}, {2}…, repli sur
+// le français pour une clé absente. Les outils de forme « Casse » (variables
+// fmt) utilisent le paquet parent i18n.
+//
+// Deux façons de charger : Load (tous les <langue>.json d'un dossier) et New
+// (plusieurs sources superposées, chacune avec fr.json, en.json et, si
+// présent, nl.json).
 package named
 
 import (
@@ -9,10 +14,35 @@ import (
 	"fmt"
 	"io/fs"
 	"path"
+	"regexp"
 	"sort"
 	"strconv"
 	"strings"
+
+	"github.com/maxb1906/socle/v2/suite"
 )
+
+// Langues du contrat v2.
+const (
+	FR = "fr"
+	NL = "nl"
+	EN = "en"
+)
+
+// Langs liste les langues du contrat v2, dans l'ordre d'affichage.
+var Langs = []string{FR, NL, EN}
+
+// Normalize ramène une langue à fr, nl ou en (fr par défaut).
+func Normalize(lang string) string {
+	l := strings.ToLower(strings.TrimSpace(lang))
+	switch {
+	case strings.HasPrefix(l, "en"):
+		return EN
+	case strings.HasPrefix(l, "nl"):
+		return NL
+	}
+	return FR
+}
 
 // Fallback est la langue utilisée quand une clé manque dans la langue demandée.
 const Fallback = "fr"
@@ -56,8 +86,8 @@ func (b *Bundle) Languages() []string {
 	return langs
 }
 
-// Has indique si la langue lang est disponible.
-func (b *Bundle) Has(lang string) bool {
+// HasLang indique si la langue lang est disponible.
+func (b *Bundle) HasLang(lang string) bool {
 	_, ok := b.catalogs[lang]
 	return ok
 }
@@ -74,7 +104,7 @@ func (b *Bundle) Keys(lang string) []string {
 
 // Translator renvoie un traducteur pour lang (langue de repli si absente).
 func (b *Bundle) Translator(lang string) *Translator {
-	if !b.Has(lang) {
+	if !b.HasLang(lang) {
 		lang = Fallback
 	}
 	return &Translator{bundle: b, lang: lang}
@@ -199,4 +229,131 @@ func sameVars(a, b string) bool {
 		}
 	}
 	return true
+}
+
+// New superpose des catalogues : chaque source contient fr.json et en.json
+// (et nl.json s'il existe) à sa racine ; une clé d'une source suivante
+// remplace la précédente.
+func New(sources ...fs.FS) (*Bundle, error) {
+	b := &Bundle{catalogs: map[string]map[string]string{FR: {}, EN: {}}}
+	for _, src := range sources {
+		for _, lang := range Langs {
+			data, err := fs.ReadFile(src, lang+".json")
+			if err != nil {
+				if lang == NL {
+					continue
+				}
+				return nil, fmt.Errorf("catalogue %s : %w", lang, err)
+			}
+			m := map[string]string{}
+			if err := json.Unmarshal(data, &m); err != nil {
+				return nil, fmt.Errorf("catalogue %s : %w", lang, err)
+			}
+			if b.catalogs[lang] == nil {
+				b.catalogs[lang] = map[string]string{}
+			}
+			for k, v := range m {
+				b.catalogs[lang][k] = v
+			}
+		}
+	}
+	return b, nil
+}
+
+// MustNew est New qui panique en cas d'erreur (catalogues embarqués).
+func MustNew(sources ...fs.FS) *Bundle {
+	b, err := New(sources...)
+	if err != nil {
+		panic(err)
+	}
+	return b
+}
+
+// Sub renvoie un fs.FS pointant sur un sous-dossier (aide pour les embed).
+func Sub(fsys fs.FS, dir string) fs.FS {
+	s, err := fs.Sub(fsys, path.Clean(dir))
+	if err != nil {
+		panic(err)
+	}
+	return s
+}
+
+// T traduit une clé sans variable.
+func (b *Bundle) T(lang, key string) string { return b.Tf(lang, key) }
+
+// Tf traduit une clé et remplace les variables, passées par paires
+// nom, valeur : Tf("fr", "boot.slow", "nom", "Spooler", "s", 12).
+func (b *Bundle) Tf(lang, key string, kv ...any) string {
+	lang = Normalize(lang)
+	msg, ok := b.catalogs[lang][key]
+	if !ok {
+		msg, ok = b.catalogs[FR][key]
+	}
+	if !ok {
+		msg = key
+	}
+	return Format(msg, Pairs(kv...))
+}
+
+// Text rend une clé dans les trois langues du contrat.
+func (b *Bundle) Text(key string, kv ...any) suite.Text {
+	return suite.Text{FR: b.Tf(FR, key, kv...), NL: b.Tf(NL, key, kv...), EN: b.Tf(EN, key, kv...)}
+}
+
+// Messages renvoie le catalogue complet d'une langue (pour le front),
+// complété par le français.
+func (b *Bundle) Messages(lang string) map[string]string { return b.Catalog(Normalize(lang)) }
+
+// Has indique si la clé existe en français.
+func (b *Bundle) Has(key string) bool {
+	_, ok := b.catalogs[FR][key]
+	return ok
+}
+
+// Pairs convertit une liste nom, valeur, nom, valeur… en table.
+func Pairs(kv ...any) map[string]string {
+	m := make(map[string]string, len(kv)/2)
+	for i := 0; i+1 < len(kv); i += 2 {
+		m[fmt.Sprint(kv[i])] = fmt.Sprint(kv[i+1])
+	}
+	return m
+}
+
+var varRe = regexp.MustCompile(`\{([A-Za-z0-9_.]+)\}`)
+
+// Format remplace les {variables} d'un gabarit. Une variable inconnue est
+// laissée telle quelle.
+func Format(tpl string, vars map[string]string) string {
+	if len(vars) == 0 || !strings.Contains(tpl, "{") {
+		return tpl
+	}
+	return varRe.ReplaceAllStringFunc(tpl, func(m string) string {
+		if v, ok := vars[m[1:len(m)-1]]; ok {
+			return v
+		}
+		return m
+	})
+}
+
+// Vars renvoie les variables présentes dans un gabarit, triées.
+func Vars(tpl string) []string {
+	set := map[string]bool{}
+	for _, m := range varRe.FindAllStringSubmatch(tpl, -1) {
+		set[m[1]] = true
+	}
+	out := make([]string, 0, len(set))
+	for k := range set {
+		out = append(out, k)
+	}
+	sort.Strings(out)
+	return out
+}
+
+// Problems liste les écarts entre langues (clé absente, variables
+// différentes) ; vide si les catalogues sont complets.
+func (b *Bundle) Problems() []string {
+	if err := b.CheckComplete(); err != nil {
+		return strings.Split(strings.TrimPrefix(err.Error(), "i18n: "), "; ")
+	}
+	return nil
 }

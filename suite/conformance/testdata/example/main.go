@@ -43,7 +43,7 @@ var tool = suite.ToolFunc{
 		f := suite.Finding{ID: "EX-001", Severity: suite.SevMedium, Title: suite.T("Exemple", "Example")}
 		em.Finding(f)
 		em.Progress(100)
-		return &suite.Result{Summary: suite.T("Un point moyen.", "One medium finding."), Findings: []suite.Finding{f}}, nil
+		return &suite.Result{Summary: suite.T3("Un point moyen.", "Eén middelmatig punt.", "One medium finding."), Findings: []suite.Finding{f}}, nil
 	},
 }
 

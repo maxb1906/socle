@@ -1,4 +1,4 @@
-// Commande suitecheck : kit de conformité du contrat suite v1 en ligne de
+// Commande suitecheck : kit de conformité du contrat suite v2 en ligne de
 // commande, pour la CI Windows des outils et pour Géomètre.
 //
 //	suitecheck [-tool aplomb] [-profile rapide,…] [-params p.json] [-deadline 5m]

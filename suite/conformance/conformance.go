@@ -1,10 +1,14 @@
-// Package conformance est le kit de conformité du contrat suite v1 : il
-// exécute un outil comme le fera la console Géomètre et vérifie
+// Package conformance est le kit de conformité du contrat suite v2 : il
+// exécute un outil comme le font les consoles (Géomètre, Casse, Établi) et
+// vérifie
 //
 //   - le manifeste de « suite info --json » ;
 //   - le flux NDJSON de « suite run » (chaque ligne, start en premier, end en dernier) ;
-//   - result.json (schéma, outil, cohérence statut / code de sortie, artefacts et SHA-256) ;
-//   - les codes de sortie (0 à 4, 3 pour une erreur d'utilisation) ;
+//   - result.json v2 (schéma, outil, cohérence statut / code de sortie,
+//     artefacts et SHA-256, journal des actions, résumé ticket de 5 à 10 lignes) ;
+//   - les codes de sortie (0 à 8, 7 pour une erreur d'utilisation) ;
+//   - les langues du contrat : l'exécution se fait en --lang nl, le
+//     résumé doit exister en français, néerlandais et anglais ;
 //   - aucune écriture hors --out et --data : HOME, APPDATA, LOCALAPPDATA,
 //     ProgramData, TEMP et le dossier courant sont redirigés vers un bac à
 //     sable qui doit rester vide, et le dossier de l'exe ne doit pas changer ;
@@ -16,7 +20,7 @@
 //	exe := conformance.Build(t, ".", "")
 //	conformance.Test(t, conformance.Options{Command: []string{exe}, Tool: "aplomb"})
 //
-// ou en ligne de commande (CI Windows) : go run github.com/maxb1906/socle/cmd/suitecheck -tool aplomb -- aplomb.exe
+// ou en ligne de commande (CI Windows) : go run github.com/maxb1906/socle/v2/cmd/suitecheck -tool aplomb -- aplomb.exe
 package conformance
 
 import (
@@ -179,7 +183,7 @@ func Run(o Options) (*Report, error) {
 	}
 	r.Manifest, r.Tool, r.Version = m, m.Tool, m.Version
 
-	// 2. Erreurs d'utilisation : code 3.
+	// 2. Erreurs d'utilisation : code 7.
 	checkUsage(r, o)
 
 	// 3. Profils.
@@ -256,6 +260,7 @@ func checkInfo(r *Report, o Options) *suite.Manifest {
 	}
 	r.add("info:json", true, "")
 	r.add("info:manifest", suite.ValidateManifest(&m) == nil, "%v", suite.ValidateManifest(&m))
+	r.add("info:contract-v2", m.Contract == suite.ContractVersion, "contract %q, expected %q", m.Contract, suite.ContractVersion)
 	if o.Tool != "" {
 		r.add("info:tool", m.Tool == o.Tool, "tool %q, expected %q", m.Tool, o.Tool)
 	}
@@ -279,6 +284,7 @@ func checkUsage(r *Report, o Options) {
 		"usage:unknown-profile": {"run", "--profile", "does-not-exist", "--out", sb.out, "--data", sb.data},
 		"usage:missing-out":     {"run", "--profile", r.Manifest.Profiles[0].ID, "--data", sb.data},
 		"usage:bad-lang":        {"run", "--profile", r.Manifest.Profiles[0].ID, "--out", sb.out, "--data", sb.data, "--lang", "xx"},
+		"usage:bad-flag":        {"run", "--profile", r.Manifest.Profiles[0].ID, "--out", sb.out, "--data", sb.data, "--no-such-flag"},
 	}
 	names := make([]string, 0, len(cases))
 	for n := range cases {
@@ -292,7 +298,7 @@ func checkUsage(r *Report, o Options) {
 		cmd.Stdout, cmd.Stderr = &stdout, &stderr
 		err := cmd.Run()
 		cancel()
-		r.add(name, exitCode(err) == suite.ExitError, "exit %d, expected %d", exitCode(err), suite.ExitError)
+		r.add(name, exitCode(err) == suite.ExitUsage, "exit %d, expected %d", exitCode(err), suite.ExitUsage)
 	}
 }
 
@@ -308,7 +314,7 @@ func checkRun(r *Report, o Options, m *suite.Manifest, profile string, deadline 
 	}
 	defer sb.remove()
 	args := []string{"run", "--profile", profile, "--out", sb.out, "--data", sb.data,
-		"--lang", "fr", "--report-lang", "en", "--deadline", deadline.String(), "--events", "ndjson", "--run-id", "conformance"}
+		"--lang", "nl", "--report-lang", "nl", "--deadline", deadline.String(), "--events", "ndjson", "--run-id", "conformance"}
 	if len(o.Params) > 0 {
 		b, _ := json.Marshal(o.Params)
 		p := filepath.Join(sb.root, "params.json")
@@ -332,7 +338,7 @@ func checkRun(r *Report, o Options, m *suite.Manifest, profile string, deadline 
 		o.Log("%s stderr: %s", pre, s)
 	}
 	r.add(pre+":terminates", ctx.Err() == nil, "killed after %s (window left open, or deadline ignored?)", elapsed)
-	r.add(pre+":exit-range", code >= 0 && code <= 4, "exit %d", code)
+	r.add(pre+":exit-range", code >= 0 && code <= suite.ExitMax && code != suite.ExitUsage, "exit %d", code)
 	if interrupt {
 		r.add(pre+":exit-4", code == suite.ExitInterrupted || code == suite.ExitOK || code == suite.ExitWarn || code == suite.ExitFail,
 			"exit %d (expected 4, or 0-2 if the profile finished within %s)", code, deadline)
@@ -374,7 +380,12 @@ func checkRun(r *Report, o Options, m *suite.Manifest, profile string, deadline 
 	}
 	r.add(pre+":result-tool", res.Tool == m.Tool && res.Version == m.Version && res.Profile == profile && res.RunID == "conformance",
 		"tool %q version %q profile %q run_id %q", res.Tool, res.Version, res.Profile, res.RunID)
-	r.add(pre+":status-exit", res.Status.ExitCode() == code, "status %q gives %d, process exit %d", res.Status, res.Status.ExitCode(), code)
+	r.add(pre+":status-exit", res.ExitCode() == code, "status %q gives %d, process exit %d", res.Status, res.ExitCode(), code)
+	r.add(pre+":contract-v2", res.Contract == suite.ContractVersion, "contract %q, expected %q", res.Contract, suite.ContractVersion)
+	r.add(pre+":journal", res.Journal != nil, "journal missing")
+	r.add(pre+":ticket", len(res.Ticket) >= suite.TicketMin && len(res.Ticket) <= suite.TicketMax, "%d ticket lines", len(res.Ticket))
+	r.add(pre+":summary-nl", res.Summary.NL != "" || res.Status == suite.StatusPartial || res.Status == suite.StatusError,
+		"summary has no Dutch text (--lang nl)")
 	if interrupt && code == suite.ExitInterrupted {
 		r.add(pre+":partial", res.Status == suite.StatusPartial, "status %q", res.Status)
 	}

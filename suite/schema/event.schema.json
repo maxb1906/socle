@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/maxb1906/socle/suite/schema/event.schema.json",
-  "title": "Événement NDJSON de « suite run » — contrat suite v1",
+  "title": "Événement NDJSON de « suite run » — contrat suite v2",
   "type": "object",
   "required": ["type", "ts"],
   "properties": {
@@ -14,6 +14,6 @@
     {"if": {"properties": {"type": {"const": "progress"}}}, "then": {"required": ["pct"], "properties": {"pct": {"type": "integer", "minimum": 0, "maximum": 100}}}},
     {"if": {"properties": {"type": {"const": "log"}}}, "then": {"required": ["level", "msg"], "properties": {"level": {"enum": ["debug", "info", "warn", "error"]}}}},
     {"if": {"properties": {"type": {"const": "finding"}}}, "then": {"required": ["finding"]}},
-    {"if": {"properties": {"type": {"const": "end"}}}, "then": {"required": ["status", "exit"], "properties": {"status": {"enum": ["ok", "warn", "fail", "partial", "error"]}, "exit": {"type": "integer", "minimum": 0, "maximum": 4}}}}
+    {"if": {"properties": {"type": {"const": "end"}}}, "then": {"required": ["status", "exit"], "properties": {"status": {"enum": ["ok", "warn", "fail", "partial", "error", "denied", "refused"]}, "exit": {"type": "integer", "minimum": 0, "maximum": 8}}}}
   ]
 }

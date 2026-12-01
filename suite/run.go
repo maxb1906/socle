@@ -74,8 +74,8 @@ func MainWith(args []string, t Tool, stdout, stderr io.Writer, o Options) int {
 		o.Now = time.Now
 	}
 	if len(args) == 0 {
-		fmt.Fprintln(stderr, "usage: suite info --json | suite run --profile <id> --out <dir> --data <dir> [--lang fr|en] [--report-lang fr|en] [--params file.json] [--deadline 600s] [--events ndjson]")
-		return ExitError
+		fmt.Fprintln(stderr, "usage: suite info --json | suite run --profile <id> --out <dir> --data <dir> [--lang fr|nl|en] [--report-lang fr|nl|en] [--params file.json] [--deadline 600s] [--events ndjson]")
+		return ExitUsage
 	}
 	switch args[0] {
 	case "info":
@@ -83,11 +83,11 @@ func MainWith(args []string, t Tool, stdout, stderr io.Writer, o Options) int {
 	case "run":
 		return cmdRun(args[1:], t, stdout, stderr, o)
 	case "help", "-h", "--help":
-		fmt.Fprintln(stdout, "suite info --json | suite run --profile <id> --out <dir> --data <dir> [--lang fr|en] [--report-lang fr|en] [--params file.json] [--deadline 600s] [--events ndjson]")
+		fmt.Fprintln(stdout, "suite info --json | suite run --profile <id> --out <dir> --data <dir> [--lang fr|nl|en] [--report-lang fr|nl|en] [--params file.json] [--deadline 600s] [--events ndjson]")
 		return ExitOK
 	}
 	fmt.Fprintf(stderr, "suite: unknown command %q\n", args[0])
-	return ExitError
+	return ExitUsage
 }
 
 // FullManifest complète le manifeste de l'outil (contrat, OS, architecture).
@@ -121,7 +121,7 @@ func cmdInfo(args []string, t Tool, stdout, stderr io.Writer) int {
 	fs.SetOutput(stderr)
 	_ = fs.Bool("json", true, "JSON output (always)")
 	if err := fs.Parse(args); err != nil {
-		return ExitError
+		return ExitUsage
 	}
 	m := FullManifest(t)
 	if err := ValidateManifest(&m); err != nil {
@@ -137,7 +137,7 @@ func cmdInfo(args []string, t Tool, stdout, stderr io.Writer) int {
 	return ExitOK
 }
 
-// usageError est une erreur d'utilisation (code 3, sans résultat).
+// usageError est une erreur d'utilisation (code 7, sans résultat).
 type usageError struct{ msg string }
 
 func (e usageError) Error() string { return e.msg }
@@ -149,8 +149,8 @@ func parseRun(args []string, m *Manifest, stderr io.Writer) (*Request, bool, err
 	profile := fs.String("profile", "", "profile id")
 	out := fs.String("out", "", "output folder")
 	data := fs.String("data", "", "tool data folder")
-	lang := fs.String("lang", "fr", "fr | en")
-	reportLang := fs.String("report-lang", "", "fr | en (default: --lang)")
+	lang := fs.String("lang", "fr", "fr | nl | en")
+	reportLang := fs.String("report-lang", "", "fr | nl | en (default: --lang)")
 	params := fs.String("params", "", "params.json")
 	deadline := fs.Duration("deadline", 0, "deadline (e.g. 600s)")
 	events := fs.String("events", "ndjson", "ndjson | none")
@@ -171,10 +171,10 @@ func parseRun(args []string, m *Manifest, stderr io.Writer) (*Request, bool, err
 		return nil, false, usageError{"--out is required"}
 	case *data == "":
 		return nil, false, usageError{"--data is required"}
-	case *lang != "fr" && *lang != "en":
-		return nil, false, usageError{"--lang must be fr or en"}
-	case *reportLang != "" && *reportLang != "fr" && *reportLang != "en":
-		return nil, false, usageError{"--report-lang must be fr or en"}
+	case !ValidLang(*lang):
+		return nil, false, usageError{"--lang must be fr, nl or en"}
+	case *reportLang != "" && !ValidLang(*reportLang):
+		return nil, false, usageError{"--report-lang must be fr, nl or en"}
 	case *events != "ndjson" && *events != "none":
 		return nil, false, usageError{"--events must be ndjson or none"}
 	case *deadline < 0:
@@ -240,7 +240,7 @@ func cmdRun(args []string, t Tool, stdout, stderr io.Writer, o Options) int {
 	req, ndjson, err := parseRun(args, &m, stderr)
 	if err != nil {
 		fmt.Fprintln(stderr, "suite:", err)
-		return ExitError
+		return ExitUsage
 	}
 	var em *Emitter
 	if ndjson {
@@ -315,7 +315,7 @@ func cmdRun(args []string, t Tool, stdout, stderr io.Writer, o Options) int {
 		}
 	}
 	res := finalize(oc.res, oc.err, interrupted, &m, req, started, o.Now().UTC(), em)
-	code := res.Status.ExitCode()
+	code := res.ExitCode()
 	if err := WriteResult(req.Out, res); err != nil {
 		em.Log(LevelError, "result.json: "+err.Error())
 		code = ExitError
@@ -353,6 +353,17 @@ func finalize(res *Result, runErr error, interrupted bool, m *Manifest, req *Req
 		res.Host.Domain = h.Domain
 	}
 	switch {
+	case runErr != nil && !interrupted && errors.Is(runErr, ErrDenied):
+		res.Status = StatusDenied
+		if res.Summary.IsZero() {
+			res.Summary = T3("Droits insuffisants : relancer en administrateur.", "Onvoldoende rechten: opnieuw starten als beheerder.", "Insufficient rights: run again as administrator.")
+		}
+		res.Gaps = append(res.Gaps, Gap{Reason: GapNotAdmin, Impact: T3(runErr.Error(), runErr.Error(), runErr.Error())})
+	case runErr != nil && !interrupted && errors.Is(runErr, ErrRefused):
+		res.Status = StatusRefused
+		if res.Summary.IsZero() {
+			res.Summary = T3("Action refusée : confirmation non donnée, rien n'a été modifié.", "Actie geweigerd: geen bevestiging gegeven, niets gewijzigd.", "Action refused: no confirmation given, nothing was changed.")
+		}
 	case runErr != nil && !interrupted:
 		res.Status = StatusError
 		msg := runErr.Error()
@@ -360,19 +371,20 @@ func finalize(res *Result, runErr error, interrupted bool, m *Manifest, req *Req
 			msg = msg[:i]
 		}
 		if res.Summary.IsZero() {
-			res.Summary = T("Échec de l'exécution : "+msg, "Execution failed: "+msg)
+			res.Summary = T3("Échec de l'exécution : "+msg, "Uitvoering mislukt: "+msg, "Execution failed: "+msg)
 		}
 		em.Log(LevelError, runErr.Error())
 	case interrupted:
 		res.Status = StatusPartial
-		res.Gaps = append(res.Gaps, Gap{Reason: GapTimeout, Impact: T(
+		res.Gaps = append(res.Gaps, Gap{Reason: GapTimeout, Impact: T3(
 			"Exécution interrompue (délai dépassé ou annulation) : résultat partiel.",
+			"Uitvoering onderbroken (termijn overschreden of geannuleerd): gedeeltelijk resultaat.",
 			"Run interrupted (deadline exceeded or cancelled): partial result.")})
 	case !res.Status.Valid():
 		res.Status = statusFromFindings(res.Findings)
 	}
 	if res.Summary.IsZero() {
-		res.Summary = T("Aucun résumé fourni par l'outil.", "No summary provided by the tool.")
+		res.Summary = T3("Aucun résumé fourni par l'outil.", "Geen samenvatting door het hulpmiddel.", "No summary provided by the tool.")
 	}
 	// Compteurs : ceux de l'outil s'il les donne (tous les points), sinon le top.
 	sort.SliceStable(res.Findings, func(i, j int) bool {
@@ -397,7 +409,19 @@ func finalize(res *Result, runErr error, interrupted bool, m *Manifest, req *Req
 	if res.Gaps == nil {
 		res.Gaps = []Gap{}
 	}
+	if res.Journal == nil {
+		res.Journal = []Action{}
+	}
+	for i := range res.Journal {
+		if res.Journal[i].Tool == "" {
+			res.Journal[i].Tool = m.Tool
+		}
+		if res.Journal[i].Time.IsZero() {
+			res.Journal[i].Time = ended
+		}
+	}
 	res.Artifacts = hashArtifacts(req.Out, res.Artifacts, em)
+	res.Ticket = NormalizeTicket(res.Ticket, res, req.ReportLang)
 	return res
 }
 

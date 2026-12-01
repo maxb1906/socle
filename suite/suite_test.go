@@ -127,7 +127,7 @@ func TestUsageErrors(t *testing.T) {
 		{"run", "--profile", "rapide", "--data", "d"}, {"run", "--profile", "rapide", "--out", "o"},
 		{"run", "--profile", "rapide", "--out", t.TempDir(), "--data", t.TempDir(), "--events", "xml"},
 	} {
-		if c := Main(args, tool, &o, &e); c != ExitError {
+		if c := Main(args, tool, &o, &e); c != ExitUsage {
 			t.Errorf("%v: %d", args, c)
 		}
 	}
@@ -136,7 +136,7 @@ func TestUsageErrors(t *testing.T) {
 		t.Fatal(c)
 	}
 	var m Manifest
-	if err := json.Unmarshal(o.Bytes(), &m); err != nil || m.Contract != "1" || m.Profiles[0].Admin != AdminNo {
+	if err := json.Unmarshal(o.Bytes(), &m); err != nil || m.Contract != "2" || m.Profiles[0].Admin != AdminNo {
 		t.Fatalf("%v %+v", err, m)
 	}
 }
