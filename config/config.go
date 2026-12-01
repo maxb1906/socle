@@ -56,7 +56,7 @@ func (c *Common) Normalize() {
 
 func normLang(l string) string {
 	l = strings.ToLower(strings.TrimSpace(l))
-	if l == "fr" || l == "en" {
+	if l == "fr" || l == "nl" || l == "en" {
 		return l
 	}
 	return ""
