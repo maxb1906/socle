@@ -329,6 +329,9 @@ type Finding struct {
 	// Ref est un lien vers le détail dans le rapport natif (chemin relatif à
 	// --out, éventuellement suivi d'une ancre).
 	Ref string `json:"ref,omitempty"`
+	// Link renvoie vers une action d'un autre outil, par exemple
+	// « purge:cache.wu » : la console propose alors l'action (v2).
+	Link string `json:"link,omitempty"`
 }
 
 // Gap est une lacune : ce qui n'a pas pu être vérifié, et pourquoi.

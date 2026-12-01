@@ -96,7 +96,8 @@
         "params": {"type": "object", "additionalProperties": {"type": "string"}},
         "title": {"$ref": "#/$defs/text"},
         "hint": {"type": "object", "properties": {"fr": {"type": "string"}, "nl": {"type": "string"}, "en": {"type": "string"}}},
-        "ref": {"type": "string"}
+        "ref": {"type": "string"},
+        "link": {"type": "string"}
       }
     }
   }
