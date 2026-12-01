@@ -8,19 +8,18 @@ package wailsgui
 
 import (
 	"context"
-	"github.com/maxb1906/socle/v2/datadir"
 	"strings"
 
+	"github.com/maxb1906/socle/v2/app"
+	"github.com/maxb1906/socle/v2/datadir"
+	"github.com/maxb1906/socle/v2/i18n"
+	"github.com/maxb1906/socle/v2/uikit"
+	"github.com/maxb1906/socle/v2/winapi"
 	"github.com/wailsapp/wails/v2"
 	"github.com/wailsapp/wails/v2/pkg/options"
 	"github.com/wailsapp/wails/v2/pkg/options/assetserver"
 	"github.com/wailsapp/wails/v2/pkg/options/windows"
 	"github.com/wailsapp/wails/v2/pkg/runtime"
-
-	"github.com/maxb1906/socle/v2/app"
-	"github.com/maxb1906/socle/v2/i18n"
-	"github.com/maxb1906/socle/v2/uikit"
-	"github.com/maxb1906/socle/v2/winapi"
 )
 
 func init() { app.SetGUIRunner(run) }

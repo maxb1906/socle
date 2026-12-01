@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="{{.Lang}}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{.ToolName}} — {{.Title}} — {{.Host.Name}}</title>
+<style>{{.CSS}}</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand"><span class="logo">{{.ToolName}}</span><span class="suite">Établi</span></div>
+  <div class="titles"><h1>{{.Title}}</h1>{{if .Subtitle}}<p class="subtitle">{{.Subtitle}}</p>{{end}}</div>
+  {{if .StatusL}}<div class="verdict {{statusClass .Status}}">{{.StatusL}}</div>{{end}}
+</header>
+<main>
+{{if not .HideMeta}}
+<table class="meta">
+  <tr><th>{{.T "report.host"}}</th><td>{{.Host.Name}}{{if .Host.Domain}} ({{.Host.Domain}}){{end}}</td>
+      <th>{{.T "report.os"}}</th><td>{{.Host.OS}}</td></tr>
+  <tr><th>{{.T "report.user"}}</th><td>{{.User}}</td>
+      <th>{{.T "report.admin"}}</th><td>{{if .Admin}}{{.T "report.yes"}}{{else}}{{.T "report.no"}}{{end}}</td></tr>
+  <tr><th>{{.T "report.started"}}</th><td>{{time .Started}}</td>
+      <th>{{.T "report.duration"}}</th><td>{{.Dur}}</td></tr>
+  {{if .Mode}}<tr><th>{{.T "report.mode"}}</th><td>{{.T (printf "mode.%s" .Mode)}}</td><th>{{.T "report.version"}}</th><td>{{.ToolName}} {{.Version}}</td></tr>{{end}}
+</table>
+{{end}}
+{{if .Reboot}}<div class="note warn">{{.T "report.reboot"}}</div>{{end}}
+{{if .Summary}}
+<section class="summary">
+  <h2>{{.T "report.summary"}}</h2>
+  <ul>{{range .Summary}}<li>{{.}}</li>{{end}}</ul>
+</section>
+{{end}}
+{{if .Findings}}
+<section>
+  <h2>{{.T "report.findings"}}</h2>
+  {{template "findings" dict2 $ .Findings}}
+</section>
+{{end}}
+{{range .Sections}}
+<section id="{{.ID}}">
+  <h2>{{.Title}}</h2>
+  {{if .Intro}}<p class="intro">{{.Intro}}</p>{{end}}
+  {{range .Blocks}}
+    {{if .KV}}<table class="kv">{{range .KV}}<tr><th>{{index . 0}}</th><td>{{index . 1}}</td></tr>{{end}}</table>{{end}}
+    {{if .Table}}{{$t := .Table}}
+      {{if $t.Rows}}
+      <div class="tablewrap"><table class="grid"><thead><tr>{{range $t.Headers}}<th>{{.}}</th>{{end}}</tr></thead>
+      <tbody>{{range $i, $r := $t.Rows}}<tr class="{{rowClass $t $i}}">{{range $r}}<td>{{.}}</td>{{end}}</tr>{{end}}</tbody></table></div>
+      {{else}}<p class="empty">{{$.T "report.none"}}</p>{{end}}
+    {{end}}
+    {{if .Findings}}{{template "findings" dict2 $ .Findings}}{{end}}
+    {{if .Chart}}<figure class="chart">{{svg .Chart}}{{if .Chart.Title}}<figcaption>{{.Chart.Title}}</figcaption>{{end}}</figure>{{end}}
+    {{if .Note}}<div class="note {{.Note.Level}}">{{range lines .Note.Text}}{{.}}<br>{{end}}</div>{{end}}
+    {{if .List}}<ul class="list">{{range .List}}<li>{{.}}</li>{{end}}</ul>{{end}}
+    {{if .Pre}}<pre>{{.Pre}}</pre>{{end}}
+    {{if .Signatures}}<div class="signatures">{{range .Signatures}}<div class="sig"><div class="sigtitle">{{.}}</div><div class="sigline">{{$.T "report.date"}} :</div><div class="sigbox">{{$.T "report.signature"}}</div></div>{{end}}</div>{{end}}
+    {{if .HTML}}{{.HTML}}{{end}}
+  {{end}}
+</section>
+{{end}}
+{{if .Gaps}}
+<section>
+  <h2>{{.T "report.gaps"}}</h2>
+  <ul class="gaps">{{range .Gaps}}<li><span class="tag">{{$.GapReason .Reason}}</span> {{$.Txt .Impact}}</li>{{end}}</ul>
+</section>
+{{end}}
+</main>
+<footer>{{.Footer}}</footer>
+</body>
+</html>
+{{define "findings"}}
+<div class="findings">
+{{range .F}}
+  <div class="finding sev-{{.Severity}}">
+    <div class="fhead"><span class="sev">{{$.V.Sev .Severity}}</span><span class="ftitle">{{$.V.Txt .Title}}</span></div>
+    {{if hasHint .Hint}}<div class="hint">{{range lines ($.V.Txt .Hint)}}<div>→ {{.}}</div>{{end}}</div>{{end}}
+  </div>
+{{end}}
+</div>
+{{end}}

@@ -2,12 +2,12 @@ package safety
 
 import (
 	"encoding/json"
-	"github.com/maxb1906/socle/v2/datadir"
 	"os"
 	"path/filepath"
 	"sync"
 	"time"
 
+	"github.com/maxb1906/socle/v2/datadir"
 	"github.com/maxb1906/socle/v2/report"
 )
 

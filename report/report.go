@@ -10,11 +10,12 @@ package report
 import (
 	"encoding/json"
 	"fmt"
-	"github.com/maxb1906/socle/v2/suite"
 	"io"
 	"os"
 	"sort"
 	"time"
+
+	"github.com/maxb1906/socle/v2/suite"
 )
 
 // SchemaVersion est la version du schéma JSON (pkg/report/schema).

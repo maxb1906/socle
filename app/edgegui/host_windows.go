@@ -7,7 +7,6 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
-	"github.com/maxb1906/socle/v2/datadir"
 	"os"
 	"path/filepath"
 	"runtime"
@@ -17,6 +16,7 @@ import (
 	"unsafe"
 
 	"github.com/maxb1906/socle/v2/app"
+	"github.com/maxb1906/socle/v2/datadir"
 	"github.com/maxb1906/socle/v2/i18n"
 	"github.com/maxb1906/socle/v2/third_party/webview2/pkg/edge"
 	"github.com/maxb1906/socle/v2/third_party/webview2/webviewloader"
