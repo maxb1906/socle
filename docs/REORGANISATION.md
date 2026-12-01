@@ -147,24 +147,24 @@ feuillet/                                        produit autonome
 ## 7. Plan de réalisation
 
 ### Phase 0 — Préparation
-- [ ] Geler les versions actuelles : tag `pre-reorg` sur `geometre`, `casse`, `etabli`, `socle` et chaque outil.
-- [ ] Faire les remises à niveau déjà prévues (Jalon 0 de Géomètre) : PR #1 de Jalon, journal de Cadastre à côté de l'exe, CI et release pour Rodage, Relevé, Tamis, nettoyage du binaire versionné de Relevé, PR #1 d'Arpent et d'Aplomb.
-- [ ] Copier ce fichier dans `socle/docs/REORGANISATION.md`.
+- [x] Geler les versions actuelles : tag `pre-reorg` sur `geometre`, `casse`, `etabli`, `socle` et chaque outil.
+- [x] Faire les remises à niveau déjà prévues (Jalon 0 de Géomètre) : PR #1 de Jalon, journal de Cadastre à côté de l'exe, CI et release pour Rodage, Relevé, Tamis, nettoyage du binaire versionné de Relevé, PR #1 d'Arpent et d'Aplomb.
+- [x] Copier ce fichier dans `socle/docs/REORGANISATION.md`.
 
 ### Phase 1 — `socle` v2
-- [ ] Écrire `CONTRACT.md` v2 (§ 4) et le schéma `result.json` v2.
-- [ ] Importer dans `socle` les modules de `casse/pkg` et les fusionner avec `socle` v1.
-- [ ] Mettre à jour le kit de conformité (nouveaux codes, `journal`, `ticket`, langues FR/NL/EN, aucune écriture hors `--out`/`--data`).
-- [ ] Garder la compatibilité contrat v1 dans le moteur de console le temps de la migration (plage de versions acceptée).
+- [x] Écrire `CONTRACT.md` v2 (§ 4) et le schéma `result.json` v2.
+- [x] Importer dans `socle` les modules de `casse/pkg` et les fusionner avec `socle` v1.
+- [x] Mettre à jour le kit de conformité (nouveaux codes, `journal`, `ticket`, langues FR/NL/EN, aucune écriture hors `--out`/`--data`).
+- [x] Garder la compatibilité contrat v1 dans le moteur de console le temps de la migration (plage de versions acceptée).
 - [ ] Release `socle` v2.0.0.
 
 ### Phase 2 — Migration des outils au contrat v2
 Ordre : outils déjà conformes v1 d'abord, puis ceux de Casse et d'Établi.
-- [ ] Géomètre : Aplomb, Jalon, Relevé, Cadastre, Arpent, Rodage, Tamis, Scellé (codes 5–8, `journal`, `ticket`, NL).
-- [ ] Casse : Presse, Trame, Mire (`suite info` / `suite run`, code 4 → 7, données à côté de l'exe au lieu de `%LOCALAPPDATA%\Casse\`, `pkg/` remplacé par `socle`).
-- [ ] Établi : Baluchon, Loupe, Équerre, Purge (alignement des codes, `manifest` absorbé par `result.json` v2).
-- [ ] Traduction NL de Géomètre et d'Établi.
-- [ ] Conformité verte en CI pour chaque outil.
+- [x] Géomètre : Aplomb, Jalon, Relevé, Cadastre, Arpent, Rodage, Tamis, Scellé (codes 5–8, `journal`, `ticket`, NL).
+- [x] Casse : Presse, Trame, Mire (`suite info` / `suite run`, code 4 → 7, données à côté de l'exe au lieu de `%LOCALAPPDATA%\Casse\`, `pkg/` remplacé par `socle`).
+- [x] Établi : Baluchon, Loupe, Équerre, Purge (alignement des codes, `manifest` absorbé par `result.json` v2).
+- [x] Traduction NL de Géomètre et d'Établi.
+- [x] Conformité verte en CI pour chaque outil.
 
 ### Phase 3 — Recouvrements (§ 3)
 - [ ] Retirer le nettoyage de Cadastre ; ajouter l'import de sélection Cadastre dans Purge.
