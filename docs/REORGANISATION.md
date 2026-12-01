@@ -172,9 +172,9 @@ Ordre : outils déjà conformes v1 d'abord, puis ceux de Casse et d'Établi.
 - [x] Brancher Équerre et Presse sur la collecte de Relevé.
 
 ### Phase 4 — Déplacements de code
-- [ ] Extraire **Loupe** d'`etabli` vers le dépôt `loupe` (`git filter-repo`), CI + release.
-- [ ] Extraire **Feuillet** de `casse` vers le dépôt `feuillet`, CI + `zeronet` + release ; page README orientée utilisateur final (RGPD, eID).
-- [ ] Retirer Loupe d'`etabli` et Feuillet de `casse` (le code restant dépend du dépôt extrait).
+- [x] Extraire **Loupe** d'`etabli` vers le dépôt `loupe` (`git filter-repo`), CI + release.
+- [x] Extraire **Feuillet** de `casse` vers le dépôt `feuillet`, CI + `zeronet` + release ; page README orientée utilisateur final (RGPD, eID).
+- [x] Retirer Loupe d'`etabli` et Feuillet de `casse` (le code restant dépend du dépôt extrait).
 
 ### Phase 5 — Moteur de console commun
 - [ ] Extraire le moteur de Géomètre dans `socle/console`.
