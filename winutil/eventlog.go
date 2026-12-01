@@ -1,12 +1,13 @@
 package winutil
 
 import (
-	"encoding/xml"
 	"fmt"
 	"sort"
 	"strconv"
 	"strings"
 	"time"
+
+	"github.com/maxb1906/socle/v2/eventlog"
 )
 
 // Event est un événement de journal Windows, réduit à ce dont les outils ont
@@ -85,98 +86,23 @@ func (q EventQuery) XPath(now time.Time) string {
 	return "*[System[" + strings.Join(conds, " and ") + "]]"
 }
 
-type xmlEvent struct {
-	System struct {
-		Provider struct {
-			Name string `xml:"Name,attr"`
-		} `xml:"Provider"`
-		EventID     string `xml:"EventID"`
-		Level       int    `xml:"Level"`
-		TimeCreated struct {
-			SystemTime string `xml:"SystemTime,attr"`
-		} `xml:"TimeCreated"`
-		Channel  string `xml:"Channel"`
-		Computer string `xml:"Computer"`
-	} `xml:"System"`
-	EventData struct {
-		Data []struct {
-			Name  string `xml:"Name,attr"`
-			Value string `xml:",chardata"`
-		} `xml:"Data"`
-	} `xml:"EventData"`
-	UserData struct {
-		Inner []byte `xml:",innerxml"`
-	} `xml:"UserData"`
+// FromEventlog convertit un événement du lecteur commun (socle/eventlog).
+func FromEventlog(e eventlog.Event) Event {
+	ev := Event{Channel: e.Channel, Provider: e.Provider, ID: e.EventID, Level: e.Level, Time: e.Time, Computer: e.Computer, Data: map[string]string{}}
+	for k, v := range e.Data {
+		ev.Data[k] = v
+	}
+	return ev
 }
 
-// ParseEventXML analyse le XML rendu par EvtRender (EvtRenderEventXml).
+// ParseEventXML analyse le XML rendu par EvtRender (EvtRenderEventXml), avec
+// l'analyseur commun des suites (socle/eventlog).
 func ParseEventXML(data []byte) (Event, error) {
-	var x xmlEvent
-	if err := xml.Unmarshal(data, &x); err != nil {
+	e, err := eventlog.ParseXML(data)
+	if err != nil {
 		return Event{}, err
 	}
-	e := Event{
-		Channel:  x.System.Channel,
-		Provider: x.System.Provider.Name,
-		Level:    x.System.Level,
-		Computer: x.System.Computer,
-		Data:     map[string]string{},
-	}
-	e.ID, _ = strconv.Atoi(strings.TrimSpace(x.System.EventID))
-	if t, err := time.Parse(time.RFC3339Nano, x.System.TimeCreated.SystemTime); err == nil {
-		e.Time = t
-	}
-	n := 0
-	for _, d := range x.EventData.Data {
-		name := d.Name
-		if name == "" {
-			n++
-			name = fmt.Sprintf("param%d", n)
-		}
-		e.Data[name] = strings.TrimSpace(d.Value)
-	}
-	if len(x.UserData.Inner) > 0 {
-		collectLeaves(x.UserData.Inner, e.Data)
-	}
-	return e, nil
-}
-
-// collectLeaves ajoute les éléments feuilles d'un fragment XML (UserData).
-func collectLeaves(frag []byte, into map[string]string) {
-	dec := xml.NewDecoder(strings.NewReader(string(frag)))
-	var stack []string
-	var text strings.Builder
-	hasChild := []bool{}
-	for {
-		tok, err := dec.Token()
-		if err != nil {
-			return
-		}
-		switch t := tok.(type) {
-		case xml.StartElement:
-			if len(hasChild) > 0 {
-				hasChild[len(hasChild)-1] = true
-			}
-			stack = append(stack, t.Name.Local)
-			hasChild = append(hasChild, false)
-			text.Reset()
-		case xml.CharData:
-			text.Write(t)
-		case xml.EndElement:
-			if len(stack) == 0 {
-				return
-			}
-			if !hasChild[len(hasChild)-1] {
-				name := stack[len(stack)-1]
-				if _, exists := into[name]; !exists {
-					into[name] = strings.TrimSpace(text.String())
-				}
-			}
-			stack = stack[:len(stack)-1]
-			hasChild = hasChild[:len(hasChild)-1]
-			text.Reset()
-		}
-	}
+	return FromEventlog(e), nil
 }
 
 // FakeEvents est une source d'événements en mémoire pour les tests.

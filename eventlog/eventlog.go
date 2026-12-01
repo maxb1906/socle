@@ -134,15 +134,20 @@ func ParseXML(b []byte) (Event, error) {
 	if t, err := time.Parse(time.RFC3339Nano, x.System.TimeCreated.SystemTime); err == nil {
 		e.Time = t
 	}
+	unnamed := 0
 	for _, d := range x.EventData.Data {
 		v := strings.TrimSpace(d.Value)
 		e.Values = append(e.Values, v)
-		if d.Name != "" {
-			if e.Data == nil {
-				e.Data = map[string]string{}
-			}
-			e.Data[d.Name] = v
+		name := d.Name
+		if name == "" {
+			// Champ sans nom : param1, param2… (forme attendue par Loupe).
+			unnamed++
+			name = "param" + strconv.Itoa(unnamed)
 		}
+		if e.Data == nil {
+			e.Data = map[string]string{}
+		}
+		e.Data[name] = v
 	}
 	if x.EventData.Binary != "" {
 		if e.Data == nil {
