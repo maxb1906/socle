@@ -229,8 +229,39 @@ func Run(tool *cli.Tool, lang string, front fs.FS, app any, startup func(*Common
 type RunResult struct {
 	Code   int         `json:"code"`
 	Out    string      `json:"out"`
-	Result *cli.Result `json:"result"`
+	Result *ResultView `json:"result"`
 	Error  string      `json:"error,omitempty"`
+}
+
+// ResultView est result.json v2 tel que le voient les interfaces : les
+// données propres à l'outil (« extra.data ») en « data » et le résumé en
+// lignes, comme dans le contrat Établi v1 que les écrans attendent.
+type ResultView struct {
+	*cli.Result
+	Summary []suite.Text    `json:"summary"`
+	Data    json.RawMessage `json:"data,omitempty"`
+	Command string          `json:"command,omitempty"`
+	Mode    string          `json:"mode,omitempty"`
+}
+
+// View construit la vue d'un résultat.
+func View(res *cli.Result) *ResultView {
+	v := &ResultView{Result: res}
+	var ex cli.Extra
+	if len(res.Extra) > 0 && json.Unmarshal(res.Extra, &ex) == nil {
+		v.Data, v.Command, v.Mode = ex.Data, ex.Command, ex.Mode
+	}
+	fr, nl, en := strings.Split(res.Summary.FR, "\n"), strings.Split(res.Summary.NL, "\n"), strings.Split(res.Summary.EN, "\n")
+	at := func(l []string, i int) string {
+		if i < len(l) {
+			return l[i]
+		}
+		return ""
+	}
+	for i := range fr {
+		v.Summary = append(v.Summary, suite.Text{FR: fr[i], NL: at(nl, i), EN: at(en, i)})
+	}
+	return v
 }
 
 var runMu sync.Mutex
@@ -257,12 +288,15 @@ func (c *Common) RunCommand(out string, args ...string) RunResult {
 	return rr
 }
 
-// ReadResult relit result.json d'un dossier de sortie.
-func ReadResult(out string) (*cli.Result, error) {
+// ReadResult relit result.json d'un dossier de sortie (vue des interfaces).
+func ReadResult(out string) (*ResultView, error) {
 	b, err := os.ReadFile(filepath.Join(out, cli.ResultFile))
 	if err != nil {
 		return nil, err
 	}
 	var res cli.Result
-	return &res, json.Unmarshal(b, &res)
+	if err := json.Unmarshal(b, &res); err != nil {
+		return nil, err
+	}
+	return View(&res), nil
 }
