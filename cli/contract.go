@@ -168,3 +168,32 @@ func VerifyArtifacts(root string) ([]string, error) {
 	}
 	return bad, nil
 }
+
+// Worst renvoie le pire des deux statuts (vide : l'autre).
+func Worst(a, b suite.Status) suite.Status {
+	if a == "" {
+		return b
+	}
+	if b.Rank() > a.Rank() {
+		return b
+	}
+	return a
+}
+
+// ParseSeverity accepte les noms anglais et français (critique, haute,
+// moyenne, basse/faible, info).
+func ParseSeverity(v string) (suite.Severity, bool) {
+	switch v {
+	case "critical", "critique":
+		return suite.SevCritical, true
+	case "high", "haute", "elevee", "élevée":
+		return suite.SevHigh, true
+	case "medium", "moyenne":
+		return suite.SevMedium, true
+	case "low", "basse", "faible":
+		return suite.SevLow, true
+	case "info":
+		return suite.SevInfo, true
+	}
+	return "", false
+}
