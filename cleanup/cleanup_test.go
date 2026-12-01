@@ -35,4 +35,12 @@ func TestSelection(t *testing.T) {
 	if (&Selection{Format: Format, Items: []Item{{Path: `C:\x`, Risk: RiskRed}}}).Validate() == nil {
 		t.Error("risque rouge accepté")
 	}
+	off := &Selection{Format: Format, Official: []Official{{Rule: "component-store", Risk: RiskRed}}}
+	if off.Validate() == nil {
+		t.Error("action officielle rouge sans confirmation acceptée")
+	}
+	off.Orange = true
+	if err := off.Validate(); err != nil {
+		t.Error(err)
+	}
 }

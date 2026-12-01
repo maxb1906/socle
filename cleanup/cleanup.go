@@ -107,9 +107,12 @@ func (s *Selection) Validate() error {
 			errs = append(errs, "risque inconnu "+it.Risk+" : "+it.Path)
 		}
 	}
+	// Une action officielle (commandes documentées par l'éditeur, ex. DISM
+	// pour WinSxS) est la seule voie pour une règle rouge : elle exige la
+	// confirmation explicite, comme un élément orange.
 	for _, o := range s.Official {
-		if o.Risk == RiskRed {
-			errs = append(errs, "action officielle de risque rouge refusée : "+o.Rule)
+		if (o.Risk == RiskRed || o.Risk == RiskOrange) && !s.Orange {
+			errs = append(errs, "action officielle non confirmée : "+o.Rule)
 		}
 	}
 	if len(errs) > 0 {
