@@ -167,9 +167,9 @@ Ordre : outils déjà conformes v1 d'abord, puis ceux de Casse et d'Établi.
 - [x] Conformité verte en CI pour chaque outil.
 
 ### Phase 3 — Recouvrements (§ 3)
-- [ ] Retirer le nettoyage de Cadastre ; ajouter l'import de sélection Cadastre dans Purge.
-- [ ] Brancher Presse et Arpent sur `socle/discovery`, Loupe et Mire sur `socle/eventlog`.
-- [ ] Brancher Équerre et Presse sur la collecte de Relevé.
+- [x] Retirer le nettoyage de Cadastre ; ajouter l'import de sélection Cadastre dans Purge.
+- [x] Brancher Presse et Arpent sur `socle/discovery`, Loupe et Mire sur `socle/eventlog`.
+- [x] Brancher Équerre et Presse sur la collecte de Relevé.
 
 ### Phase 4 — Déplacements de code
 - [ ] Extraire **Loupe** d'`etabli` vers le dépôt `loupe` (`git filter-repo`), CI + release.
