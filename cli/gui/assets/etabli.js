@@ -17,7 +17,8 @@
   E.txt = function (t) {
     if (!t) return '';
     if (typeof t === 'string') return t;
-    return (E.lang() === 'en' ? t.en || t.fr : t.fr || t.en) || '';
+    const l = E.lang();
+    return (l === 'nl' ? t.nl || t.en || t.fr : l === 'en' ? t.en || t.fr : t.fr || t.en) || '';
   };
 
   E.el = function (tag, attrs, ...children) {
@@ -43,12 +44,12 @@
 
   E.size = function (n) {
     n = Number(n) || 0;
-    const u = E.lang() === 'en' ? ['B', 'KB', 'MB', 'GB', 'TB'] : ['o', 'Ko', 'Mo', 'Go', 'To'];
+    const u = E.lang() === 'fr' ? ['o', 'Ko', 'Mo', 'Go', 'To'] : ['B', 'KB', 'MB', 'GB', 'TB'];
     let i = 0;
     while (n >= 1024 && i < u.length - 1) { n /= 1024; i++; }
     return (i === 0 ? n : n.toFixed(1)) + ' ' + u[i];
   };
-  E.date = (s) => { if (!s) return ''; const d = new Date(s); return isNaN(d) || d.getFullYear() < 1990 ? '' : d.toLocaleString(E.lang() === 'en' ? 'en-GB' : 'fr-FR'); };
+  E.date = (s) => { if (!s) return ''; const d = new Date(s); return isNaN(d) || d.getFullYear() < 1990 ? '' : d.toLocaleString(E.lang() === 'en' ? 'en-GB' : E.lang() === 'nl' ? 'nl-BE' : 'fr-FR'); };
 
   E.toast = function (msg, level) {
     let t = E.$('.toast');
@@ -152,6 +153,7 @@
       i.admin ? null : E.button(E.t('gui.relaunch_admin'), () => E.common().RelaunchAdmin().catch(E.err)),
       E.el('select', { onchange: (e) => setLang(e.target.value).catch(E.err) },
         E.el('option', { value: 'fr', selected: i.lang === 'fr' }, 'Français'),
+        E.el('option', { value: 'nl', selected: i.lang === 'nl' }, 'Nederlands'),
         E.el('option', { value: 'en', selected: i.lang === 'en' }, 'English')));
   }
 
