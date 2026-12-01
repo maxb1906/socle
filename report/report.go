@@ -1,6 +1,8 @@
-// Package report définit le contrat commun des suites Casse, Géomètre et
-// Établi : rapport JSON au schéma versionné, rendu HTML autonome, résumé
-// « ticket » copiable et codes de sortie normalisés.
+// Package report est le rapport natif détaillé des outils de forme « Casse »
+// (Presse, Trame, Mire, Feuillet) : rapport JSON au schéma versionné
+// (report-v1), rendu HTML autonome, résumé « ticket » copiable et codes de
+// sortie du contrat v2. Le même modèle se rend en result.json v2 (ToResult) :
+// report-v1 n'est qu'un rendu détaillé de ce que la console reçoit.
 //
 // Le paquet n'importe aucune pile réseau (il est utilisé par Feuillet).
 package report
@@ -8,6 +10,7 @@ package report
 import (
 	"encoding/json"
 	"fmt"
+	"github.com/maxb1906/socle/v2/suite"
 	"io"
 	"os"
 	"sort"
@@ -88,18 +91,9 @@ type Section struct {
 	Children []Section   `json:"children,omitempty"`
 }
 
-// Action est une entrée du journal d'actions (voir pkg/safety).
-type Action struct {
-	Time    time.Time `json:"time"`
-	Tool    string    `json:"tool"`
-	Plan    string    `json:"plan"`
-	Action  string    `json:"action"`
-	Phase   string    `json:"phase"` // simulated, refused, confirmed, backup, done, failed
-	Target  string    `json:"target,omitempty"`
-	Detail  string    `json:"detail,omitempty"`
-	Error   string    `json:"error,omitempty"`
-	Backups []string  `json:"backups,omitempty"`
-}
+// Action est une entrée du journal d'actions (voir socle/safety) : c'est
+// l'entrée « journal » de result.json v2 (suite.Action).
+type Action = suite.Action
 
 // Host décrit le poste analysé.
 type Host struct {

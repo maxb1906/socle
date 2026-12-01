@@ -8,8 +8,7 @@ package wailsgui
 
 import (
 	"context"
-	"os"
-	"path/filepath"
+	"github.com/maxb1906/socle/v2/datadir"
 	"strings"
 
 	"github.com/wailsapp/wails/v2"
@@ -82,7 +81,7 @@ func run(t *app.Tool) error {
 	if w == 0 {
 		w, hgt = 1180, 780
 	}
-	dataDir := filepath.Join(os.Getenv("LOCALAPPDATA"), "Casse", "WebView2", t.ID)
+	dataDir := datadir.Sub(t.ID, app.DataDir, "webview2")
 	missing := l.T("webview2.missing", strings.ToLower(t.ID)+".exe")
 	defer func() { _ = wb.b.Close() }()
 	return wails.Run(&options.App{

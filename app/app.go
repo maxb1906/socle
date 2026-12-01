@@ -17,6 +17,7 @@ import (
 	"github.com/maxb1906/socle/v2/i18n"
 	"github.com/maxb1906/socle/v2/report"
 	"github.com/maxb1906/socle/v2/safety"
+	"github.com/maxb1906/socle/v2/suite"
 	"github.com/maxb1906/socle/v2/winapi"
 )
 
@@ -97,6 +98,8 @@ type Tool struct {
 	OnGUIStart func(c *Context)
 	// FileDrop reçoit les fichiers déposés sur la fenêtre (facultatif).
 	FileDrop func(c *Context, paths []string)
+	// Contract décrit l'interface machine (suite info/run, contrat v2).
+	Contract *Contract
 }
 
 // GUIRunner ouvre la fenêtre de l'outil.
@@ -115,6 +118,11 @@ func Run(t *Tool, args []string) int {
 	if t.Suite == "" {
 		t.Suite = "casse"
 	}
+	// Interface machine : avant toute interface et sans rattacher de console
+	// (un exe graphique écrit dans les poignées héritées).
+	if suite.IsSuiteCommand(args) {
+		return runSuite(t, args[1:])
+	}
 	if len(args) == 0 && guiRunner != nil {
 		if err := guiRunner(t); err != nil {
 			attachConsole()
@@ -127,3 +135,7 @@ func Run(t *Tool, args []string) int {
 	attachConsole()
 	return runCLI(t, args, os.Stdin, os.Stdout, os.Stderr)
 }
+
+// DataDir est le dossier de données imposé par l'option commune --data
+// (vide : <outil>-data à côté de l'exe, voir socle/datadir).
+var DataDir string

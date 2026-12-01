@@ -2,6 +2,7 @@ package safety
 
 import (
 	"encoding/json"
+	"github.com/maxb1906/socle/v2/datadir"
 	"os"
 	"path/filepath"
 	"sync"
@@ -19,27 +20,18 @@ type Journal struct {
 	entries []report.Action
 }
 
-// DefaultDir renvoie le dossier des journaux : %LOCALAPPDATA%\Casse\journal
-// sous Windows, $XDG_STATE_HOME ou ~/.local/state/casse/journal ailleurs.
-func DefaultDir(suite string) string {
-	if d := os.Getenv("LOCALAPPDATA"); d != "" {
-		return filepath.Join(d, suite, "journal")
-	}
-	if d := os.Getenv("XDG_STATE_HOME"); d != "" {
-		return filepath.Join(d, suite, "journal")
-	}
-	if h, err := os.UserHomeDir(); err == nil {
-		return filepath.Join(h, ".local", "state", suite, "journal")
-	}
-	return filepath.Join(os.TempDir(), suite, "journal")
-}
+// DefaultDir renvoie le dossier des journaux d'un outil (contrat v2) :
+// <outil>-data/journal à côté de l'exe, ou le dossier de données donné par
+// dataDir (--data), avec les replis de socle/datadir.
+func DefaultDir(tool, dataDir string) string { return datadir.Sub(tool, dataDir, "journal") }
 
 // OpenJournal ouvre (ou crée) le journal du jour pour un outil. Si dir est
-// vide, DefaultDir est utilisé. En cas d'échec d'ouverture du fichier, le
+// vide, DefaultDir(tool, "") est utilisé (suite : conservé pour mémoire dans
+// le nom du fichier). En cas d'échec d'ouverture du fichier, le
 // journal reste en mémoire seulement (jamais bloquant).
 func OpenJournal(dir, suite, tool string) *Journal {
 	if dir == "" {
-		dir = DefaultDir(suite)
+		dir = DefaultDir(tool, "")
 	}
 	j := &Journal{}
 	if err := os.MkdirAll(dir, 0o700); err == nil {

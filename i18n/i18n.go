@@ -202,6 +202,55 @@ func Detect() string {
 type Localizer struct {
 	Lang   string
 	Bundle *Bundle
+	// Rec, s'il est donné, mémorise chaque texte rendu avec sa clé et ses
+	// arguments pour le rendre ensuite dans les autres langues (result.json
+	// du contrat v2, qui porte les textes en FR/NL/EN).
+	Rec *Recorder
+}
+
+// Recorder mémorise la clé et les arguments des textes rendus par un
+// Localizer, pour retraduire un texte déjà produit dans une autre langue.
+type Recorder struct {
+	mu   sync.Mutex
+	seen map[string]recorded
+}
+
+type recorded struct {
+	key  string
+	args []any
+}
+
+// NewRecorder crée un enregistreur vide.
+func NewRecorder() *Recorder { return &Recorder{seen: map[string]recorded{}} }
+
+func (r *Recorder) add(text, key string, args []any) {
+	if r == nil || text == "" || text == key {
+		return
+	}
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	if _, ok := r.seen[text]; !ok {
+		r.seen[text] = recorded{key: key, args: append([]any(nil), args...)}
+	}
+}
+
+// Translate rend dans lang un texte produit par un Localizer muni de cet
+// enregistreur ; ok est faux si le texte n'a pas été produit par une seule
+// clé (texte composé, donnée brute), auquel cas text est renvoyé tel quel.
+func (r *Recorder) Translate(b *Bundle, text, lang string) (string, bool) {
+	if r == nil || text == "" {
+		return text, false
+	}
+	r.mu.Lock()
+	rec, ok := r.seen[text]
+	r.mu.Unlock()
+	if !ok {
+		return text, false
+	}
+	if b == nil {
+		b = Default
+	}
+	return b.T(lang, rec.key, rec.args...), true
 }
 
 // For crée un Localizer sur Default.
@@ -218,5 +267,7 @@ func (l Localizer) T(key string, args ...any) string {
 	if b == nil {
 		b = Default
 	}
-	return b.T(l.Lang, key, args...)
+	s := b.T(l.Lang, key, args...)
+	l.Rec.add(s, key, args)
+	return s
 }

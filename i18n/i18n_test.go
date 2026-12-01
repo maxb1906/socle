@@ -52,3 +52,19 @@ func TestNormalize(t *testing.T) {
 		t.Fatal("CASSE_LANG ignoré")
 	}
 }
+
+func TestRecorder(t *testing.T) {
+	b := NewBundle()
+	b.msgs["fr"] = map[string]string{"k": "%d imprimantes"}
+	b.msgs["nl"] = map[string]string{"k": "%d printers (nl)"}
+	b.msgs["en"] = map[string]string{"k": "%d printers"}
+	rec := NewRecorder()
+	l := Localizer{Lang: "fr", Bundle: b, Rec: rec}
+	s := l.T("k", 3)
+	if got, ok := rec.Translate(b, s, "nl"); !ok || got != "3 printers (nl)" {
+		t.Fatal(got, ok)
+	}
+	if got, ok := rec.Translate(b, "texte libre", "en"); ok || got != "texte libre" {
+		t.Fatal(got, ok)
+	}
+}

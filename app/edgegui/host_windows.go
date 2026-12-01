@@ -7,6 +7,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"github.com/maxb1906/socle/v2/datadir"
 	"os"
 	"path/filepath"
 	"runtime"
@@ -17,11 +18,11 @@ import (
 
 	"github.com/maxb1906/socle/v2/app"
 	"github.com/maxb1906/socle/v2/i18n"
+	"github.com/maxb1906/socle/v2/third_party/webview2/pkg/edge"
+	"github.com/maxb1906/socle/v2/third_party/webview2/webviewloader"
 	"github.com/maxb1906/socle/v2/uikit"
 	"github.com/maxb1906/socle/v2/winapi"
 	windows "github.com/maxb1906/socle/v2/winlite"
-	"github.com/maxb1906/socle/v2/third_party/webview2/pkg/edge"
-	"github.com/maxb1906/socle/v2/third_party/webview2/webviewloader"
 )
 
 func init() { app.SetGUIRunner(run) }
@@ -231,7 +232,7 @@ func run(t *app.Tool) error {
 	_, _, _ = pShowWindow.Call(hwnd, swShow)
 	_, _, _ = pUpdateWindow.Call(hwnd)
 	c := edge.NewChromium()
-	c.DataPath = filepath.Join(os.Getenv("LOCALAPPDATA"), "Casse", "WebView2", t.ID)
+	c.DataPath = datadir.Sub(t.ID, app.DataDir, "webview2")
 	c.SetErrorCallback(func(err error) { messageBox(l.T("app.error"), err.Error()) })
 	c.MessageCallback = func(message string, _ *edge.ICoreWebView2, _ *edge.ICoreWebView2WebMessageReceivedEventArgs) {
 		var req struct {

@@ -21,15 +21,19 @@ import (
 type CommonFlags struct {
 	JSON, HTML, Ticket string
 	Lang               string
+	Data               string // --data : dossier de données (défaut <outil>-data à côté de l'exe)
 	Yes, DryRun, Quiet bool
 	Help, Version      bool
+	// LegacyExitCodes rétablit les codes de sortie de Casse v1.x (7 → 4)
+	// pendant une version, pour les scripts RMM existants.
+	LegacyExitCodes bool
 }
 
 // ExtractCommon retire les drapeaux communs de args.
 func ExtractCommon(args []string) (CommonFlags, []string, error) {
 	var cf CommonFlags
 	var rest []string
-	takesValue := map[string]*string{"--json": &cf.JSON, "--html": &cf.HTML, "--ticket": &cf.Ticket, "--lang": &cf.Lang}
+	takesValue := map[string]*string{"--json": &cf.JSON, "--html": &cf.HTML, "--ticket": &cf.Ticket, "--lang": &cf.Lang, "--data": &cf.Data}
 	for i := 0; i < len(args); i++ {
 		a := args[i]
 		name, val, hasEq := strings.Cut(a, "=")
@@ -56,6 +60,8 @@ func ExtractCommon(args []string) (CommonFlags, []string, error) {
 			cf.Help = true
 		case "--version":
 			cf.Version = true
+		case "--legacy-exit-codes":
+			cf.LegacyExitCodes = true
 		default:
 			rest = append(rest, a)
 		}
@@ -64,7 +70,16 @@ func ExtractCommon(args []string) (CommonFlags, []string, error) {
 }
 
 func runCLI(t *Tool, args []string, stdin io.Reader, stdout, stderr io.Writer) int {
+	code, legacy := runCLICode(t, args, stdin, stdout, stderr)
+	if legacy {
+		return report.Legacy(code)
+	}
+	return code
+}
+
+func runCLICode(t *Tool, args []string, stdin io.Reader, stdout, stderr io.Writer) (int, bool) {
 	cf, rest, err := ExtractCommon(args)
+	DataDir = cf.Data
 	lang := i18n.Normalize(cf.Lang)
 	if lang == "" {
 		lang = i18n.Detect()
@@ -72,19 +87,19 @@ func runCLI(t *Tool, args []string, stdin io.Reader, stdout, stderr io.Writer) i
 	l := i18n.For(lang)
 	if err != nil {
 		fmt.Fprintln(stderr, err)
-		return report.ExitUsage
+		return report.ExitUsage, cf.LegacyExitCodes
 	}
 	if cf.Version {
 		bi := buildinfo.Get()
 		fmt.Fprintf(stdout, "%s %s (%s, %s) %s/%s\nSHA-256 %s\n", t.ID, bi.Version, bi.Commit, bi.Date, bi.OS, bi.Arch, bi.SHA256)
-		return report.ExitOK
+		return report.ExitOK, cf.LegacyExitCodes
 	}
 	if cf.Help || len(rest) == 0 {
 		usage(t, l, stdout)
 		if cf.Help {
-			return report.ExitOK
+			return report.ExitOK, cf.LegacyExitCodes
 		}
-		return report.ExitUsage
+		return report.ExitUsage, cf.LegacyExitCodes
 	}
 	var cmd *Command
 	for i := range t.Commands {
@@ -95,7 +110,7 @@ func runCLI(t *Tool, args []string, stdin io.Reader, stdout, stderr io.Writer) i
 	if cmd == nil {
 		fmt.Fprintln(stderr, l.T("cli.unknown", rest[0]))
 		usage(t, l, stderr)
-		return report.ExitUsage
+		return report.ExitUsage, cf.LegacyExitCodes
 	}
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt)
 	defer stop()
@@ -113,7 +128,7 @@ func runCLI(t *Tool, args []string, stdin io.Reader, stdout, stderr io.Writer) i
 		c.FinishReport(r)
 		if serr := r.SaveFiles(cf.JSON, cf.HTML, cf.Ticket); serr != nil {
 			fmt.Fprintln(stderr, l.T("app.error")+": "+serr.Error())
-			return report.ExitError
+			return report.ExitError, cf.LegacyExitCodes
 		}
 		if cf.JSON != "-" && cf.HTML != "-" && cf.Ticket != "-" && !cf.Quiet {
 			fmt.Fprintln(stdout, r.Ticket(10))
@@ -124,22 +139,22 @@ func runCLI(t *Tool, args []string, stdin io.Reader, stdout, stderr io.Writer) i
 		switch {
 		case errors.Is(err, safety.ErrRefused):
 			fmt.Fprintln(stderr, l.T("safety.refused"))
-			return report.ExitRefused
+			return report.ExitRefused, cf.LegacyExitCodes
 		case errors.As(err, &ue):
 			fmt.Fprintln(stderr, err)
 			fmt.Fprintf(stderr, "%s : %s %s\n", l.T("cli.usage"), t.ID, cmd.Usage)
-			return report.ExitUsage
+			return report.ExitUsage, cf.LegacyExitCodes
 		case errors.Is(err, ErrNeedAdmin):
 			fmt.Fprintln(stderr, l.T("app.admin.needed")+": "+err.Error())
-			return report.ExitNoRights
+			return report.ExitNoRights, cf.LegacyExitCodes
 		}
 		fmt.Fprintln(stderr, l.T("app.error")+": "+err.Error())
-		return report.ExitError
+		return report.ExitError, cf.LegacyExitCodes
 	}
 	if r != nil {
-		return r.ExitCode()
+		return r.ExitCode(), cf.LegacyExitCodes
 	}
-	return report.ExitOK
+	return report.ExitOK, cf.LegacyExitCodes
 }
 
 // ErrNeedAdmin signale qu'une opération exige l'élévation.
@@ -164,7 +179,7 @@ func usage(t *Tool, l i18n.Localizer, w io.Writer) {
 			fmt.Fprintf(w, "  %-12s   %s %s\n", "", t.ID, c.Usage)
 		}
 	}
-	fmt.Fprintf(w, "\n%s :\n  --json FICHIER|-  --html FICHIER|-  --ticket FICHIER|-  --lang fr|nl|en\n  --yes  --dry-run  --quiet  --version  --help\n", l.T("cli.flags.common"))
+	fmt.Fprintf(w, "\n%s :\n  --json FICHIER|-  --html FICHIER|-  --ticket FICHIER|-  --lang fr|nl|en  --data DOSSIER\n  --yes  --dry-run  --quiet  --version  --help  --legacy-exit-codes\n", l.T("cli.flags.common"))
 }
 
 // cliConfirmer affiche le récapitulatif et demande « oui » explicitement.
