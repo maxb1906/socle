@@ -50,3 +50,10 @@ func Vendor(mac string) string {
 
 // OUIDate renvoie la date de la base OUI embarquée.
 func OUIDate() string { ouiOnce.Do(loadOUI); return ouiDate }
+
+// OUICount renvoie le nombre de préfixes de la base OUI embarquée.
+func OUICount() int { ouiOnce.Do(loadOUI); return len(ouiMap) }
+
+// IsRefused indique une connexion TCP refusée (RST) : l'hôte existe mais
+// aucun service n'écoute sur ce port.
+func IsRefused(err error) bool { return isRefused(err) }
