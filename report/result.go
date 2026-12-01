@@ -108,4 +108,3 @@ func (r *Report) ToResult(tr Translate) *suite.Result {
 	res.Ticket = strings.Split(r.Ticket(suite.TicketMax), "\n")
 	return res
 }
-
