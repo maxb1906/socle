@@ -17,6 +17,11 @@ func contractTool() *Tool {
 	t.Contract = &Contract{Domain: "test", Scope: suite.ScopeMachine, Profiles: []Profile{
 		{Profile: suite.Profile{ID: "rapide", Label: suite.T3("Rapide", "Snel", "Quick")}, Command: "check"},
 		{Profile: suite.Profile{ID: "ecrit", Label: suite.T3("Écrit", "Schrijft", "Writes")}, Command: "fix"},
+		{Profile: suite.Profile{ID: "bilan", Label: suite.T3("Bilan", "Overzicht", "Summary")}, Run: func(c *Context, _ *suite.Request) (*report.Report, error) {
+			r := c.NewReport("app.findings")
+			r.Add(report.Finding{Code: "y", Severity: report.SevProblem, Title: c.T("app.error")})
+			return r, nil
+		}},
 	}}
 	return t
 }
@@ -72,5 +77,19 @@ func TestRecorderTranslatesFindings(t *testing.T) {
 	s := l.T("app.error")
 	if en, ok := rec.Translate(i18n.Default, s, "en"); !ok || en == s {
 		t.Fatalf("%q %v", en, ok)
+	}
+}
+
+func TestSuiteRunFunc(t *testing.T) {
+	out := t.TempDir()
+	var o, e bytes.Buffer
+	code := suite.MainWith([]string{"run", "--profile", "bilan", "--out", out, "--data", t.TempDir(), "--lang", "nl"},
+		SuiteTool(contractTool()), &o, &e, suite.Options{NoSignals: true, NoChdir: true})
+	if code != suite.ExitFail {
+		t.Fatalf("code %d : %s", code, e.String())
+	}
+	res, err := suite.ReadResult(filepath.Join(out, suite.ResultFile))
+	if err != nil || res.Findings[0].Severity != suite.SevHigh || res.Findings[0].Title.NL == res.Findings[0].Title.FR {
+		t.Fatalf("%v %+v", err, res)
 	}
 }

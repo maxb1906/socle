@@ -10,6 +10,7 @@ import (
 
 	"github.com/maxb1906/socle/v2/buildinfo"
 	"github.com/maxb1906/socle/v2/i18n"
+	"github.com/maxb1906/socle/v2/report"
 	"github.com/maxb1906/socle/v2/safety"
 	"github.com/maxb1906/socle/v2/suite"
 )
@@ -32,6 +33,9 @@ type Profile struct {
 	// Args construit les arguments de la commande depuis la demande (paramètres
 	// du profil, dossiers) ; nil : aucun argument.
 	Args func(req *suite.Request) []string
+	// Run, s'il est donné, remplace la commande : il produit directement le
+	// rapport (bilan de l'outil exécuté en bibliothèque).
+	Run func(c *Context, req *suite.Request) (*report.Report, error)
 }
 
 // Fichiers natifs écrits dans --out par un profil.
@@ -77,7 +81,7 @@ func (s suiteTool) Run(ctx context.Context, req *suite.Request, em *suite.Emitte
 			cmd = &s.t.Commands[i]
 		}
 	}
-	if cmd == nil {
+	if cmd == nil && p.Run == nil {
 		return nil, fmt.Errorf("command %q", p.Command)
 	}
 	DataDir = req.Data
@@ -96,8 +100,15 @@ func (s suiteTool) Run(ctx context.Context, req *suite.Request, em *suite.Emitte
 	if p.Args != nil {
 		args = p.Args(req)
 	}
-	em.Phase(p.Command, p.Label)
-	r, err := cmd.Run(c, args)
+	var r *report.Report
+	var err error
+	if p.Run != nil {
+		em.Phase(p.ID, p.Label)
+		r, err = p.Run(c, req)
+	} else {
+		em.Phase(p.Command, p.Label)
+		r, err = cmd.Run(c, args)
+	}
 	if err != nil {
 		var ue UsageError
 		switch {
