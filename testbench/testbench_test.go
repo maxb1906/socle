@@ -125,3 +125,15 @@ func TestLPD(t *testing.T) {
 		t.Fatalf("%+v", j)
 	}
 }
+
+func TestEmbeddedRecords(t *testing.T) {
+	names := RecordNames()
+	if len(names) < 4 {
+		t.Fatal(names)
+	}
+	for _, n := range names {
+		if recs, err := LoadRecord(n); err != nil || len(recs) == 0 {
+			t.Errorf("%s : %v", n, err)
+		}
+	}
+}
