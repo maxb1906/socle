@@ -59,7 +59,7 @@ func JoinInfo() (string, int) {
 	if err := windows.NetGetJoinInformation(nil, &name, &typ); err != nil {
 		return "", JoinUnknown
 	}
-	defer windows.NetApiBufferFree((*byte)(unsafe.Pointer(name)))
+	defer func() { _ = windows.NetApiBufferFree((*byte)(unsafe.Pointer(name))) }()
 	return windows.UTF16PtrToString(name), int(typ)
 }
 

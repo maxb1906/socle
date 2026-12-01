@@ -15,7 +15,7 @@ func osName() string {
 	if err != nil {
 		return "Windows"
 	}
-	defer k.Close()
+	defer func() { _ = k.Close() }()
 	name, _, _ := k.GetStringValue("ProductName")
 	build, _, _ := k.GetStringValue("CurrentBuildNumber")
 	disp, _, _ := k.GetStringValue("DisplayVersion")
@@ -39,7 +39,7 @@ func domainName() string {
 	if err != nil {
 		return ""
 	}
-	defer k.Close()
+	defer func() { _ = k.Close() }()
 	d, _, _ := k.GetStringValue("Domain")
 	return d
 }

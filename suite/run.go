@@ -263,7 +263,7 @@ func cmdRun(args []string, t Tool, stdout, stderr io.Writer, o Options) int {
 	if !o.NoChdir {
 		if wd, err := os.Getwd(); err == nil {
 			if os.Chdir(req.Out) == nil {
-				defer os.Chdir(wd)
+				defer func() { _ = os.Chdir(wd) }()
 			}
 		}
 	}
@@ -446,11 +446,11 @@ func hashArtifacts(out string, arts []Artifact, em *Emitter) []Artifact {
 	if arts == nil {
 		_ = filepath.WalkDir(out, func(p string, d fs.DirEntry, err error) error {
 			if err != nil || d.IsDir() {
-				return nil
+				return nil //nolint:nilerr // fichier illisible : non déclaré
 			}
 			rel, err := filepath.Rel(out, p)
 			if err != nil || rel == ResultFile {
-				return nil
+				return nil //nolint:nilerr // hors de --out : non déclaré
 			}
 			arts = append(arts, Artifact{Path: filepath.ToSlash(rel), Kind: KindFor(rel)})
 			return nil

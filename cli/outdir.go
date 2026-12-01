@@ -124,6 +124,6 @@ func (o *OutDir) ArtefactDir() (string, error) {
 func (o *OutDir) PruneArtefacts() {
 	p := filepath.Join(o.Root, ArtefactsDir)
 	if entries, err := os.ReadDir(p); err == nil && len(entries) == 0 {
-		os.Remove(p)
+		_ = os.Remove(p)
 	}
 }

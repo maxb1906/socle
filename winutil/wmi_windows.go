@@ -3,6 +3,7 @@
 package winutil
 
 import (
+	"errors"
 	"fmt"
 	"runtime"
 
@@ -25,7 +26,8 @@ func withWMI(namespace string, fn func(svc *ole.IDispatch) error) error {
 	runtime.LockOSThread()
 	defer runtime.UnlockOSThread()
 	if err := ole.CoInitializeEx(0, ole.COINIT_MULTITHREADED); err != nil {
-		if oe, ok := err.(*ole.OleError); !ok || (oe.Code() != 1 && oe.Code() != 0x80010106) {
+		var oe *ole.OleError
+		if !errors.As(err, &oe) || (oe.Code() != 1 && oe.Code() != 0x80010106) {
 			return err
 		}
 	} else {

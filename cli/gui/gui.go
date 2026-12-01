@@ -219,7 +219,7 @@ func Run(tool *cli.Tool, lang string, front fs.FS, app any, startup func(*Common
 		},
 	})
 	if err != nil {
-		os.Stderr.WriteString(err.Error() + "\n")
+		_, _ = os.Stderr.WriteString(err.Error() + "\n")
 		return suite.ExitError
 	}
 	return suite.ExitOK

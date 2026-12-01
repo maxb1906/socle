@@ -38,7 +38,7 @@ func CreateShadow(volume string) (Shadow, error) {
 		DeviceObject string
 	}
 	if err := WMIQuery("", fmt.Sprintf("SELECT ID, DeviceObject FROM Win32_ShadowCopy WHERE ID='%s'", id), &rows); err != nil || len(rows) == 0 {
-		return Shadow{}, fmt.Errorf("cliché %s introuvable : %v", id, err)
+		return Shadow{}, fmt.Errorf("cliché %s introuvable : %w", id, err)
 	}
 	return Shadow{ID: id, Device: rows[0].DeviceObject, Volume: volume}, nil
 }

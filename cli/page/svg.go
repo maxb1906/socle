@@ -67,7 +67,7 @@ func renderSVG(c *Chart) template.HTML {
 		fmt.Fprintf(&b, `<text x="%.1f" y="%.1f" text-anchor="end" fill="#5d6878" transform="rotate(-35 %.1f %.1f)">%s</text>`, x, h-bottom+14, x, h-bottom+14, label(c, i))
 	}
 	b.WriteString(`</svg>`)
-	return template.HTML(b.String())
+	return template.HTML(b.String()) //nolint:gosec // SVG construit ici, valeurs échappées
 }
 
 func label(c *Chart, i int) string {

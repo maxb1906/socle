@@ -2,6 +2,7 @@ package winutil
 
 import (
 	"context"
+	"errors"
 	"strings"
 	"testing"
 	"time"
@@ -27,7 +28,7 @@ func TestMemRegistry(t *testing.T) {
 	if r.Exists(HKLM, `SOFTWARE\Acme\Sub`) || !r.Exists(HKLM, `SOFTWARE`) {
 		t.Fatal("DeleteTree")
 	}
-	if _, err := r.Get(HKLM, `X`, "y"); err != ErrNotFound {
+	if _, err := r.Get(HKLM, `X`, "y"); !errors.Is(err, ErrNotFound) {
 		t.Fatal(err)
 	}
 }

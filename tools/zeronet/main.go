@@ -1,6 +1,9 @@
-// Commande zeronet garantit que l'arbre de dépendances de Feuillet ne
-// contient aucune pile réseau (cadrage §5.4) : ni "net", ni "net/…", ni
-// golang.org/x/net, ni crypto/tls. Contrôlé pour Windows et Linux, amd64 et arm64.
+// Commande zeronet garantit que les paquets du socle importés par Feuillet
+// (produit « zéro réseau ») ne contiennent aucune pile réseau : ni "net", ni
+// "net/…", ni golang.org/x/net, ni crypto/tls, ni crypto/x509, ni
+// golang.org/x/sys/windows (qui importe net), ni Wails. Contrôlé pour Windows
+// et Linux, amd64 et arm64. Feuillet exécute le même contrôle sur son propre
+// arbre (dépôt feuillet).
 package main
 
 import (
@@ -10,7 +13,9 @@ import (
 	"strings"
 )
 
-var targets = []string{"./feuillet/...", "./pkg/report", "./pkg/safety", "./pkg/i18n", "./pkg/app", "./pkg/uikit", "./pkg/app/edgegui", "./pkg/winapi", "./pkg/winlite/...", "./third_party/webview2/..."}
+// Paquets du socle autorisés dans l'arbre de Feuillet.
+var targets = []string{"./report", "./safety", "./i18n", "./app", "./uikit", "./app/edgegui", "./winapi", "./winlite/...",
+	"./third_party/webview2/...", "./suite", "./buildinfo", "./datadir"}
 
 func forbidden(p string) bool {
 	return p == "net" || strings.HasPrefix(p, "net/") || strings.HasPrefix(p, "golang.org/x/net") ||
@@ -31,8 +36,8 @@ func main() {
 			}
 			for _, p := range strings.Fields(string(out)) {
 				if forbidden(p) {
-					fmt.Fprintf(os.Stderr, "✗ %s/%s : paquet réseau interdit dans Feuillet : %s\n", goos, arch, p)
-					who := exec.Command("go", "list", "-f", `{{.ImportPath}}: {{join .Imports " "}}`, "-deps", targets[0])
+					fmt.Fprintf(os.Stderr, "✗ %s/%s : paquet réseau interdit (arbre de Feuillet) : %s\n", goos, arch, p)
+					who := exec.Command("go", append([]string{"list", "-f", `{{.ImportPath}}: {{join .Imports " "}}`, "-deps"}, targets...)...)
 					who.Env = cmd.Env
 					o, _ := who.Output()
 					for _, l := range strings.Split(string(o), "\n") {
@@ -48,5 +53,5 @@ func main() {
 	if failed {
 		os.Exit(1)
 	}
-	fmt.Println("✓ Feuillet : aucun paquet réseau (net, net/*, x/net, crypto/tls, crypto/x509, wails) dans l'arbre de dépendances")
+	fmt.Println("✓ socle (paquets de Feuillet) : aucun paquet réseau (net, net/*, x/net, crypto/tls, crypto/x509, x/sys/windows, wails)")
 }

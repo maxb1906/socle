@@ -1,6 +1,7 @@
 package filet
 
 import (
+	"errors"
 	"os"
 	"path/filepath"
 	"strings"
@@ -165,7 +166,7 @@ func TestJournalHistoryUndo(t *testing.T) {
 	if !it.Undone {
 		t.Fatal("annulation non marquée")
 	}
-	if err := UndoCommon(Entry{}, reg, nil); err != ErrIrreversible {
+	if err := UndoCommon(Entry{}, reg, nil); !errors.Is(err, ErrIrreversible) {
 		t.Fatal(err)
 	}
 	// renommage

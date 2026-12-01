@@ -445,7 +445,7 @@ func (s *sandbox) leftovers() []string {
 	for _, d := range append([]string{s.cwd}, values(s.homes)...) {
 		_ = filepath.WalkDir(d, func(p string, e fs.DirEntry, err error) error {
 			if err != nil || p == d {
-				return nil
+				return nil //nolint:nilerr // dossier illisible : rien à signaler
 			}
 			rel, _ := filepath.Rel(s.root, p)
 			if !e.IsDir() {

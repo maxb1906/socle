@@ -332,7 +332,7 @@ func writable(dir string) bool {
 	}
 	name := f.Name()
 	f.Close()
-	os.Remove(name)
+	_ = os.Remove(name)
 	return true
 }
 
@@ -535,13 +535,6 @@ func joinTexts(lines []suite.Text) suite.Text {
 		out.EN = out.FR
 	}
 	return out
-}
-
-func nonNil(s []suite.Text) []suite.Text {
-	if s == nil {
-		return []suite.Text{}
-	}
-	return s
 }
 
 func nonNilF(s []suite.Finding) []suite.Finding {

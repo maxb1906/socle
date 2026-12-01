@@ -102,11 +102,11 @@ func (s suiteTool) Run(ctx context.Context, req *suite.Request, em *suite.Emitte
 		var ue UsageError
 		switch {
 		case errors.Is(err, ErrNeedAdmin):
-			err = fmt.Errorf("%w: %v", suite.ErrDenied, err)
+			err = fmt.Errorf("%w: %w", suite.ErrDenied, err)
 		case errors.Is(err, safety.ErrRefused):
-			err = fmt.Errorf("%w: %v", suite.ErrRefused, err)
+			err = fmt.Errorf("%w: %w", suite.ErrRefused, err)
 		case errors.As(err, &ue):
-			err = fmt.Errorf("profile %s: %v", p.ID, err)
+			err = fmt.Errorf("profile %s: %w", p.ID, err)
 		}
 		if r == nil {
 			return nil, err

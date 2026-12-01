@@ -58,7 +58,7 @@ func (t *Trash) Put(path, label string) (TrashItem, error) {
 	size, _ := DirSize(abs)
 	dest := filepath.Join(dir, filepath.Base(abs))
 	if err := move(abs, dest); err != nil {
-		os.RemoveAll(dir)
+		_ = os.RemoveAll(dir)
 		return TrashItem{}, err
 	}
 	ret := t.Retention
@@ -162,8 +162,8 @@ func move(src, dst string) error {
 		return err
 	}
 	if cerr := copyTree(src, dst); cerr != nil {
-		os.RemoveAll(dst)
-		return fmt.Errorf("déplacement impossible (%v), copie impossible : %w", err, cerr)
+		_ = os.RemoveAll(dst)
+		return fmt.Errorf("déplacement impossible (%w), copie impossible : %w", err, cerr)
 	}
 	return removeAllForce(src)
 }
@@ -187,7 +187,7 @@ func copyTree(src, dst string) error {
 			if err != nil {
 				return err
 			}
-			return os.Symlink(l, target)
+			return os.Symlink(l, target) //nolint:gosec // copie d'un dossier de la corbeille vers son emplacement d'origine, lien recréé tel quel
 		case info.Mode()&fs.ModeIrregular != 0:
 			return nil // jonction ou point d'analyse : non copié
 		}
@@ -222,9 +222,9 @@ func removeAllForce(p string) error {
 	if err := os.RemoveAll(p); err == nil {
 		return nil
 	}
-	filepath.WalkDir(p, func(q string, d fs.DirEntry, err error) error {
+	_ = filepath.WalkDir(p, func(q string, d fs.DirEntry, err error) error {
 		if err == nil {
-			os.Chmod(q, 0o700)
+			_ = os.Chmod(q, 0o700) //nolint:gosec // dossier de la corbeille de l'outil, retrait des attributs lecture seule
 		}
 		return nil
 	})
@@ -237,7 +237,7 @@ func DirSize(p string) (int64, error) {
 	var total int64
 	err := filepath.WalkDir(p, func(_ string, d fs.DirEntry, err error) error {
 		if err != nil {
-			return nil
+			return nil //nolint:nilerr // erreurs de lecture ignorées (documenté)
 		}
 		if d.Type()&fs.ModeSymlink != 0 {
 			return nil

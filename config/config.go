@@ -152,11 +152,11 @@ func Propagate(c Common, srcDir, dir string) error {
 	if err := os.WriteFile(p, buf.Bytes(), 0o644); err != nil {
 		return err
 	}
-	if c.Issuer.Logo != "" && srcDir != "" && filepath.Clean(srcDir) != filepath.Clean(dir) {
+	if c.Issuer.Logo != "" && SafeLogo(c.Issuer.Logo) && srcDir != "" && filepath.Clean(srcDir) != filepath.Clean(dir) {
 		if b, err := os.ReadFile(filepath.Join(srcDir, c.Issuer.Logo)); err == nil {
 			dst := filepath.Join(dir, c.Issuer.Logo)
 			if err := os.MkdirAll(filepath.Dir(dst), 0o755); err == nil {
-				_ = os.WriteFile(dst, b, 0o644)
+				_ = os.WriteFile(dst, b, 0o644) //nolint:gosec // chemin relatif vérifié par SafeLogo
 			}
 		}
 	}

@@ -195,7 +195,7 @@ var tmpl = template.Must(template.New("page").Funcs(funcs).Parse(pageTmpl))
 func (d *Document) HTML() ([]byte, error) {
 	lang := i18n.Normalize(d.Lang)
 	d.Lang = lang
-	v := view{Document: d, CSS: template.CSS(css)}
+	v := view{Document: d, CSS: template.CSS(css)} //nolint:gosec // feuille de style embarquée dans l'exe
 	v.Footer = bundle.Tf(lang, "report.generated", "tool", d.ToolName, "version", d.Version)
 	if !d.Started.IsZero() && !d.Ended.IsZero() {
 		v.Dur = d.Ended.Sub(d.Started).Round(time.Second).String()

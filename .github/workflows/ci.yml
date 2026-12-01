@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: [main]
+    branches: [main, reorg]
     tags: ["v*"]
   pull_request:
   workflow_dispatch:
@@ -23,18 +23,27 @@ jobs:
       - uses: actions/setup-go@v7
         with:
           go-version-file: go.mod
-      - name: gofmt
+      - name: gofmt, go.mod à jour
         if: runner.os == 'Linux'
-        run: make fmt-check
-      - name: go.mod à jour (go mod tidy)
+        run: make fmt-check && go mod tidy -diff
+      - name: go vet (linux, windows amd64/arm64)
         if: runner.os == 'Linux'
-        run: go mod tidy -diff
-      - run: go vet ./...
-      - name: go vet (GOOS=windows)
+        run: make vet
+      - name: golangci-lint
         if: runner.os == 'Linux'
-        run: GOOS=windows go vet ./...
-      - run: go test -race ./...
-      - name: suitecheck sur l'outil d'exemple
+        run: |
+          go install github.com/golangci/golangci-lint/v2/cmd/golangci-lint@v2.15.0
+          make lint
+      - name: Contrôle zéro réseau (paquets de Feuillet)
+        if: runner.os == 'Linux'
+        run: make zeronet
+      - name: Compilation Windows (amd64, arm64)
+        if: runner.os == 'Linux'
+        run: make windows
+      - name: Tests
+        shell: bash
+        run: go test -race $(go list ./... | grep -v /third_party/)
+      - name: suitecheck (contrat v2) sur l'outil d'exemple
         shell: bash
         run: |
           go build -o example${{ runner.os == 'Windows' && '.exe' || '' }} ./suite/conformance/testdata/example

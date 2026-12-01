@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"encoding/binary"
 	"encoding/hex"
+	"errors"
 	"fmt"
 	"strconv"
 	"strings"
@@ -337,7 +338,7 @@ func ImportReg(reg winutil.Registry, data []byte) error {
 	}
 	for _, op := range ops {
 		if op.DeleteKey {
-			if err := reg.DeleteTree(op.Root, op.Path); err != nil && err != winutil.ErrNotFound {
+			if err := reg.DeleteTree(op.Root, op.Path); err != nil && !errors.Is(err, winutil.ErrNotFound) {
 				return err
 			}
 			continue
@@ -351,7 +352,7 @@ func ImportReg(reg winutil.Registry, data []byte) error {
 			}
 		}
 		for _, d := range op.Deletes {
-			if err := reg.DeleteValue(op.Root, op.Path, d); err != nil && err != winutil.ErrNotFound {
+			if err := reg.DeleteValue(op.Root, op.Path, d); err != nil && !errors.Is(err, winutil.ErrNotFound) {
 				return err
 			}
 		}

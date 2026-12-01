@@ -478,11 +478,7 @@ func (r *Request) ParamList(name string) []string {
 		return nil
 	}
 	var out []string
-	add := func(s string) {
-		for _, p := range splitList(s) {
-			out = append(out, p)
-		}
-	}
+	add := func(s string) { out = append(out, splitList(s)...) }
 	switch x := v.(type) {
 	case string:
 		add(x)

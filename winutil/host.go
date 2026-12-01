@@ -2,6 +2,7 @@ package winutil
 
 import (
 	"context"
+	"errors"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -119,7 +120,8 @@ func (ExecRunner) Run(ctx context.Context, timeout time.Duration, name string, a
 	if cmd.ProcessState != nil {
 		res.Code = cmd.ProcessState.ExitCode()
 	}
-	if _, ok := err.(*exec.ExitError); ok {
+	var ee *exec.ExitError
+	if errors.As(err, &ee) {
 		err = nil
 	}
 	if ctx.Err() != nil {
