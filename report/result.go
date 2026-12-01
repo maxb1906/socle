@@ -65,7 +65,7 @@ func (r *Report) ToResult(tr Translate) *suite.Result {
 		if tf.Tool != "" && tf.Tool != r.Tool {
 			title = suite.Text{FR: tf.Tool + " : " + title.FR, NL: tf.Tool + ": " + title.NL, EN: tf.Tool + ": " + title.EN}
 		}
-		sf := suite.Finding{ID: findingID(f.Code), Severity: sev, TitleKey: f.Code, Title: title, Params: f.Evidence, Ref: "report.html"}
+		sf := suite.Finding{ID: suite.SanitizeID(f.Code), Severity: sev, TitleKey: f.Code, Title: title, Params: f.Evidence, Ref: "report.html"}
 		if f.Remediation != "" {
 			sf.Hint = tr(f.Remediation)
 		} else if f.Detail != "" {
@@ -109,23 +109,3 @@ func (r *Report) ToResult(tr Translate) *suite.Result {
 	return res
 }
 
-// findingID ramène un code de constat au format du contrat.
-func findingID(code string) string {
-	var b strings.Builder
-	for _, r := range code {
-		switch {
-		case r >= 'a' && r <= 'z', r >= 'A' && r <= 'Z', r >= '0' && r <= '9', r == '.', r == '_', r == ':', r == '-':
-			b.WriteRune(r)
-		default:
-			b.WriteByte('-')
-		}
-	}
-	s := strings.TrimLeft(b.String(), "._:-")
-	if s == "" {
-		s = "finding"
-	}
-	if len(s) > 96 {
-		s = s[:96]
-	}
-	return s
-}

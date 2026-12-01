@@ -446,8 +446,9 @@ func (t *Tool) writeOutputs(c *Context, oc *Outcome, code int) (*Result, error) 
 	if res.Summary.IsZero() {
 		res.Summary = suite.Text{FR: t.Bundle.T("fr", "status."+string(oc.Status)), NL: t.Bundle.T("nl", "status."+string(oc.Status)), EN: t.Bundle.T("en", "status."+string(oc.Status))}
 	}
-	for _, f := range oc.Findings {
+	for i, f := range res.Findings {
 		res.Counts.Add(f.Severity)
+		res.Findings[i].ID = suite.SanitizeID(f.ID)
 	}
 	if len(res.Findings) > suite.MaxFindings {
 		res.Findings = res.Findings[:suite.MaxFindings]

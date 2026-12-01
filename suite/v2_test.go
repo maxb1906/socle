@@ -109,3 +109,11 @@ func TestTicket(t *testing.T) {
 	}
 	_ = os.Getenv
 }
+
+func TestSanitizeID(t *testing.T) {
+	for in, want := range map[string]string{"equerre.licences.windows|": "equerre.licences.windows", "a b/c": "a-b-c", "": "finding", "|||": "finding"} {
+		if got := SanitizeID(in); got != want {
+			t.Errorf("%q → %q, attendu %q", in, got, want)
+		}
+	}
+}

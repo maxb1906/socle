@@ -178,3 +178,26 @@ func ParseEvent(line []byte) (*Event, error) {
 	}
 	return &e, nil
 }
+
+// SanitizeID ramène un identifiant de point d'attention au format du contrat
+// (lettres, chiffres, « . _ : - » ; 96 caractères au plus) : les autres
+// caractères deviennent « - », les séparateurs de tête et de fin sont retirés.
+func SanitizeID(id string) string {
+	var b strings.Builder
+	for _, r := range id {
+		switch {
+		case r >= 'a' && r <= 'z', r >= 'A' && r <= 'Z', r >= '0' && r <= '9', r == '.', r == '_', r == ':', r == '-':
+			b.WriteRune(r)
+		default:
+			b.WriteByte('-')
+		}
+	}
+	s := strings.Trim(b.String(), "._:-")
+	if len(s) > 96 {
+		s = strings.TrimRight(s[:96], "._:-")
+	}
+	if s == "" {
+		s = "finding"
+	}
+	return s
+}
