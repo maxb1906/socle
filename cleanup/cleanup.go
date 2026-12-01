@@ -54,6 +54,9 @@ type Official struct {
 	Targets      []string   `json:"targets"`
 	Alloc        uint64     `json:"alloc"`
 	System       bool       `json:"system"`
+	// Items : éléments supprimés à l'étape « null » de Commands (ex. vidage
+	// du cache Windows Update entre l'arrêt et le redémarrage des services).
+	Items []Item `json:"items,omitempty"`
 }
 
 // Selection est le fichier exporté par Cadastre et importé par Purge.
@@ -113,6 +116,11 @@ func (s *Selection) Validate() error {
 	for _, o := range s.Official {
 		if (o.Risk == RiskRed || o.Risk == RiskOrange) && !s.Orange {
 			errs = append(errs, "action officielle non confirmée : "+o.Rule)
+		}
+		for _, it := range o.Items {
+			if !isAbs(it.Path) || Forbidden(it.Path) {
+				errs = append(errs, "chemin interdit ("+o.Rule+") : "+it.Path)
+			}
 		}
 	}
 	if len(errs) > 0 {
