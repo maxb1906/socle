@@ -25,6 +25,7 @@
 </script>
 
 <h1>{t('gui.home.title')}</h1>
+{#if app.init?.subtitle}<p><strong>{tx(app.init.subtitle)}</strong></p>{/if}
 <p class="mut">{t('gui.home.lead')}</p>
 
 <section class="tiles">

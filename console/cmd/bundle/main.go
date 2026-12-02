@@ -1,19 +1,23 @@
-// Commande bundle : construit le bundle portable de la suite (§ 8.1) à partir
-// de outils.lock.json :
+// Commande bundle : construit le bundle portable d'une suite (console(s) +
+// outils + outils/manifest.json) à partir d'un fichier de description :
 //
-//	Geometre/
-//	  geometre.exe
+//	<Stage>/
+//	  geometre.exe | casse.exe | etabli.exe   (une ou plusieurs consoles)
 //	  outils/manifest.json
 //	  outils/amd64/*.exe   outils/arm64/*.exe
-//	  LICENSE  README.md  README.en.md
+//	  LICENSE  README.md …
 //
-// Chaque outil est cloné à la révision épinglée et construit par sa propre
-// commande (convention commune : make build-all). Une archive par
-// architecture de la console : geometre-suite_<version>_windows_<arch>.zip
-// (les outils des deux architectures y sont, pour les cibles distantes),
-// plus SHA256SUMS.
+// Chaque outil est construit par sa propre commande (convention commune),
+// soit dans un dossier local (« dir », relatif au fichier de description :
+// dépôts voisins de l'espace de travail), soit dans un clone à la révision
+// épinglée (« repo » + « ref »). Une archive par architecture :
+// <suite>_<version>_windows_<arch>.zip (les outils des deux architectures y
+// sont, pour les cibles distantes), plus SHA256SUMS.
 //
-//	go run ./tools/bundle -version 1.0.0 -lock outils.lock.json -console dist -out bundle
+//	go run github.com/maxb1906/socle/v2/console/cmd/bundle -lock bundles/casse.json -version 2.0.0 -out bundle
+//
+// Ancienne forme (Géomètre, épinglage outils.lock.json) : -console <dist>
+// fournit geometre-windows-<arch>.exe.
 package main
 
 import (
@@ -34,25 +38,47 @@ import (
 	"github.com/maxb1906/socle/v2/console/internal/catalog"
 )
 
+// built est un élément construit (outil ou console).
+type built struct {
+	Dir   string                       `json:"dir,omitempty"` // dossier local (relatif au fichier de description)
+	Repo  string                       `json:"repo,omitempty"`
+	Ref   string                       `json:"ref,omitempty"`
+	Build string                       `json:"build"`
+	Files map[string]map[string]string `json:"files"` // arch → source (relative au dossier) → destination
+}
+
 type lockEntry struct {
-	Tool     string                       `json:"tool"`
-	Repo     string                       `json:"repo"`
-	Ref      string                       `json:"ref"`
-	Version  string                       `json:"version"`
-	Contract string                       `json:"contract"`
-	Build    string                       `json:"build"`
-	Files    map[string]map[string]string `json:"files"`
+	built
+	Tool     string `json:"tool"`
+	Version  string `json:"version"`
+	Contract string `json:"contract"`
+	Source   string `json:"source,omitempty"`
+}
+
+type consoleEntry struct {
+	built
+	Name string `json:"name"` // geometre, casse, etabli
+}
+
+// Lock est le fichier de description d'un bundle.
+type Lock struct {
+	Suite    string            `json:"suite"` // préfixe des archives (geometre-suite, casse-suite…)
+	Stage    string            `json:"stage"` // dossier racine dans l'archive (Geometre, Casse…)
+	Consoles []consoleEntry    `json:"consoles"`
+	Docs     map[string]string `json:"docs"` // destination → source (relative au fichier)
+	Tools    []lockEntry       `json:"tools"`
 }
 
 func main() {
 	ver := flag.String("version", "dev", "version de la suite")
-	lockPath := flag.String("lock", "outils.lock.json", "épinglage des outils")
-	console := flag.String("console", "dist", "dossier des exe de la console (geometre-windows-<arch>.exe)")
+	lockPath := flag.String("lock", "outils.lock.json", "description du bundle")
+	console := flag.String("console", "", "ancienne forme : dossier des exe geometre-windows-<arch>.exe")
 	out := flag.String("out", "bundle", "dossier de sortie")
-	work := flag.String("work", "", "dossier de travail (clones ; défaut : out/src)")
+	work := flag.String("work", "", "dossier de travail des clones (défaut : out/src)")
 	only := flag.String("only", "", "outils à construire (liste ; défaut : tous)")
+	skip := flag.Bool("skip-build", false, "ne pas reconstruire (fichiers déjà produits)")
 	flag.Parse()
-	if err := run(*ver, *lockPath, *console, *out, *work, *only); err != nil {
+	if err := run(*ver, *lockPath, *console, *out, *work, *only, *skip); err != nil {
 		fmt.Fprintln(os.Stderr, "bundle :", err)
 		os.Exit(1)
 	}
@@ -67,21 +93,65 @@ func sh(dir, cmd string) error {
 	return c.Run()
 }
 
-func run(ver, lockPath, console, out, work, only string) error {
+// prepare construit un élément et renvoie son dossier.
+func prepare(b built, name, version, base, work string, skip bool) (string, error) {
+	var dir string
+	if b.Dir != "" {
+		dir = b.Dir
+		if !filepath.IsAbs(dir) {
+			dir = filepath.Join(base, dir)
+		}
+	} else {
+		d, err := filepath.Abs(filepath.Join(work, name))
+		if err != nil {
+			return "", err
+		}
+		dir = d
+		if !skip {
+			if _, err := os.Stat(filepath.Join(dir, ".git")); err != nil {
+				if err := sh(".", fmt.Sprintf("git clone --quiet %s %s", b.Repo, dir)); err != nil {
+					return "", err
+				}
+			}
+			if err := sh(dir, "git fetch --quiet origin && git checkout --quiet --force "+b.Ref); err != nil {
+				return "", err
+			}
+		}
+	}
+	if !skip && b.Build != "" {
+		if err := sh(dir, strings.ReplaceAll(b.Build, "{version}", version)); err != nil {
+			return "", fmt.Errorf("%s: %w", name, err)
+		}
+	}
+	return dir, nil
+}
+
+func run(ver, lockPath, console, out, work string, only string, skip bool) error {
 	b, err := os.ReadFile(lockPath)
 	if err != nil {
 		return err
 	}
-	var lock struct {
-		Tools []lockEntry `json:"tools"`
-	}
+	var lock Lock
 	if err := json.Unmarshal(b, &lock); err != nil {
 		return err
+	}
+	base, err := filepath.Abs(filepath.Dir(lockPath))
+	if err != nil {
+		return err
+	}
+	if lock.Suite == "" {
+		lock.Suite = "geometre-suite"
+	}
+	if lock.Stage == "" {
+		lock.Stage = "Geometre"
+	}
+	if len(lock.Docs) == 0 {
+		lock.Docs = map[string]string{"LICENSE": "LICENSE", "README.md": "README.md", "README.en.md": "README.en.md"}
 	}
 	if work == "" {
 		work = filepath.Join(out, "src")
 	}
-	stage := filepath.Join(out, "Geometre")
+	stage := filepath.Join(out, lock.Stage)
 	if err := os.RemoveAll(stage); err != nil {
 		return err
 	}
@@ -97,20 +167,13 @@ func run(ver, lockPath, console, out, work, only string) error {
 		if len(keep) > 0 && !keep[t.Tool] {
 			continue
 		}
-		dir, err := filepath.Abs(filepath.Join(work, t.Tool))
+		v := t.Version
+		if v == "" {
+			v = ver
+		}
+		dir, err := prepare(t.built, t.Tool, v, base, work, skip)
 		if err != nil {
 			return err
-		}
-		if _, err := os.Stat(filepath.Join(dir, ".git")); err != nil {
-			if err := sh(".", fmt.Sprintf("git clone --quiet %s %s", t.Repo, dir)); err != nil {
-				return err
-			}
-		}
-		if err := sh(dir, "git fetch --quiet origin && git checkout --quiet --force "+t.Ref); err != nil {
-			return err
-		}
-		if err := sh(dir, strings.ReplaceAll(t.Build, "{version}", t.Version)); err != nil {
-			return fmt.Errorf("%s: %w", t.Tool, err)
 		}
 		for arch, files := range t.Files {
 			for src, dst := range files {
@@ -119,7 +182,11 @@ func run(ver, lockPath, console, out, work, only string) error {
 				}
 			}
 		}
-		meta[t.Tool] = catalog.Meta{Version: t.Version, Contract: t.Contract, Source: t.Repo + "@" + t.Ref}
+		src := t.Source
+		if src == "" && t.Repo != "" {
+			src = t.Repo + "@" + t.Ref
+		}
+		meta[t.Tool] = catalog.Meta{Version: v, Contract: t.Contract, Source: src}
 	}
 	m, err := catalog.Generate(tools, ver, "windows", meta)
 	if err != nil {
@@ -128,21 +195,46 @@ func run(ver, lockPath, console, out, work, only string) error {
 	if err := catalog.WriteManifest(filepath.Join(tools, catalog.ManifestFile), m); err != nil {
 		return err
 	}
-	for _, f := range []string{"LICENSE", "README.md", "README.en.md"} {
-		if err := copyFile(f, filepath.Join(stage, f)); err != nil {
+	for dst, src := range lock.Docs {
+		if !filepath.IsAbs(src) {
+			src = filepath.Join(base, src)
+		}
+		if err := copyFile(src, filepath.Join(stage, dst)); err != nil {
 			return err
+		}
+	}
+	// Consoles : par architecture, l'exe de la console de cette architecture.
+	consoles := map[string]map[string]string{} // arch → chemin source → nom
+	if len(lock.Consoles) == 0 && console != "" {
+		for _, arch := range catalog.Arches {
+			consoles[arch] = map[string]string{filepath.Join(console, "geometre-windows-"+arch+".exe"): "geometre.exe"}
+		}
+	}
+	for _, c := range lock.Consoles {
+		dir, err := prepare(c.built, c.Name, ver, base, work, skip)
+		if err != nil {
+			return err
+		}
+		for arch, files := range c.Files {
+			if consoles[arch] == nil {
+				consoles[arch] = map[string]string{}
+			}
+			for src, dst := range files {
+				consoles[arch][filepath.Join(dir, src)] = dst
+			}
 		}
 	}
 	var sums []string
 	for _, arch := range catalog.Arches {
-		exe := filepath.Join(console, "geometre-windows-"+arch+".exe")
-		if _, err := os.Stat(exe); err != nil {
-			return fmt.Errorf("console %s absente : %w", arch, err)
+		if len(consoles[arch]) == 0 {
+			return fmt.Errorf("aucune console pour %s", arch)
 		}
-		if err := copyFile(exe, filepath.Join(stage, "geometre.exe")); err != nil {
-			return err
+		for src, dst := range consoles[arch] {
+			if err := copyFile(src, filepath.Join(stage, dst)); err != nil {
+				return fmt.Errorf("console %s : %w", arch, err)
+			}
 		}
-		name := fmt.Sprintf("geometre-suite_%s_windows_%s.zip", ver, arch)
+		name := fmt.Sprintf("%s_%s_windows_%s.zip", lock.Suite, ver, arch)
 		zp := filepath.Join(out, name)
 		if err := zipDir(stage, zp); err != nil {
 			return err
@@ -157,7 +249,7 @@ func run(ver, lockPath, console, out, work, only string) error {
 	if err := os.WriteFile(filepath.Join(out, "SHA256SUMS"), []byte(strings.Join(sums, "\n")+"\n"), 0o644); err != nil {
 		return err
 	}
-	fmt.Fprintf(os.Stderr, "bundle : %d exécutables d'outils, archives dans %s (%s)\n", len(m.Tools), out, runtime.GOOS)
+	fmt.Fprintf(os.Stderr, "bundle %s : %d exécutables d'outils, archives dans %s (%s)\n", lock.Suite, len(m.Tools), out, runtime.GOOS)
 	return nil
 }
 
