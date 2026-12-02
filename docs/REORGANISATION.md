@@ -177,10 +177,10 @@ Ordre : outils déjà conformes v1 d'abord, puis ceux de Casse et d'Établi.
 - [x] Retirer Loupe d'`etabli` et Feuillet de `casse` (le code restant dépend du dépôt extrait).
 
 ### Phase 5 — Moteur de console commun
-- [ ] Extraire le moteur de Géomètre dans `socle/console`.
-- [ ] Reconstruire `geometre.exe`, `casse.exe`, `etabli.exe` comme éditions (catalogue, profils, marque).
-- [ ] Profils du § 5 ; profil Incident déplacé vers Établi.
-- [ ] Sections hors bilan : Feuillet reste lançable depuis Casse et Établi s'il est présent.
+- [x] Extraire le moteur de Géomètre dans `socle/console`.
+- [x] Reconstruire `geometre.exe`, `casse.exe`, `etabli.exe` comme éditions (catalogue, profils, marque).
+- [x] Profils du § 5 ; profil Incident déplacé vers Établi.
+- [x] Sections hors bilan : Feuillet reste lançable depuis Casse et Établi s'il est présent.
 
 ### Phase 6 — Bundles, documentation, publication
 - [ ] Bundles : `geometre-suite`, `casse-suite`, `etabli-suite`, **`suite-complete`** (amd64 / arm64, `manifest.json`, `SHA256SUMS`).
