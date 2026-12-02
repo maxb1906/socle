@@ -48,3 +48,40 @@ jobs:
         run: |
           go build -o example${{ runner.os == 'Windows' && '.exe' || '' }} ./suite/conformance/testdata/example
           go run ./cmd/suitecheck -tool exemple -interrupt lent -- ./example${{ runner.os == 'Windows' && '.exe' || '' }}
+
+  console-frontend:
+    name: Fenêtre de la console (svelte-check, dist à jour)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v6
+        with:
+          node-version: lts/*
+          cache: npm
+          cache-dependency-path: console/frontend/package-lock.json
+      - name: Construction et vérification que console/frontend/dist versionné est à jour
+        working-directory: console/frontend
+        run: |
+          npm ci --no-audit --no-fund
+          npm run check
+          npm run build
+          git diff --exit-code -- dist || (echo "console/frontend/dist n'est pas à jour : npm run build puis commit" && exit 1)
+
+  console-powershell:
+    name: Script de session distante de la console (PowerShell 5.1 et 7)
+    runs-on: windows-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - name: Analyse (Windows PowerShell 5.1)
+        shell: powershell
+        run: |
+          $errs = $null
+          [void][System.Management.Automation.Language.Parser]::ParseFile((Resolve-Path console/internal/runner/remote/session.ps1), [ref]$null, [ref]$errs)
+          if ($errs.Count) { $errs | Format-List; exit 1 }
+      - name: Analyse (PowerShell 7)
+        shell: pwsh
+        run: |
+          $errs = $null
+          [void][System.Management.Automation.Language.Parser]::ParseFile((Resolve-Path console/internal/runner/remote/session.ps1), [ref]$null, [ref]$errs)
+          if ($errs.Count) { $errs | Format-List; exit 1 }
