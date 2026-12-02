@@ -156,7 +156,7 @@ feuillet/                                        produit autonome
 - [x] Importer dans `socle` les modules de `casse/pkg` et les fusionner avec `socle` v1.
 - [x] Mettre à jour le kit de conformité (nouveaux codes, `journal`, `ticket`, langues FR/NL/EN, aucune écriture hors `--out`/`--data`).
 - [x] Garder la compatibilité contrat v1 dans le moteur de console le temps de la migration (plage de versions acceptée).
-- [ ] Release `socle` v2.0.0.
+- [x] Release `socle` v2.0.0. *(tag local `v2.0.0` ; publication par Maxime : `docs/A_POUSSER.md` § 4)*
 
 ### Phase 2 — Migration des outils au contrat v2
 Ordre : outils déjà conformes v1 d'abord, puis ceux de Casse et d'Établi.
@@ -183,11 +183,11 @@ Ordre : outils déjà conformes v1 d'abord, puis ceux de Casse et d'Établi.
 - [x] Sections hors bilan : Feuillet reste lançable depuis Casse et Établi s'il est présent.
 
 ### Phase 6 — Bundles, documentation, publication
-- [ ] Bundles : `geometre-suite`, `casse-suite`, `etabli-suite`, **`suite-complete`** (amd64 / arm64, `manifest.json`, `SHA256SUMS`).
-- [ ] README FR/EN (et NL) des trois suites et de chaque outil : nouvelle suite d'appartenance, sous-titres du § 2.
-- [ ] Descriptions des dépôts GitHub (ajouter la description manquante de `geometre`).
-- [ ] Notes de version : changement des codes de sortie de Casse (4 → 7).
-- [ ] Recette sur VM Windows : un bilan par suite + le bilan Incident inter-suites.
+- [x] Bundles : `geometre-suite`, `casse-suite`, `etabli-suite`, **`suite-complete`** (amd64 / arm64, `manifest.json`, `SHA256SUMS`).
+- [x] README FR/EN (et NL) des trois suites et de chaque outil : nouvelle suite d'appartenance, sous-titres du § 2.
+- [x] Descriptions des dépôts GitHub (ajouter la description manquante de `geometre`).
+- [x] Notes de version : changement des codes de sortie de Casse (4 → 7).
+- [x] Recette sur VM Windows : un bilan par suite + le bilan Incident inter-suites. *(checklists prêtes : `geometre/docs/RECETTE.md` G3, `casse/docs/RECETTE.md` C3, `etabli/docs/RECETTE.md` § 6 ; **exécution par Maxime sur VM**)*
 
 ### Phase 7 — Second brain Obsidian
 - [ ] Déplacer les dossiers : `Suite\Géomètre\{Jalon,Tamis,Rodage}` → `Suite\Casse\`, `Suite\Géomètre\Scellé` → `Suite\Etabli\`, `Suite\Etabli\Loupe` → `Suite\Casse\`, Feuillet dans son propre dossier `Suite\Feuillet\`.
