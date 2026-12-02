@@ -2,6 +2,7 @@ package orchestrator
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"os"
@@ -307,7 +308,14 @@ func (o *Orchestrator) runJob(ctx context.Context, pl *Plan, m *Machine, s Sessi
 	}
 	j.State, j.Started = StateRunning, time.Now().UTC()
 	o.emit(Event{Kind: EvStepStart, Machine: m.Dir, Step: j.Key, Tool: j.Step.Tool, Job: j})
-	o.audit("step_start", m, j, "", map[string]string{"tool_version": j.Version, "tool_sha256": j.SHA256, "profile": j.Step.Profile})
+	detail := map[string]string{"tool_version": j.Version, "tool_sha256": j.SHA256, "profile": j.Step.Profile}
+	if len(j.Params) > 0 {
+		// Paramètres effectifs de l'étape (traçabilité, enchaînements {{sortie:…}}).
+		if pb, err := json.Marshal(j.Params); err == nil {
+			detail["params"] = string(pb)
+		}
+	}
+	o.audit("step_start", m, j, "", detail)
 	// Délai dur : celui de l'outil plus une marge (rapatriement, nettoyage).
 	jctx, cancel := context.WithTimeout(ctx, j.Deadline+2*time.Minute)
 	exit, runErr := s.Run(jctx, j, tool, args, func(ev suite.Event) {
