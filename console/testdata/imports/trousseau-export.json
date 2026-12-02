@@ -1,0 +1,13 @@
+{
+ "schema": 1,
+ "tool": "trousseau",
+ "version": "1.0.0",
+ "domain": {"dns_name": "acme.local", "name": "ACME"},
+ "computers": [
+  {"dn": "CN=PC-01,OU=Postes,OU=Siege,DC=acme,DC=local", "sam": "PC-01$", "uac": 4096, "dns_host_name": "pc-01.acme.local", "os": "Windows 11 Pro"},
+  {"dn": "CN=PC-02,OU=Postes,OU=Siege,DC=acme,DC=local", "sam": "PC-02$", "uac": 4098, "dns_host_name": "pc-02.acme.local", "os": "Windows 11 Pro"},
+  {"dn": "CN=DC01,OU=Domain Controllers,DC=acme,DC=local", "sam": "DC01$", "uac": 532480, "dns_host_name": "dc01.acme.local", "os": "Windows Server 2022 Standard"},
+  {"dn": "CN=LINUX1,OU=Serveurs,DC=acme,DC=local", "sam": "LINUX1$", "uac": 4096, "dns_host_name": "linux1.acme.local", "os": "Ubuntu"},
+  {"dn": "CN=PC-03,OU=Postes,OU=Agence,DC=acme,DC=local", "sam": "PC-03$", "uac": 4096, "dns_host_name": "", "os": "Windows 10 Pro"}
+ ]
+}

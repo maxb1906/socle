@@ -1,3 +1,6 @@
 /dist/
 *.test
 *.out
+console/frontend/node_modules/
+console/C:*
+console/*-data/

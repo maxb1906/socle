@@ -1,0 +1,16 @@
+{
+  "status": "ok",
+  "summary": {
+    "fr": "PC — Intel Core i5-1235U, 12 cœurs logiques, 16 Go de RAM, 1 disque(s). 0 point(s) d'attention au repos.",
+    "en": "PC — Intel Core i5-1235U, 12 logical cores, 16 GB RAM, 1 disk(s). 0 finding(s) at idle."
+  },
+  "counts": {
+    "critical": 0,
+    "high": 0,
+    "medium": 0,
+    "low": 0,
+    "info": 0
+  },
+  "findings": [],
+  "gaps": []
+}

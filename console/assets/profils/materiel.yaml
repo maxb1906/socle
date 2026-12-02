@@ -1,0 +1,14 @@
+# Matériel / stabilité : inventaire puis test de charge. Local uniquement,
+# confirmation explicite (risque d'arrêt d'une machine de production).
+id: materiel
+order: 6
+label: {fr: "Matériel / stabilité", en: "Hardware / stability"}
+description:
+  fr: "Rodage : inventaire puis test de stabilité sous charge (10 min par défaut). Machine locale uniquement, confirmation explicite."
+  en: "Rodage: inventory then stability test under load (10 min by default). Local machine only, explicit confirmation."
+duration: {min: 660, max: 720}
+local_only: true
+confirm: true
+steps:
+  - {tool: rodage, profile: info}
+  - {tool: rodage, profile: stress, params: {duration: "10m", tests: "cpu,ram"}}

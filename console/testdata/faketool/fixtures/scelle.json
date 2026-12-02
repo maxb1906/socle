@@ -1,0 +1,25 @@
+{
+  "status": "fail",
+  "summary": {
+    "fr": "Collecte scellée (1 204 fichiers). Timeline : 18 340 événements, 2 suspect(s), 5 à vérifier.",
+    "en": "Sealed collection (1204 files). Timeline: 18340 events, 2 suspicious, 5 to check."
+  },
+  "counts": {
+    "critical": 0,
+    "high": 2,
+    "medium": 5,
+    "low": 0,
+    "info": 0
+  },
+  "findings": [
+    {
+      "id": "SCE-SUSPICIOUS-01",
+      "severity": "high",
+      "title": {
+        "fr": "2026-11-29 22:14Z — Service créé : updsvc (C:\\Users\\Public\\upd.exe)",
+        "en": "2026-11-29 22:14Z — Service created: updsvc (C:\\Users\\Public\\upd.exe)"
+      }
+    }
+  ],
+  "gaps": []
+}

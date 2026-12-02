@@ -1,0 +1,14 @@
+# Bilan réseau : inventaire du sous-réseau puis connectivité multi-cibles,
+# depuis la machine courante ou une sonde par site.
+id: bilan-reseau
+order: 2
+label: {fr: "Bilan réseau", en: "Network assessment"}
+description:
+  fr: "Arpent (sous-réseau de la machine qui l'exécute) puis Jalon multi-cibles. À distance, la cible sert de sonde de site et génère du trafic."
+  en: "Arpent (subnet of the machine running it) then multi-target Jalon. Remotely, the target acts as a site probe and generates traffic."
+duration: {min: 300, max: 900}
+steps:
+  - {tool: arpent, profile: rapide, params: {ports: quick}}
+  - tool: jalon
+    profile: rapide
+    params: {cibles: ["https://www.microsoft.com"]}

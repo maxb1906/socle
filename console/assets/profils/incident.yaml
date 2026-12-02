@@ -1,0 +1,14 @@
+# Incident : ordre de volatilité ; rien ne s'exécute avant Scellé sur la machine.
+id: incident
+order: 4
+label: {fr: "Incident", en: "Incident"}
+description:
+  fr: "Scellé en premier (ordre de volatilité), Tamis 5 min, Aplomb puis Relevé sur la machine suspecte."
+  en: "Scellé first (order of volatility), Tamis 5 min, Aplomb then Relevé on the suspect machine."
+duration: {min: 600, max: 900}
+forensic: true
+steps:
+  - {tool: scelle, profile: rapide}
+  - {tool: tamis, profile: capture, params: {duree: "5m"}}
+  - {tool: aplomb, profile: rapide}
+  - {tool: releve, profile: rapide}

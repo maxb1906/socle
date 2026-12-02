@@ -1,0 +1,20 @@
+{
+  "name": "geometre-frontend",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build && node -e \"require('fs').writeFileSync('dist/.gitkeep','')\"",
+    "check": "svelte-check --tsconfig ./tsconfig.json"
+  },
+  "devDependencies": {
+    "@sveltejs/vite-plugin-svelte": "^7.3.0",
+    "@tsconfig/svelte": "^5.0.0",
+    "svelte": "^5.55.7",
+    "svelte-check": "^4.0.0",
+    "tslib": "^2.4.0",
+    "typescript": "^5.6.3",
+    "vite": "^8.0.13"
+  }
+}

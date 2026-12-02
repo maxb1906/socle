@@ -1,0 +1,25 @@
+{
+  "status": "fail",
+  "summary": {
+    "fr": "Domaine CLIENT.LOCAL : 3 chemins d'élévation vers Admins du domaine.",
+    "en": "Domain CLIENT.LOCAL: 3 escalation paths to Domain Admins."
+  },
+  "counts": {
+    "critical": 1,
+    "high": 2,
+    "medium": 0,
+    "low": 0,
+    "info": 0
+  },
+  "findings": [
+    {
+      "id": "TRS-KERBEROAST-1",
+      "severity": "critical",
+      "title": {
+        "fr": "Compte de service avec SPN et mot de passe ancien (kerberoasting)",
+        "en": "Service account with SPN and old password (kerberoasting)"
+      }
+    }
+  ],
+  "gaps": []
+}

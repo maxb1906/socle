@@ -1,0 +1,16 @@
+# Bilan poste : sécurité, applicatif, stockage, matériel et connectivité d'un ou plusieurs postes.
+id: bilan-poste
+order: 1
+label: {fr: "Bilan poste", en: "Workstation assessment"}
+description:
+  fr: "Aplomb, Relevé, Cadastre (résumé), Rodage (inventaire) puis Jalon (passerelle, DNS, sites métier) sur chaque poste."
+  en: "Aplomb, Relevé, Cadastre (summary), Rodage (inventory) then Jalon (gateway, DNS, business sites) on each workstation."
+duration: {min: 180, max: 360}
+steps:
+  - {tool: aplomb, profile: rapide}
+  - {tool: releve, profile: rapide}
+  - {tool: cadastre, profile: resume}
+  - {tool: rodage, profile: info}
+  - tool: jalon
+    profile: rapide
+    params: {cibles: ["https://www.microsoft.com"]}

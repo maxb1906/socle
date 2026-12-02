@@ -1,0 +1,16 @@
+{
+  "generator": "Arpent v1.2.0",
+  "generated": "2026-11-28T10:00:00Z",
+  "site": {"name": "ACME Siège"},
+  "audit": {"id": 3, "profile": "quick", "ranges": "192.168.1.0/24"},
+  "devices": [
+    {"id": 1, "ip": "192.168.1.10", "names": ["pc-accueil.acme.local"], "label": "Accueil", "known": true, "type": "pc", "services": [{"port": 445, "proto": "tcp", "name": "smb"}, {"port": 3389, "proto": "tcp", "name": "rdp"}]},
+    {"id": 2, "ip": "192.168.1.11", "names": [], "known": false, "type": "pc", "services": [{"port": 135, "proto": "tcp", "name": "msrpc"}]},
+    {"id": 3, "ip": "192.168.1.1", "names": ["routeur"], "known": true, "type": "router", "services": [{"port": 443, "proto": "tcp", "name": "https"}]},
+    {"id": 4, "ip": "192.168.1.20", "names": ["srv-fichiers"], "known": true, "type": "server", "services": [{"port": 5985, "proto": "tcp", "name": "winrm"}]},
+    {"id": 5, "ip": "192.168.1.30", "names": ["imprimante"], "known": true, "type": "printer", "services": [{"port": 445, "proto": "tcp", "name": "smb"}]},
+    {"id": 6, "ip": "192.168.1.40", "names": ["nas"], "known": true, "type": "nas", "services": [{"port": 22, "proto": "tcp", "name": "ssh"}]}
+  ],
+  "findings": [],
+  "changes": []
+}

@@ -76,6 +76,16 @@ func Load(fsys fs.FS, dir string) (*Bundle, error) {
 	return b, nil
 }
 
+// Rewrite remplace chaque message par f(langue, clé, message) : sert à
+// personnaliser un catalogue commun (nom de l'édition d'une console…).
+func (b *Bundle) Rewrite(f func(lang, key, msg string) string) {
+	for lang, cat := range b.catalogs {
+		for k, v := range cat {
+			cat[k] = f(lang, k, v)
+		}
+	}
+}
+
 // Languages renvoie les codes de langue disponibles, triés.
 func (b *Bundle) Languages() []string {
 	langs := make([]string, 0, len(b.catalogs))

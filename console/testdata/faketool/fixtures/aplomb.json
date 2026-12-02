@@ -1,0 +1,90 @@
+{
+  "status": "fail",
+  "score": 62,
+  "summary": {
+    "fr": "La configuration de sécurité de cette machine est moyenne (score 62/100) : des corrections sont nécessaires. Problèmes détectés : 1 critique(s), 4 à surveiller.",
+    "en": "The security configuration of this machine is average (score 62/100): fixes are needed. Issues found: 1 critical, 4 warning(s)."
+  },
+  "counts": {
+    "critical": 1,
+    "high": 0,
+    "medium": 4,
+    "low": 2,
+    "info": 0
+  },
+  "findings": [
+    {
+      "id": "APL-SMB-001",
+      "severity": "critical",
+      "title": {
+        "fr": "SMBv1 est activé",
+        "en": "SMBv1 is enabled"
+      },
+      "hint": {
+        "fr": "Désactiver SMBv1 par GPO.",
+        "en": "Disable SMBv1 through GPO."
+      }
+    },
+    {
+      "id": "APL-DEF-004",
+      "severity": "medium",
+      "title": {
+        "fr": "Exclusion antivirus trop large",
+        "en": "Overly broad antivirus exclusion"
+      },
+      "hint": {
+        "fr": "Limiter les exclusions Defender.",
+        "en": "Narrow Defender exclusions."
+      }
+    },
+    {
+      "id": "APL-FW-002",
+      "severity": "medium",
+      "title": {
+        "fr": "Pare-feu désactivé sur le profil Public",
+        "en": "Firewall disabled on the Public profile"
+      }
+    },
+    {
+      "id": "APL-BL-001",
+      "severity": "medium",
+      "title": {
+        "fr": "Disque système non chiffré (BitLocker)",
+        "en": "System drive not encrypted (BitLocker)"
+      }
+    },
+    {
+      "id": "APL-ACC-003",
+      "severity": "medium",
+      "title": {
+        "fr": "Compte administrateur local actif",
+        "en": "Built-in administrator account enabled"
+      }
+    },
+    {
+      "id": "APL-TSK-002",
+      "severity": "low",
+      "title": {
+        "fr": "Tâche planifiée avec un chemin modifiable",
+        "en": "Scheduled task with a writable path"
+      }
+    },
+    {
+      "id": "APL-SVC-004",
+      "severity": "low",
+      "title": {
+        "fr": "Service avec chemin non protégé par des guillemets",
+        "en": "Service with an unquoted path"
+      }
+    }
+  ],
+  "gaps": [
+    {
+      "reason": "not_admin",
+      "impact": {
+        "fr": "10 contrôle(s) non vérifiés sans droits administrateur.",
+        "en": "10 check(s) not verified without administrator rights."
+      }
+    }
+  ]
+}

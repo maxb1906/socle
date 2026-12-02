@@ -1,0 +1,13 @@
+/* Palette commune Arpent · Aplomb · Jalon : bloc à garder identique dans les trois dépôts. */
+:root {
+  --accent: #1f5f8b;
+  --fg: #1b2530; --muted: #5d6b78; --line: #d5dce3; --bg: #f6f7f9; --card: #fff;
+  --bad: #b42318; --bad-bg: #fde8e6;
+  --warn: #a86200; --warn-bg: #fdf0dc;
+  --info: #2a6db0; --info-bg: #e8f1fb;
+  --ok: #1e7a46; --ok-bg: #e3f4ea;
+  --na: #667085; --na-bg: #f2f4f7;
+  --font: "Segoe UI", system-ui, -apple-system, Roboto, Helvetica, Arial, sans-serif;
+  --mono: Consolas, "Cascadia Mono", ui-monospace, Menlo, monospace;
+}
+/* Fin de la palette commune. */

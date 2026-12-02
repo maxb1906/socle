@@ -1,0 +1,41 @@
+{
+  "status": "fail",
+  "summary": {
+    "fr": "Relevé de PC : 412 éléments inventoriés. Alertes : 1 critique(s), 2 avertissement(s).",
+    "en": "Snapshot of PC: 412 items inventoried. Alerts: 1 critical, 2 warning(s)."
+  },
+  "counts": {
+    "critical": 0,
+    "high": 1,
+    "medium": 2,
+    "low": 0,
+    "info": 3
+  },
+  "findings": [
+    {
+      "id": "REL-EOL-001",
+      "severity": "high",
+      "title": {
+        "fr": "Fin de vie : Java 8 Update 202",
+        "en": "End of life: Java 8 Update 202"
+      }
+    },
+    {
+      "id": "REL-CERT-EXPIRING-002",
+      "severity": "medium",
+      "title": {
+        "fr": "Certificat expirant dans 21 jours : vpn.client.local",
+        "en": "Certificate about to expire: vpn.client.local"
+      }
+    },
+    {
+      "id": "REL-PATH-MISSING-003",
+      "severity": "medium",
+      "title": {
+        "fr": "Entrée du PATH inexistante : C:\\oracle\\bin",
+        "en": "PATH entry does not exist: C:\\oracle\\bin"
+      }
+    }
+  ],
+  "gaps": []
+}

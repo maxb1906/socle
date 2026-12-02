@@ -1,0 +1,33 @@
+{
+  "status": "fail",
+  "summary": {
+    "fr": "Sous-réseau 192.168.1.0/24 : 23 appareil(s), 41 service(s) ouverts. Points d'attention : 1 critique(s), 3 avertissement(s), 5 info.",
+    "en": "Subnet 192.168.1.0/24: 23 device(s), 41 open service(s). Findings: 1 critical, 3 warning(s), 5 info."
+  },
+  "counts": {
+    "critical": 1,
+    "high": 0,
+    "medium": 3,
+    "low": 0,
+    "info": 5
+  },
+  "findings": [
+    {
+      "id": "ARP-TELNET-1",
+      "severity": "critical",
+      "title": {
+        "fr": "192.168.1.20 23/tcp — Telnet ouvert",
+        "en": "192.168.1.20 23/tcp — Telnet open"
+      }
+    },
+    {
+      "id": "ARP-RDP-EXPOSED-2",
+      "severity": "medium",
+      "title": {
+        "fr": "192.168.1.31 3389/tcp — Bureau à distance joignable",
+        "en": "192.168.1.31 3389/tcp — Remote Desktop reachable"
+      }
+    }
+  ],
+  "gaps": []
+}

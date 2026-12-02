@@ -1,0 +1,41 @@
+{
+  "status": "warn",
+  "summary": {
+    "fr": "C:\\ : 18,2 Go libres sur 237 Go ; 21,4 Go récupérables (fichiers fantômes) ; 612 384 fichiers analysés.",
+    "en": "C:\\: 18.2 GB free of 237 GB; 21.4 GB reclaimable (ghost files); 612,384 files scanned."
+  },
+  "counts": {
+    "critical": 0,
+    "high": 0,
+    "medium": 1,
+    "low": 1,
+    "info": 3
+  },
+  "findings": [
+    {
+      "id": "CAD-FREE-C",
+      "severity": "medium",
+      "title": {
+        "fr": "C:\\ : espace libre faible (18,2 Go sur 237 Go)",
+        "en": "C:\\: low free space (18.2 GB of 237 GB)"
+      }
+    },
+    {
+      "id": "CAD-WINUPDATE-C",
+      "severity": "low",
+      "title": {
+        "fr": "C:\\ : Cache Windows Update (9,8 Go)",
+        "en": "C:\\: Windows Update cache (9.8 GB)"
+      }
+    },
+    {
+      "id": "CAD-TEMP-C",
+      "severity": "info",
+      "title": {
+        "fr": "C:\\ : Fichiers temporaires (3,1 Go)",
+        "en": "C:\\: Temporary files (3.1 GB)"
+      }
+    }
+  ],
+  "gaps": []
+}

@@ -1,0 +1,33 @@
+{
+  "status": "warn",
+  "summary": {
+    "fr": "Capture de 5m0s : 48 211 paquets, 612 flux, 2 alerte(s), 0 paquet(s) perdu(s).",
+    "en": "5m0s capture: 48211 packets, 612 flows, 2 alert(s), 0 dropped packet(s)."
+  },
+  "counts": {
+    "critical": 0,
+    "high": 0,
+    "medium": 2,
+    "low": 0,
+    "info": 0
+  },
+  "findings": [
+    {
+      "id": "TAM-LLMNR-1",
+      "severity": "medium",
+      "title": {
+        "fr": "Résolution LLMNR active (empoisonnement possible)",
+        "en": "LLMNR resolution active (poisoning possible)"
+      }
+    },
+    {
+      "id": "TAM-TLS10-2",
+      "severity": "medium",
+      "title": {
+        "fr": "Connexion TLS 1.0 vers 10.0.0.5",
+        "en": "TLS 1.0 connection to 10.0.0.5"
+      }
+    }
+  ],
+  "gaps": []
+}

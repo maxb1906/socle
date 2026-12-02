@@ -1,0 +1,13 @@
+# Bilan domaine : Trousseau une fois par domaine (depuis la console), puis
+# Aplomb sur les contrôleurs de domaine ciblés, puis Arpent.
+id: bilan-domaine
+order: 3
+label: {fr: "Bilan domaine", en: "Domain assessment"}
+description:
+  fr: "Trousseau (une fois, depuis la console), Aplomb sur les contrôleurs de domaine, puis Arpent."
+  en: "Trousseau (once, from the console), Aplomb on the domain controllers, then Arpent."
+duration: {min: 600, max: 1200}
+steps:
+  - {tool: trousseau, profile: rapide, scope: console}
+  - {tool: aplomb, profile: rapide, params: {profile: dc}}
+  - {tool: arpent, profile: rapide, params: {ports: quick}}
