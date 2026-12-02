@@ -397,6 +397,9 @@ func (o *Orchestrator) args(pl *Plan, j *Job) ([]string, error) {
 func (o *Orchestrator) params(pl *Plan, j *Job, tp *suite.Profile) map[string]any {
 	out := map[string]any{}
 	for k, v := range j.Step.Params {
+		if str, ok := v.(string); ok {
+			v = stepOutput(pl, j, str)
+		}
 		out[k] = v
 	}
 	accepts := func(k string) bool {
@@ -440,4 +443,39 @@ func ToolLang(contract, lang string) string {
 		return "en"
 	}
 	return lang
+}
+
+// OutputToken désigne, dans un paramètre d'étape, le dossier de sortie d'une
+// étape précédente de la même machine : « {{sortie:cadastre}}/fichier.json »
+// (enchaînement Cadastre → Purge du profil Nettoyage). Réservé aux profils
+// locaux : le chemin est celui de la console.
+const OutputToken = "{{sortie:"
+
+func stepOutput(pl *Plan, j *Job, v string) string {
+	for {
+		i := strings.Index(v, OutputToken)
+		if i < 0 {
+			return v
+		}
+		end := strings.Index(v[i:], "}}")
+		if end < 0 {
+			return v
+		}
+		key := v[i+len(OutputToken) : i+end]
+		dir := ""
+		for _, m := range pl.Machines {
+			if m.Dir != j.Machine {
+				continue
+			}
+			for _, o := range m.Jobs {
+				if o.Key == key && o != j {
+					dir = o.OutDir
+				}
+			}
+		}
+		v = v[:i] + filepath.ToSlash(dir) + v[i+end+2:]
+		if dir == "" {
+			return v
+		}
+	}
 }
