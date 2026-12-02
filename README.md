@@ -1,44 +1,36 @@
 # Socle
 
-Module Go partagé par les outils de la suite **Géomètre** (Arpent, Aplomb, Jalon, Relevé, Cadastre, Rodage, Tamis, Scellé, Trousseau) et par la console [Géomètre](https://github.com/maxb1906/geometre).
+**Module Go commun aux trois suites — [Géomètre](https://github.com/maxb1906/geometre) (audit), [Casse](https://github.com/maxb1906/casse) (dépannage), [Établi](https://github.com/maxb1906/etabli) (intervention) — et à [Feuillet](https://github.com/maxb1906/feuillet).**
 
-[English version](README.en.md)
+**Français** · [English](README.en.md)
+
+Module `github.com/maxb1906/socle/v2` (v2 : réorganisation des suites, décembre 2026). **Le contrat commun des outils est décrit dans [CONTRACT.md](CONTRACT.md)** (codes de sortie 0 à 8, `suite info/run`, `result.json` v2, FR/NL/EN, données `<outil>-data/`) ; le cahier des charges de la réorganisation est dans [docs/REORGANISATION.md](docs/REORGANISATION.md).
 
 | Paquet | Rôle |
 |---|---|
-| [`suite`](suite) | Contrat « suite » v1 : manifeste (`suite info --json`), exécution (`suite run`), événements NDJSON, enveloppe `result.json`, schémas JSON, codes de sortie. `suite.Main` fait tout le travail commun ; l'outil fournit son manifeste et sa fonction `Run`. |
-| [`suite/conformance`](suite/conformance) | Kit de conformité exécuté en CI par chaque outil (et par Géomètre) ; aussi en ligne de commande : [`cmd/suitecheck`](cmd/suitecheck). |
-| [`i18n`](i18n) | Catalogues de traduction JSON FR/EN (jusqu'ici copiés entre dépôts). |
-| [`config`](config) | Forme commune de `config.yaml` (technicien, langues, émetteur) et sa répercussion dans la configuration de chaque outil. |
-| [`journal`](journal) | Journal d'actions chaîné par SHA-256 (même principe que Scellé). |
+| [`suite`](suite), [`suite/conformance`](suite/conformance), [`cmd/suitecheck`](cmd/suitecheck) | Contrat suite v2 : manifeste, exécution, événements NDJSON, `result.json` v2 (journal, ticket, redémarrage), schémas ; kit de conformité (CI de chaque outil). |
+| [`console`](console) | **Moteur de console commun** : Géomètre, Casse et Établi en sont trois éditions ([`console/edition`](console/edition)) ; bilans, cibles, local et distant (WinRM), dossier d'intervention, fenêtre, outil `bundle`. |
+| [`app`](app), [`cli`](cli) | Squelettes d'outil (GUI Wails ou WebView2 sans réseau, CLI headless, `suite info/run` automatiques). |
+| [`report`](report), [`safety`](safety), [`cleanup`](cleanup) | Rapports (JSON, HTML, ticket) ; écritures sous garde-fou (simulation → récapitulatif → confirmation → journal, filet) ; format d'échange Cadastre → Purge. |
+| [`i18n`](i18n), [`config`](config), [`journal`](journal), [`datadir`](datadir) | Traductions FR/NL/EN, configuration commune, journal chaîné, dossier de données à côté de l'exe. |
+| [`winutil`](winutil), [`winapi`](winapi), [`winlite`](winlite), [`eventlog`](eventlog), [`discovery`](discovery), [`buildinfo`](buildinfo), [`testbench`](testbench), [`uikit`](uikit) | Windows, journaux d'événements, découverte réseau, banc de test, interface. |
 
-**Le contrat et les conventions de la suite sont décrits dans [CONTRACT.md](CONTRACT.md).**
+**Feuillet reste zéro réseau** : `make zeronet` contrôle les paquets du socle qu'il importe.
 
 ## Utilisation
 
 ```sh
-go get github.com/maxb1906/socle@latest
-```
-
-```go
-if suite.IsSuiteCommand(os.Args[1:]) {
-	os.Exit(suite.Main(os.Args[2:], monOutil{}, os.Stdout, os.Stderr))
-}
-```
-
-Vérifier un exe :
-
-```sh
-go run github.com/maxb1906/socle/cmd/suitecheck@latest -tool aplomb -- ./aplomb.exe
+go get github.com/maxb1906/socle/v2@latest
+go run github.com/maxb1906/socle/v2/cmd/suitecheck@latest -tool aplomb -- ./aplomb.exe
 ```
 
 ## Développement
 
 ```sh
-make all     # gofmt, vet (Linux et Windows), tests avec détecteur de courses
+make all     # gofmt, vet (Linux et Windows), tests, lint, zéro réseau, compilation Windows
 ```
 
-Go pur, sans CGO ; dépendances : `golang.org/x/sys` (Windows) et `gopkg.in/yaml.v3`.
+Go pur, sans CGO. La fenêtre de la console (Svelte 5) est construite dans `console/frontend/dist` et versionnée (voir [console/README.md](console/README.md)).
 
 ## Licence
 
