@@ -15,7 +15,7 @@ import (
 
 // Paquets du socle autorisés dans l'arbre de Feuillet.
 var targets = []string{"./report", "./safety", "./i18n", "./app", "./uikit", "./app/edgegui", "./winapi", "./winlite/...",
-	"./third_party/webview2/...", "./suite", "./buildinfo", "./datadir"}
+	"./third_party/webview2/...", "./suite", "./buildinfo", "./datadir", "./detect"}
 
 func forbidden(p string) bool {
 	return p == "net" || strings.HasPrefix(p, "net/") || strings.HasPrefix(p, "golang.org/x/net") ||
