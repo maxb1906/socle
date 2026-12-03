@@ -1,0 +1,10 @@
+# Correspondance releve → CyFun 2023 (proposition du lot socle, 03/12/2026, à relire par le lot de l'outil).
+# constat : identifiant de constat de result.json (motif « * » accepté) ; exigences : identifiants du référentiel.
+outil: releve
+referentiel: cyfun-2023
+couverture: [ID.AM-2]
+regles:
+  - {constat: "REL-EOL-*", exigences: [PR.IP-12, ID.AM-2, ID.RA-1]}
+  - {constat: "REL-TLS-LEGACY-*", exigences: [PR.DS-2]}
+  - {constat: "REL-DEGRADED-*", exigences: [PR.DS-4]}
+  - {constat: "REL-INCONNUE-*", exigences: [ID.AM-2]}

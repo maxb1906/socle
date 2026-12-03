@@ -1,0 +1,7 @@
+# Correspondance cadastre → CyFun 2023 (proposition du lot socle, 03/12/2026, à relire par le lot de l'outil).
+# constat : identifiant de constat de result.json (motif « * » accepté) ; exigences : identifiants du référentiel.
+outil: cadastre
+referentiel: cyfun-2023
+couverture: [PR.DS-4]
+regles:
+  - {constat: "CAD-FREE-*", exigences: [PR.DS-4]}

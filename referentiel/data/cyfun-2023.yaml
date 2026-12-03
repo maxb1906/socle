@@ -1,0 +1,122 @@
+# CyberFundamentals Framework (CCB) 2023 — exigences, par sous-catégorie NIST CSF 1.1.
+#
+# ATTENTION : fichier établi sans accès au document officiel (site du CCB inaccessible depuis la devbox,
+# 03/12/2026). Les identifiants suivent la structure NIST CSF 1.1 qu'utilise CyFun 2023 ; le niveau
+# d'apparition, les mesures clés et le rattachement NIS2 sont des PROPOSITIONS (verifie: false) à valider
+# sur https://atwork.safeonweb.be (CyFun 2023 BASIC / IMPORTANT / ESSENTIAL). Libellés reformulés par nous.
+#
+# Champs : id, niveau (basic ⊂ important ⊂ essential), cle (mesure clé), nis2 (point de l'art. 21.2 NIS2,
+# lettre a à j), titre fr/nl/en, verifie.
+id: cyfun-2023
+nom: {fr: "CyberFundamentals (CCB) 2023", nl: "CyberFundamentals (CCB) 2023", en: "CyberFundamentals (CCB) 2023"}
+source: https://atwork.safeonweb.be/tools-resources/cyberfundamentals-framework
+verifie: false
+exigences:
+  - {id: ID.AM-1, niveau: basic, cle: false, nis2: [i], titre: {fr: "Inventaire des appareils et systèmes", nl: "Inventaris van apparaten en systemen", en: "Inventory of devices and systems"}, verifie: false}
+  - {id: ID.AM-2, niveau: basic, cle: false, nis2: [i], titre: {fr: "Inventaire des logiciels et applications", nl: "Inventaris van software en toepassingen", en: "Inventory of software and applications"}, verifie: false}
+  - {id: ID.AM-3, niveau: basic, cle: false, nis2: [i], titre: {fr: "Cartographie des flux de données et communications", nl: "In kaart brengen van datastromen", en: "Mapping of data flows and communications"}, verifie: false}
+  - {id: ID.AM-4, niveau: important, cle: false, nis2: [d], titre: {fr: "Inventaire des systèmes externes", nl: "Inventaris van externe systemen", en: "Catalogue of external information systems"}, verifie: false}
+  - {id: ID.AM-5, niveau: important, cle: false, nis2: [a], titre: {fr: "Priorisation des ressources selon leur criticité", nl: "Prioritering van middelen volgens kriticiteit", en: "Resources prioritised by criticality"}, verifie: false}
+  - {id: ID.AM-6, niveau: basic, cle: false, nis2: [a], titre: {fr: "Rôles et responsabilités en cybersécurité", nl: "Rollen en verantwoordelijkheden voor cyberbeveiliging", en: "Cybersecurity roles and responsibilities"}, verifie: false}
+  - {id: ID.BE-1, niveau: essential, cle: false, nis2: [d], titre: {fr: "Rôle dans la chaîne d'approvisionnement", nl: "Rol in de toeleveringsketen", en: "Role in the supply chain"}, verifie: false}
+  - {id: ID.BE-2, niveau: essential, cle: false, nis2: [a], titre: {fr: "Place dans les infrastructures critiques", nl: "Plaats in kritieke infrastructuur", en: "Place in critical infrastructure"}, verifie: false}
+  - {id: ID.BE-3, niveau: important, cle: false, nis2: [a], titre: {fr: "Priorités de la mission et des activités", nl: "Prioriteiten van missie en activiteiten", en: "Mission and business priorities"}, verifie: false}
+  - {id: ID.BE-4, niveau: important, cle: false, nis2: [c], titre: {fr: "Dépendances et fonctions critiques", nl: "Afhankelijkheden en kritieke functies", en: "Dependencies and critical functions"}, verifie: false}
+  - {id: ID.BE-5, niveau: important, cle: false, nis2: [c], titre: {fr: "Exigences de résilience des services critiques", nl: "Veerkrachtvereisten voor kritieke diensten", en: "Resilience requirements for critical services"}, verifie: false}
+  - {id: ID.GV-1, niveau: basic, cle: false, nis2: [a], titre: {fr: "Politique de sécurité de l'information", nl: "Informatiebeveiligingsbeleid", en: "Information security policy"}, verifie: false}
+  - {id: ID.GV-2, niveau: important, cle: false, nis2: [a], titre: {fr: "Coordination des rôles internes et externes", nl: "Afstemming van interne en externe rollen", en: "Coordination of internal and external roles"}, verifie: false}
+  - {id: ID.GV-3, niveau: basic, cle: false, nis2: [a], titre: {fr: "Obligations légales et réglementaires (dont RGPD)", nl: "Wettelijke en regelgevende verplichtingen (incl. AVG)", en: "Legal and regulatory requirements (incl. GDPR)"}, verifie: false}
+  - {id: ID.GV-4, niveau: important, cle: false, nis2: [a], titre: {fr: "Gouvernance et gestion des risques", nl: "Governance en risicobeheer", en: "Governance and risk management processes"}, verifie: false}
+  - {id: ID.RA-1, niveau: important, cle: false, nis2: [e], titre: {fr: "Vulnérabilités des actifs identifiées", nl: "Kwetsbaarheden van middelen geïdentificeerd", en: "Asset vulnerabilities identified"}, verifie: false}
+  - {id: ID.RA-2, niveau: important, cle: false, nis2: [b], titre: {fr: "Veille sur les menaces et vulnérabilités", nl: "Opvolging van dreigingen en kwetsbaarheden", en: "Threat and vulnerability intelligence"}, verifie: false}
+  - {id: ID.RA-3, niveau: important, cle: false, nis2: [a], titre: {fr: "Menaces internes et externes identifiées", nl: "Interne en externe dreigingen geïdentificeerd", en: "Internal and external threats identified"}, verifie: false}
+  - {id: ID.RA-4, niveau: important, cle: false, nis2: [a], titre: {fr: "Impacts et probabilités évalués", nl: "Impact en waarschijnlijkheid beoordeeld", en: "Business impacts and likelihoods"}, verifie: false}
+  - {id: ID.RA-5, niveau: important, cle: false, nis2: [a], titre: {fr: "Évaluation du risque", nl: "Risicobeoordeling", en: "Risk determination"}, verifie: false}
+  - {id: ID.RA-6, niveau: important, cle: false, nis2: [a], titre: {fr: "Réponses aux risques priorisées", nl: "Risicobehandeling geprioriteerd", en: "Risk responses prioritised"}, verifie: false}
+  - {id: ID.RM-1, niveau: important, cle: false, nis2: [a], titre: {fr: "Processus de gestion des risques", nl: "Risicobeheerproces", en: "Risk management processes"}, verifie: false}
+  - {id: ID.RM-2, niveau: important, cle: false, nis2: [a], titre: {fr: "Tolérance au risque déterminée", nl: "Risicotolerantie bepaald", en: "Risk tolerance determined"}, verifie: false}
+  - {id: ID.RM-3, niveau: essential, cle: false, nis2: [a], titre: {fr: "Tolérance au risque selon le secteur", nl: "Risicotolerantie volgens de sector", en: "Risk tolerance informed by sector role"}, verifie: false}
+  - {id: ID.SC-1, niveau: important, cle: false, nis2: [d], titre: {fr: "Gestion des risques fournisseurs", nl: "Beheer van leveranciersrisico's", en: "Supply chain risk management process"}, verifie: false}
+  - {id: ID.SC-2, niveau: important, cle: false, nis2: [d], titre: {fr: "Fournisseurs critiques identifiés et évalués", nl: "Kritieke leveranciers geïdentificeerd", en: "Suppliers identified and assessed"}, verifie: false}
+  - {id: ID.SC-3, niveau: important, cle: false, nis2: [d], titre: {fr: "Exigences de sécurité dans les contrats", nl: "Beveiligingseisen in contracten", en: "Security requirements in supplier contracts"}, verifie: false}
+  - {id: ID.SC-4, niveau: essential, cle: false, nis2: [d], titre: {fr: "Évaluation régulière des fournisseurs", nl: "Regelmatige evaluatie van leveranciers", en: "Suppliers routinely assessed"}, verifie: false}
+  - {id: ID.SC-5, niveau: essential, cle: false, nis2: [c], titre: {fr: "Plans de réponse testés avec les fournisseurs", nl: "Responsplannen getest met leveranciers", en: "Response planning and testing with suppliers"}, verifie: false}
+  - {id: PR.AC-1, niveau: basic, cle: true, nis2: [i], titre: {fr: "Gestion des identités et des accès", nl: "Beheer van identiteiten en toegang", en: "Identities and credentials managed"}, verifie: false}
+  - {id: PR.AC-2, niveau: basic, cle: false, nis2: [i], titre: {fr: "Accès physique aux actifs protégé", nl: "Fysieke toegang tot middelen beschermd", en: "Physical access to assets protected"}, verifie: false}
+  - {id: PR.AC-3, niveau: basic, cle: true, nis2: [j], titre: {fr: "Accès à distance géré (MFA)", nl: "Toegang op afstand beheerd (MFA)", en: "Remote access managed (MFA)"}, verifie: false}
+  - {id: PR.AC-4, niveau: basic, cle: true, nis2: [i], titre: {fr: "Droits d'accès et moindre privilège", nl: "Toegangsrechten en minimale rechten", en: "Access permissions and least privilege"}, verifie: false}
+  - {id: PR.AC-5, niveau: basic, cle: false, nis2: [e], titre: {fr: "Intégrité du réseau protégée (segmentation)", nl: "Netwerkintegriteit beschermd (segmentatie)", en: "Network integrity protected (segmentation)"}, verifie: false}
+  - {id: PR.AC-6, niveau: important, cle: false, nis2: [i], titre: {fr: "Identités liées aux personnes et vérifiées", nl: "Identiteiten gekoppeld aan personen", en: "Identities proofed and bound to credentials"}, verifie: false}
+  - {id: PR.AC-7, niveau: important, cle: false, nis2: [j], titre: {fr: "Authentification proportionnée au risque", nl: "Authenticatie in verhouding tot het risico", en: "Authentication commensurate with risk"}, verifie: false}
+  - {id: PR.AT-1, niveau: basic, cle: true, nis2: [g], titre: {fr: "Sensibilisation et formation des utilisateurs", nl: "Bewustmaking en opleiding van gebruikers", en: "Users informed and trained"}, verifie: false}
+  - {id: PR.AT-2, niveau: important, cle: false, nis2: [g], titre: {fr: "Utilisateurs privilégiés formés", nl: "Bevoorrechte gebruikers opgeleid", en: "Privileged users understand their roles"}, verifie: false}
+  - {id: PR.AT-3, niveau: important, cle: false, nis2: [d], titre: {fr: "Tiers informés de leurs responsabilités", nl: "Derden kennen hun verantwoordelijkheden", en: "Third parties understand responsibilities"}, verifie: false}
+  - {id: PR.AT-4, niveau: important, cle: false, nis2: [g], titre: {fr: "Direction informée de ses responsabilités", nl: "Directie kent haar verantwoordelijkheden", en: "Senior executives understand responsibilities"}, verifie: false}
+  - {id: PR.AT-5, niveau: important, cle: false, nis2: [g], titre: {fr: "Personnel de sécurité formé", nl: "Beveiligingspersoneel opgeleid", en: "Security personnel understand responsibilities"}, verifie: false}
+  - {id: PR.DS-1, niveau: important, cle: false, nis2: [h], titre: {fr: "Données au repos protégées (chiffrement)", nl: "Gegevens in rust beschermd (versleuteling)", en: "Data at rest protected (encryption)"}, verifie: false}
+  - {id: PR.DS-2, niveau: important, cle: false, nis2: [h], titre: {fr: "Données en transit protégées", nl: "Gegevens in transit beschermd", en: "Data in transit protected"}, verifie: false}
+  - {id: PR.DS-3, niveau: important, cle: false, nis2: [i], titre: {fr: "Actifs gérés jusqu'à leur élimination", nl: "Middelen beheerd tot verwijdering", en: "Assets managed through removal and disposal"}, verifie: false}
+  - {id: PR.DS-4, niveau: important, cle: false, nis2: [c], titre: {fr: "Capacité suffisante pour la disponibilité", nl: "Voldoende capaciteit voor beschikbaarheid", en: "Adequate capacity for availability"}, verifie: false}
+  - {id: PR.DS-5, niveau: important, cle: false, nis2: [e], titre: {fr: "Protection contre les fuites de données", nl: "Bescherming tegen datalekken", en: "Protections against data leaks"}, verifie: false}
+  - {id: PR.DS-6, niveau: important, cle: false, nis2: [e], titre: {fr: "Vérification de l'intégrité des logiciels et données", nl: "Integriteitscontrole van software en gegevens", en: "Integrity checking of software and data"}, verifie: false}
+  - {id: PR.DS-7, niveau: important, cle: false, nis2: [e], titre: {fr: "Environnements de test séparés de la production", nl: "Testomgevingen gescheiden van productie", en: "Development and testing separate from production"}, verifie: false}
+  - {id: PR.DS-8, niveau: essential, cle: false, nis2: [e], titre: {fr: "Intégrité du matériel vérifiée", nl: "Integriteit van hardware gecontroleerd", en: "Hardware integrity verified"}, verifie: false}
+  - {id: PR.IP-1, niveau: basic, cle: true, nis2: [g], titre: {fr: "Configuration de référence durcie", nl: "Geharde basisconfiguratie", en: "Hardened baseline configuration"}, verifie: false}
+  - {id: PR.IP-2, niveau: important, cle: false, nis2: [e], titre: {fr: "Cycle de développement sécurisé", nl: "Veilige ontwikkelingscyclus", en: "System development life cycle"}, verifie: false}
+  - {id: PR.IP-3, niveau: important, cle: false, nis2: [e], titre: {fr: "Gestion des changements de configuration", nl: "Beheer van configuratiewijzigingen", en: "Configuration change control"}, verifie: false}
+  - {id: PR.IP-4, niveau: basic, cle: true, nis2: [c], titre: {fr: "Sauvegardes réalisées, protégées et testées", nl: "Back-ups gemaakt, beschermd en getest", en: "Backups conducted, maintained and tested"}, verifie: false}
+  - {id: PR.IP-5, niveau: important, cle: false, nis2: [i], titre: {fr: "Exigences sur l'environnement physique", nl: "Vereisten voor de fysieke omgeving", en: "Physical operating environment policy"}, verifie: false}
+  - {id: PR.IP-6, niveau: important, cle: false, nis2: [i], titre: {fr: "Destruction des données selon la politique", nl: "Vernietiging van gegevens volgens beleid", en: "Data destroyed according to policy"}, verifie: false}
+  - {id: PR.IP-7, niveau: important, cle: false, nis2: [f], titre: {fr: "Amélioration continue de la protection", nl: "Continue verbetering van de bescherming", en: "Protection processes improved"}, verifie: false}
+  - {id: PR.IP-8, niveau: important, cle: false, nis2: [f], titre: {fr: "Partage de l'efficacité des protections", nl: "Delen van de doeltreffendheid", en: "Effectiveness of protection shared"}, verifie: false}
+  - {id: PR.IP-9, niveau: important, cle: false, nis2: [b], titre: {fr: "Plans de réponse et de continuité", nl: "Respons- en continuïteitsplannen", en: "Response and recovery plans in place"}, verifie: false}
+  - {id: PR.IP-10, niveau: important, cle: false, nis2: [c], titre: {fr: "Plans de réponse et de reprise testés", nl: "Respons- en herstelplannen getest", en: "Response and recovery plans tested"}, verifie: false}
+  - {id: PR.IP-11, niveau: basic, cle: false, nis2: [i], titre: {fr: "Cybersécurité dans la gestion du personnel", nl: "Cyberbeveiliging in het personeelsbeheer", en: "Cybersecurity in human resources practices"}, verifie: false}
+  - {id: PR.IP-12, niveau: basic, cle: true, nis2: [e], titre: {fr: "Plan de gestion des vulnérabilités (mises à jour)", nl: "Plan voor kwetsbaarheidsbeheer (updates)", en: "Vulnerability management plan (patching)"}, verifie: false}
+  - {id: PR.MA-1, niveau: basic, cle: false, nis2: [e], titre: {fr: "Maintenance des actifs journalisée", nl: "Onderhoud van middelen gelogd", en: "Maintenance performed and logged"}, verifie: false}
+  - {id: PR.MA-2, niveau: basic, cle: true, nis2: [e], titre: {fr: "Maintenance à distance approuvée et protégée", nl: "Onderhoud op afstand goedgekeurd en beschermd", en: "Remote maintenance approved and protected"}, verifie: false}
+  - {id: PR.PT-1, niveau: important, cle: false, nis2: [f], titre: {fr: "Journaux d'audit définis et revus", nl: "Auditlogboeken bepaald en nagekeken", en: "Audit logs determined and reviewed"}, verifie: false}
+  - {id: PR.PT-2, niveau: important, cle: false, nis2: [i], titre: {fr: "Supports amovibles protégés", nl: "Verwisselbare media beschermd", en: "Removable media protected"}, verifie: false}
+  - {id: PR.PT-3, niveau: basic, cle: false, nis2: [g], titre: {fr: "Fonctionnalités minimales (moindre fonctionnalité)", nl: "Minimale functionaliteit", en: "Least functionality"}, verifie: false}
+  - {id: PR.PT-4, niveau: basic, cle: true, nis2: [j], titre: {fr: "Réseaux de communication protégés", nl: "Communicatienetwerken beschermd", en: "Communications and control networks protected"}, verifie: false}
+  - {id: PR.PT-5, niveau: essential, cle: false, nis2: [c], titre: {fr: "Résilience des systèmes", nl: "Veerkracht van systemen", en: "Resilience mechanisms implemented"}, verifie: false}
+  - {id: DE.AE-1, niveau: important, cle: false, nis2: [b], titre: {fr: "Référence des flux réseau attendus", nl: "Basislijn van verwachte netwerkstromen", en: "Baseline of network operations"}, verifie: false}
+  - {id: DE.AE-2, niveau: important, cle: false, nis2: [b], titre: {fr: "Analyse des événements détectés", nl: "Analyse van gedetecteerde gebeurtenissen", en: "Detected events analysed"}, verifie: false}
+  - {id: DE.AE-3, niveau: basic, cle: false, nis2: [b], titre: {fr: "Collecte et corrélation des événements", nl: "Verzameling en correlatie van gebeurtenissen", en: "Event data collected and correlated"}, verifie: false}
+  - {id: DE.AE-4, niveau: important, cle: false, nis2: [b], titre: {fr: "Impact des événements déterminé", nl: "Impact van gebeurtenissen bepaald", en: "Impact of events determined"}, verifie: false}
+  - {id: DE.AE-5, niveau: important, cle: false, nis2: [b], titre: {fr: "Seuils d'alerte d'incident", nl: "Drempels voor incidentmeldingen", en: "Incident alert thresholds"}, verifie: false}
+  - {id: DE.CM-1, niveau: basic, cle: false, nis2: [b], titre: {fr: "Surveillance du réseau", nl: "Netwerkmonitoring", en: "Network monitored"}, verifie: false}
+  - {id: DE.CM-2, niveau: important, cle: false, nis2: [b], titre: {fr: "Surveillance de l'environnement physique", nl: "Monitoring van de fysieke omgeving", en: "Physical environment monitored"}, verifie: false}
+  - {id: DE.CM-3, niveau: important, cle: false, nis2: [b], titre: {fr: "Surveillance de l'activité du personnel", nl: "Monitoring van personeelsactiviteit", en: "Personnel activity monitored"}, verifie: false}
+  - {id: DE.CM-4, niveau: basic, cle: true, nis2: [b], titre: {fr: "Détection des codes malveillants", nl: "Detectie van kwaadaardige code", en: "Malicious code detected"}, verifie: false}
+  - {id: DE.CM-5, niveau: important, cle: false, nis2: [b], titre: {fr: "Détection du code mobile non autorisé", nl: "Detectie van ongeautoriseerde mobiele code", en: "Unauthorised mobile code detected"}, verifie: false}
+  - {id: DE.CM-6, niveau: important, cle: false, nis2: [d], titre: {fr: "Surveillance des prestataires externes", nl: "Monitoring van externe dienstverleners", en: "External service providers monitored"}, verifie: false}
+  - {id: DE.CM-7, niveau: important, cle: false, nis2: [b], titre: {fr: "Surveillance des accès et appareils non autorisés", nl: "Monitoring van ongeautoriseerde toegang en apparaten", en: "Unauthorised personnel, devices and software monitored"}, verifie: false}
+  - {id: DE.CM-8, niveau: important, cle: false, nis2: [e], titre: {fr: "Analyses de vulnérabilités", nl: "Kwetsbaarheidsscans", en: "Vulnerability scans performed"}, verifie: false}
+  - {id: DE.DP-1, niveau: important, cle: false, nis2: [b], titre: {fr: "Rôles de détection définis", nl: "Detectierollen bepaald", en: "Detection roles and responsibilities"}, verifie: false}
+  - {id: DE.DP-2, niveau: important, cle: false, nis2: [b], titre: {fr: "Détection conforme aux exigences", nl: "Detectie volgens de vereisten", en: "Detection complies with requirements"}, verifie: false}
+  - {id: DE.DP-3, niveau: important, cle: false, nis2: [f], titre: {fr: "Processus de détection testés", nl: "Detectieprocessen getest", en: "Detection processes tested"}, verifie: false}
+  - {id: DE.DP-4, niveau: basic, cle: false, nis2: [b], titre: {fr: "Communication des événements détectés", nl: "Communicatie van gedetecteerde gebeurtenissen", en: "Event detection communicated"}, verifie: false}
+  - {id: DE.DP-5, niveau: essential, cle: false, nis2: [f], titre: {fr: "Amélioration continue de la détection", nl: "Continue verbetering van de detectie", en: "Detection processes improved"}, verifie: false}
+  - {id: RS.RP-1, niveau: basic, cle: false, nis2: [b], titre: {fr: "Plan de réponse aux incidents exécuté", nl: "Incidentresponsplan uitgevoerd", en: "Response plan executed"}, verifie: false}
+  - {id: RS.CO-1, niveau: important, cle: false, nis2: [b], titre: {fr: "Rôles connus pendant un incident", nl: "Rollen gekend tijdens een incident", en: "Personnel know their roles"}, verifie: false}
+  - {id: RS.CO-2, niveau: basic, cle: true, nis2: [b], titre: {fr: "Signalement des incidents (CCB)", nl: "Melding van incidenten (CCB)", en: "Incidents reported (CCB)"}, verifie: false}
+  - {id: RS.CO-3, niveau: important, cle: false, nis2: [b], titre: {fr: "Partage d'information pendant la réponse", nl: "Informatie delen tijdens de respons", en: "Information shared during response"}, verifie: false}
+  - {id: RS.CO-4, niveau: important, cle: false, nis2: [b], titre: {fr: "Coordination avec les parties prenantes", nl: "Coördinatie met belanghebbenden", en: "Coordination with stakeholders"}, verifie: false}
+  - {id: RS.CO-5, niveau: essential, cle: false, nis2: [b], titre: {fr: "Partage volontaire avec l'extérieur", nl: "Vrijwillige informatie-uitwisseling", en: "Voluntary information sharing"}, verifie: false}
+  - {id: RS.AN-1, niveau: important, cle: false, nis2: [b], titre: {fr: "Analyse des notifications de détection", nl: "Analyse van detectiemeldingen", en: "Notifications investigated"}, verifie: false}
+  - {id: RS.AN-2, niveau: important, cle: false, nis2: [b], titre: {fr: "Impact de l'incident compris", nl: "Impact van het incident begrepen", en: "Incident impact understood"}, verifie: false}
+  - {id: RS.AN-3, niveau: important, cle: false, nis2: [b], titre: {fr: "Analyse forensique", nl: "Forensisch onderzoek", en: "Forensics performed"}, verifie: false}
+  - {id: RS.AN-4, niveau: important, cle: false, nis2: [b], titre: {fr: "Incidents catégorisés", nl: "Incidenten gecategoriseerd", en: "Incidents categorised"}, verifie: false}
+  - {id: RS.AN-5, niveau: essential, cle: false, nis2: [e], titre: {fr: "Traitement des vulnérabilités signalées", nl: "Behandeling van gemelde kwetsbaarheden", en: "Vulnerability disclosure handling"}, verifie: false}
+  - {id: RS.MI-1, niveau: important, cle: false, nis2: [b], titre: {fr: "Confinement des incidents", nl: "Inperking van incidenten", en: "Incidents contained"}, verifie: false}
+  - {id: RS.MI-2, niveau: important, cle: false, nis2: [b], titre: {fr: "Atténuation des incidents", nl: "Beperking van incidenten", en: "Incidents mitigated"}, verifie: false}
+  - {id: RS.MI-3, niveau: important, cle: false, nis2: [e], titre: {fr: "Vulnérabilités nouvelles atténuées ou acceptées", nl: "Nieuwe kwetsbaarheden beperkt of aanvaard", en: "New vulnerabilities mitigated or accepted"}, verifie: false}
+  - {id: RS.IM-1, niveau: important, cle: false, nis2: [f], titre: {fr: "Leçons tirées dans les plans de réponse", nl: "Lessen verwerkt in responsplannen", en: "Lessons learned in response plans"}, verifie: false}
+  - {id: RS.IM-2, niveau: important, cle: false, nis2: [f], titre: {fr: "Stratégies de réponse mises à jour", nl: "Responsstrategieën bijgewerkt", en: "Response strategies updated"}, verifie: false}
+  - {id: RC.RP-1, niveau: basic, cle: false, nis2: [c], titre: {fr: "Plan de reprise exécuté", nl: "Herstelplan uitgevoerd", en: "Recovery plan executed"}, verifie: false}
+  - {id: RC.IM-1, niveau: important, cle: false, nis2: [f], titre: {fr: "Leçons tirées dans les plans de reprise", nl: "Lessen verwerkt in herstelplannen", en: "Lessons learned in recovery plans"}, verifie: false}
+  - {id: RC.IM-2, niveau: important, cle: false, nis2: [f], titre: {fr: "Stratégies de reprise mises à jour", nl: "Herstelstrategieën bijgewerkt", en: "Recovery strategies updated"}, verifie: false}
+  - {id: RC.CO-1, niveau: important, cle: false, nis2: [c], titre: {fr: "Relations publiques gérées", nl: "Public relations beheerd", en: "Public relations managed"}, verifie: false}
+  - {id: RC.CO-2, niveau: important, cle: false, nis2: [c], titre: {fr: "Réputation restaurée après incident", nl: "Reputatie hersteld na incident", en: "Reputation repaired after an incident"}, verifie: false}
+  - {id: RC.CO-3, niveau: important, cle: false, nis2: [c], titre: {fr: "Communication des activités de reprise", nl: "Communicatie over herstelactiviteiten", en: "Recovery activities communicated"}, verifie: false}

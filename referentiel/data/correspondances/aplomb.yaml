@@ -1,0 +1,31 @@
+# Correspondance aplomb → CyFun 2023 (proposition du lot socle, 03/12/2026, à relire par le lot de l'outil).
+# constat : identifiant de constat de result.json (motif « * » accepté) ; exigences : identifiants du référentiel.
+outil: aplomb
+referentiel: cyfun-2023
+regles:
+  - {constat: "APL-SYS-012", exigences: [PR.IP-12, ID.RA-1]}
+  - {constat: "APL-SYS-013", exigences: [PR.DS-6, PR.IP-1]}
+  - {constat: "APL-SVC-00[1-4]", exigences: [PR.AC-4, PR.IP-1]}
+  - {constat: "APL-SVC-005", exigences: [PR.PT-3]}
+  - {constat: "APL-TSK-00[1-2]", exigences: [PR.AC-4, PR.IP-1]}
+  - {constat: "APL-TSK-00[3-4]", exigences: [DE.CM-4, DE.AE-2]}
+  - {constat: "APL-TSK-005", exigences: [PR.IP-1]}
+  - {constat: "APL-ACC-00[1-4]", exigences: [PR.AC-1, PR.AC-7]}
+  - {constat: "APL-ACC-00[5-6]", exigences: [PR.AC-1, PR.AC-4]}
+  - {constat: "APL-ACC-007", exigences: [PR.AC-4]}
+  - {constat: "APL-ACC-00[8-9]", exigences: [PR.AC-1]}
+  - {constat: "APL-ACC-010", exigences: [PR.AC-1, PR.AC-4]}
+  - {constat: "APL-BDE-*", exigences: [PR.DS-1]}
+  - {constat: "APL-DEF-00[1-6]", exigences: [DE.CM-4]}
+  - {constat: "APL-DEF-007", exigences: [DE.CM-4, PR.IP-1]}
+  - {constat: "APL-SMB-00[1-2]", exigences: [PR.AC-4, PR.DS-5]}
+  - {constat: "APL-SMB-00[3-6]", exigences: [PR.IP-1, PR.PT-4, PR.DS-2]}
+  - {constat: "APL-FW-*", exigences: [PR.AC-5, PR.PT-4]}
+  - {constat: "APL-SYS-001", exigences: [PR.AC-4]}
+  - {constat: "APL-SYS-002", exigences: [PR.AC-4, PR.IP-1]}
+  - {constat: "APL-SYS-003", exigences: [PR.AC-3, PR.AC-7]}
+  - {constat: "APL-SYS-00[4-5]", exigences: [PR.PT-3, PR.PT-4]}
+  - {constat: "APL-SYS-00[6-8]", exigences: [PR.AC-1, PR.IP-1]}
+  - {constat: "APL-SYS-009", exigences: [PR.PT-3]}
+  - {constat: "APL-SYS-010", exigences: [PR.PT-1, DE.AE-3]}
+  - {constat: "APL-SYS-011", exigences: [PR.PT-2]}

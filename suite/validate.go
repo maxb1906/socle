@@ -113,6 +113,10 @@ func ValidateResult(r *Result) error {
 		}
 	}
 	if r.Contract != "1" {
+		for i, k := range r.Checks {
+			c.check(k.ID != "", "checks[%d].id: empty", i)
+			c.check(ValidCheckStatus(k.Status), "checks[%d].status: invalid %q", i, k.Status)
+		}
 		c.check(r.Journal != nil, "journal: missing (use [])")
 		for i, a := range r.Journal {
 			c.check(a.Action != "", "journal[%d].action: empty", i)

@@ -400,6 +400,22 @@ func ValidPhase(p string) bool {
 	return false
 }
 
+// Verdicts d'un contrôle exécuté (Result.Checks).
+const (
+	CheckPass = "pass" // conforme
+	CheckFail = "fail" // en défaut (un constat correspondant est attendu)
+	CheckNA   = "na"   // sans objet sur cette machine
+)
+
+// Check est un contrôle exécuté par l'outil (identifiant de constat).
+type Check struct {
+	ID     string `json:"id"`
+	Status string `json:"status"` // pass, fail, na
+}
+
+// ValidCheckStatus indique un verdict de contrôle connu.
+func ValidCheckStatus(s string) bool { return s == CheckPass || s == CheckFail || s == CheckNA }
+
 // Result est l'enveloppe commune écrite dans --out/result.json.
 type Result struct {
 	Contract  string     `json:"contract"`
@@ -422,6 +438,11 @@ type Result struct {
 	// Ticket : résumé de 5 à 10 lignes à coller dans un ticket, dans la
 	// langue du rapport (v2).
 	Ticket []string `json:"ticket"`
+	// Checks : contrôles exécutés et leur verdict (ajout compatible du
+	// contrat 2, facultatif, sans limite de nombre). Les identifiants sont
+	// ceux des constats ; ils permettent à la console de savoir qu'un
+	// contrôle est passé (correspondance CyFun) même au-delà des 20 constats.
+	Checks []Check `json:"checks,omitempty"`
 	// RebootRequired : l'opération exige un redémarrage (code 8 si le
 	// statut est ok ou warn).
 	RebootRequired bool `json:"reboot_required,omitempty"`

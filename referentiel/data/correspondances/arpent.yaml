@@ -1,0 +1,23 @@
+# Correspondance arpent → CyFun 2023 (proposition du lot socle, 03/12/2026, à relire par le lot de l'outil).
+# constat : identifiant de constat de result.json (motif « * » accepté) ; exigences : identifiants du référentiel.
+outil: arpent
+referentiel: cyfun-2023
+# couverture : exigences évaluées par la seule exécution réussie de l'outil (inventaire produit).
+couverture: [ID.AM-1, DE.CM-7]
+regles:
+  - {constat: "ARP-DATABASE-EXPOSED-*", exigences: [PR.AC-5, PR.PT-4]}
+  - {constat: "ARP-DOCKER-API-*", exigences: [PR.AC-5, PR.PT-3]}
+  - {constat: "ARP-FTP-PLAIN-*", exigences: [PR.DS-2]}
+  - {constat: "ARP-HTTP-ADMIN-PLAIN-*", exigences: [PR.DS-2, PR.AC-3]}
+  - {constat: "ARP-OUTDATED-*", exigences: [PR.IP-12, DE.CM-8]}
+  - {constat: "ARP-RDP-OPEN-*", exigences: [PR.AC-3, PR.MA-2]}
+  - {constat: "ARP-SMB-V1-*", exigences: [PR.IP-1, PR.PT-4]}
+  - {constat: "ARP-SNMP-PUBLIC-*", exigences: [PR.AC-1, PR.PT-4]}
+  - {constat: "ARP-SSH-V1-*", exigences: [PR.DS-2]}
+  - {constat: "ARP-TELNET-*", exigences: [PR.DS-2, PR.PT-3]}
+  - {constat: "ARP-TLS-EXPIRED-*", exigences: [PR.DS-2]}
+  - {constat: "ARP-TLS-EXPIRING-*", exigences: [PR.DS-2]}
+  - {constat: "ARP-TLS-OLD-*", exigences: [PR.DS-2]}
+  - {constat: "ARP-TLS-SELF-SIGNED-*", exigences: [PR.DS-2]}
+  - {constat: "ARP-UPNP-*", exigences: [PR.PT-3, PR.AC-5]}
+  - {constat: "ARP-VNC-OPEN-*", exigences: [PR.AC-3, PR.MA-2]}

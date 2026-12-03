@@ -101,6 +101,7 @@ Enveloppe commune écrite dans `--out` ([`suite/schema/result.schema.json`](suit
 - `journal` : actions effectuées (`phase` : `simulated`, `refused`, `confirmed`, `backup`, `done`, `failed`) — `[]` pour un outil en lecture seule. C'est le journal de [`safety`](safety) ; il remplace le `journal.jsonl` et le `manifest.json` d'Établi.
 - `ticket` : **5 à 10 lignes**, dans la langue du rapport, à coller dans un ticket ; construit par `suite.Main` si l'outil n'en fournit pas.
 - `link` (facultatif) : renvoi vers l'action d'un autre outil (`purge:cache.wu`).
+- `checks` (facultatif, ajout compatible de décembre 2026) : **tous** les contrôles exécutés, sans limite de nombre, avec leur verdict `pass`, `fail` ou `na` (`[{"id": "APL-SMB-003", "status": "pass"}]`), identifiants identiques à ceux des constats. La console s'en sert pour la correspondance CyFun/NIS2 ([`referentiel`](referentiel)) : sans `checks`, un contrôle absent des 20 constats listés reste « indéterminé » quand `counts` dépasse 20.
 - `artifacts` : chemins relatifs à `--out`, SHA-256 et taille vérifiés par la console.
 - `extra` : données propres à l'outil (pour les outils à commandes : `schema`, `command`, `mode`, `user`, `admin`, `data`).
 - Le rapport natif détaillé (`report.json`/`report.html` de forme Casse, `report.html` d'Établi, rapports de Géomètre) est un **rendu** du même modèle (`report.Report.ToResult`).
@@ -171,3 +172,4 @@ Le kit vérifie : manifeste valide, contrat 2, sans effet de bord ; **code 7** s
 |---|---|
 | 1 | Géomètre : manifeste, `suite run`, NDJSON, `result.json`, codes 0–4 |
 | 2 | Trois suites : codes 0–8 (usage 3 → 7), FR/NL/EN, `journal`, `ticket`, `reboot_required`, statuts `denied`/`refused`, `link` ; `manifest.json` d'Établi et `report-v1` de Casse absorbés |
+| 2 (ajouts compatibles) | `checks` facultatif dans `result.json` (décembre 2026) |
