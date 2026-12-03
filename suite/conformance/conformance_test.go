@@ -39,3 +39,9 @@ func TestDetectsViolations(t *testing.T) {
 		t.Error("wrong tool name accepted")
 	}
 }
+
+func TestOSOwned(t *testing.T) {
+	if !osOwned("env/programdata/Microsoft/Windows/UUS/State/_active.uusver") || osOwned("env/programdata/equerre/x.json") || osOwned("env/home/x") {
+		t.Fatal("osOwned")
+	}
+}

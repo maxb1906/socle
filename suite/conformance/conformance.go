@@ -448,7 +448,7 @@ func (s *sandbox) leftovers() []string {
 				return nil //nolint:nilerr // dossier illisible : rien à signaler
 			}
 			rel, _ := filepath.Rel(s.root, p)
-			if !e.IsDir() {
+			if !e.IsDir() && !osOwned(filepath.ToSlash(rel)) {
 				out = append(out, filepath.ToSlash(rel))
 			}
 			return nil
@@ -456,6 +456,24 @@ func (s *sandbox) leftovers() []string {
 	}
 	sort.Strings(out)
 	return out
+}
+
+// osOwnedPaths : fichiers que Windows écrit lui-même dans %ProgramData%
+// quand un outil appelle une API système (ex. la pile de mise à jour UUS,
+// chargée par l'agent Windows Update qu'interroge Équerre). Ce ne sont pas
+// des écritures de l'outil : %ProgramData% étant redirigé vers le bac à
+// sable, elles y apparaissent. Liste fermée, préfixes relatifs au bac à sable.
+var osOwnedPaths = []string{
+	"env/programdata/Microsoft/Windows/UUS/",
+}
+
+func osOwned(rel string) bool {
+	for _, p := range osOwnedPaths {
+		if strings.HasPrefix(strings.ToLower(rel), strings.ToLower(p)) {
+			return true
+		}
+	}
+	return false
 }
 
 // webview liste les dossiers de données WebView2 créés n'importe où.
