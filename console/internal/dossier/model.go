@@ -13,14 +13,19 @@
 package dossier
 
 import (
+	"encoding/json"
+	"io/fs"
+	"os"
 	"path/filepath"
 	"sort"
 	"strings"
+	"sync"
 	"time"
 
 	"github.com/maxb1906/socle/v2/suite"
 
 	sconfig "github.com/maxb1906/socle/v2/config"
+	"github.com/maxb1906/socle/v2/referentiel"
 
 	"github.com/maxb1906/socle/v2/console/internal/catalog"
 	"github.com/maxb1906/socle/v2/console/internal/orchestrator"
@@ -38,6 +43,7 @@ type Input struct {
 	Version     string
 	Common      sconfig.Common // technicien, émetteur
 	DataDir     string         // geometre-data (logo de l'émetteur)
+	CyFunLevel  string         // niveau CyFun visé (config.yaml : cyfun_niveau)
 }
 
 // Cell est un feu du tableau machines × domaines.
@@ -62,7 +68,8 @@ type Point struct {
 	Machine  string        `json:"machine"`
 	Tool     string        `json:"tool"`
 	Finding  suite.Finding `json:"finding"`
-	Link     string        `json:"link,omitempty"` // relatif à la racine du dossier
+	Link     string        `json:"link,omitempty"`  // relatif à la racine du dossier
+	CyFun    []string      `json:"cyfun,omitempty"` // exigences CyFun rattachées
 	Severity int           `json:"-"`
 }
 
@@ -117,12 +124,15 @@ type Synthesis struct {
 	Rows        []Row        `json:"rows"`
 	Domain      []Summary    `json:"domain_wide"` // outils de portée console
 	Top         []Point      `json:"top"`
-	Summaries   []Summary    `json:"summaries"`
-	Gaps        []Gap        `json:"gaps"`
-	Post        *Summary     `json:"post,omitempty"`
-	Version     string       `json:"version"`
-	Common      sconfig.Common
-	LogoURI     string `json:"-"`
+	// CyFun : couverture CyberFundamentals / NIS2 (nil si aucun outil du
+	// bilan n'a de correspondance).
+	CyFun     *referentiel.Coverage `json:"cyfun,omitempty"`
+	Summaries []Summary             `json:"summaries"`
+	Gaps      []Gap                 `json:"gaps"`
+	Post      *Summary              `json:"post,omitempty"`
+	Version   string                `json:"version"`
+	Common    sconfig.Common
+	LogoURI   string `json:"-"`
 }
 
 // TopN est le nombre de points d'attention mis en avant.
@@ -173,9 +183,11 @@ func Build(in Input) *Synthesis {
 	}
 	s.Domains = orderDomains(used)
 	var points []Point
+	var runs []referentiel.Run
 	addJob := func(machine string, j *orchestrator.Job) {
 		sm := summarize(machine, j)
 		if j.Result != nil {
+			runs = append(runs, referentiel.Run{Machine: machine, Tool: j.Step.Tool, Result: j.Result})
 			for _, f := range j.Result.Findings {
 				p := Point{Machine: machine, Tool: j.Step.Tool, Finding: f, Severity: f.Severity.Rank()}
 				if f.Ref != "" {
@@ -262,7 +274,94 @@ func Build(in Input) *Synthesis {
 		points = points[:TopN]
 	}
 	s.Top = points
+	s.CyFun = evaluateCyFun(runs, in.CyFunLevel)
+	if s.CyFun != nil {
+		for i := range s.Top {
+			s.Top[i].CyFun = cyfunSet().ControlsFor(s.Top[i].Tool, s.Top[i].Finding.ID)
+		}
+	}
 	return s
+}
+
+// cyfunSet charge une fois le référentiel embarqué (nil s'il est invalide :
+// la synthèse est produite sans section CyFun).
+var cyfunSet = sync.OnceValue(func() *referentiel.Set {
+	s, err := referentiel.Default()
+	if err != nil {
+		return nil
+	}
+	return s
+})
+
+// evaluateCyFun évalue la couverture CyFun ; nil si aucun outil du bilan
+// n'a de correspondance (dépannage, intervention).
+func evaluateCyFun(runs []referentiel.Run, level string) *referentiel.Coverage {
+	set := cyfunSet()
+	if set == nil {
+		return nil
+	}
+	l, ok := referentiel.ParseLevel(level)
+	if !ok {
+		l = referentiel.Important
+	}
+	c := set.Evaluate(runs, l)
+	if len(c.Tools) == 0 {
+		return nil
+	}
+	return c
+}
+
+// CyFunRuns relit les result.json d'un dossier d'intervention
+// (machines/<machine>/<étape>/result.json, domaine/<étape>/result.json).
+func CyFunRuns(dir string) []referentiel.Run {
+	root, err := os.OpenRoot(dir)
+	if err != nil {
+		return nil
+	}
+	defer func() { _ = root.Close() }()
+	var runs []referentiel.Run
+	_ = fs.WalkDir(root.FS(), ".", func(rel string, d fs.DirEntry, werr error) error {
+		if werr != nil || d.IsDir() || d.Name() != suite.ResultFile {
+			return nil //nolint:nilerr // illisible : ignoré
+		}
+		parts := strings.Split(rel, "/")
+		machine := ""
+		switch {
+		case len(parts) >= 4 && parts[0] == "machines":
+			machine = parts[1]
+		case len(parts) >= 3 && parts[0] == "domaine":
+		default:
+			return nil
+		}
+		if r := readResult(root, rel); r != nil {
+			runs = append(runs, referentiel.Run{Machine: machine, Tool: r.Tool, Result: r})
+		}
+		return nil
+	})
+	return runs
+}
+
+// readResult lit un result.json sous root (nil s'il est illisible).
+func readResult(root *os.Root, rel string) *suite.Result {
+	b, err := root.ReadFile(rel)
+	if err != nil {
+		return nil
+	}
+	var r suite.Result
+	if json.Unmarshal(b, &r) != nil || r.Tool == "" {
+		return nil
+	}
+	return &r
+}
+
+// EvaluateDossier calcule la couverture CyFun d'un dossier existant.
+func EvaluateDossier(dir string, level referentiel.Level) (*referentiel.Coverage, error) {
+	set := cyfunSet()
+	if set == nil {
+		_, err := referentiel.Default()
+		return nil, err
+	}
+	return set.Evaluate(CyFunRuns(dir), level), nil
 }
 
 func summarize(machine string, j *orchestrator.Job) Summary {

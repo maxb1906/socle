@@ -14,6 +14,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/maxb1906/socle/v2/referentiel"
 	"github.com/maxb1906/socle/v2/suite"
 
 	"github.com/maxb1906/socle/v2/console/assets"
@@ -33,6 +34,7 @@ const (
 	FileHashes       = "annexes/empreintes.txt"
 	FilePreflight    = "annexes/preflight.json"
 	FileJournal      = "annexes/journal.jsonl"
+	FileCyFun        = "annexes/cyfun.json"
 )
 
 // MaxLogo borne la taille du logo intégré à la synthèse.
@@ -64,7 +66,14 @@ func funcs(tr *i18n.Translator, lang string) template.FuncMap {
 			}
 			return id
 		},
-		"args": func(r any, x any) map[string]any { return map[string]any{"R": r, "X": x} },
+		"args":  func(r any, x any) map[string]any { return map[string]any{"R": r, "X": x} },
+		"lvl":   func(l referentiel.Level) string { return referentiel.LevelName(l, lang) },
+		"cst":   func(s referentiel.Status) string { return referentiel.StatusName(s, lang) },
+		"cyh":   func(k string) string { return referentiel.Head(k, lang) },
+		"cysum": func(c *referentiel.Coverage) string { return c.SummaryLine(lang) },
+		"cydis": func(c *referentiel.Coverage) []string { return c.Disclaimer(lang) },
+		"cyev":  func(e []referentiel.Evidence) string { return referentiel.EvidenceText(e, lang) },
+		"join":  func(a []string) string { return strings.Join(a, ", ") },
 	}
 }
 
@@ -196,6 +205,9 @@ func Markdown(s *Synthesis, lang string) []byte {
 			w("\n")
 		}
 	}
+	if s.CyFun != nil {
+		w("## %s\n\n%s\n%s\n\n", tr.T("syn.cyfun"), s.CyFun.SummaryLine(lang), s.CyFun.Markdown(lang))
+	}
 	w("## %s\n\n", tr.T("syn.gaps"))
 	if len(s.Gaps) == 0 {
 		w("%s\n", tr.T("syn.no_gap"))
@@ -203,7 +215,7 @@ func Markdown(s *Synthesis, lang string) []byte {
 	for _, g := range s.Gaps {
 		w("- **%s%s** — %s\n", name(tr, g.Machine), map[bool]string{true: " · " + toolName(g.Tool), false: ""}[g.Tool != ""], gapText(tr, lang, g))
 	}
-	w("\n## %s\n\n- annexes/journal.jsonl\n- annexes/empreintes.txt\n- annexes/preflight.json\n- intervention.json\n", tr.T("syn.annexes"))
+	w("\n## %s\n\n%s- annexes/journal.jsonl\n- annexes/empreintes.txt\n- annexes/preflight.json\n- intervention.json\n", tr.T("syn.annexes"), map[bool]string{true: "- " + FileCyFun + "\n"}[s.CyFun != nil])
 	if l := s.Common.Issuer.Legal; l != "" {
 		w("\n---\n\n%s\n", l)
 	}
@@ -265,6 +277,9 @@ func Ticket(s *Synthesis, lang string) string {
 			break
 		}
 		lines = append(lines, "! "+tr.T("sev."+string(p.Finding.Severity))+" — "+name(tr, p.Machine)+" — "+oneLine(p.Finding.Title.In(lang)))
+	}
+	if s.CyFun != nil && len(lines) < 10 {
+		lines = append(lines, s.CyFun.SummaryLine(lang))
 	}
 	if len(s.Gaps) > 0 && len(lines) < 10 {
 		lines = append(lines, tr.T("ticket.gaps", "n", fmt.Sprint(len(s.Gaps))))
@@ -375,6 +390,11 @@ func Write(in Input, lang string) (*Synthesis, []string, error) {
 	}{{FileHTML, html}, {FileMD, Markdown(s, lang)}, {FileTicket, []byte(Ticket(s, lang))}, {FileJSON, js(s)},
 		{FileIntervention, js(iv)}, {FilePreflight, js(pre)}} {
 		if err := put(f.rel, f.b); err != nil {
+			return s, written, err
+		}
+	}
+	if s.CyFun != nil {
+		if err := put(FileCyFun, js(s.CyFun)); err != nil {
 			return s, written, err
 		}
 	}

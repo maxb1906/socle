@@ -43,6 +43,9 @@ type Config struct {
 	// RemoteDir est le dossier de travail sur les cibles (fixe et documenté,
 	// pour les exclusions antivirus).
 	RemoteDir string `yaml:"remote_dir" json:"remote_dir"`
+	// CyFunLevel est le niveau CyberFundamentals visé par la synthèse
+	// (basic, important, essential ; défaut important).
+	CyFunLevel string `yaml:"cyfun_niveau,omitempty" json:"cyfun_niveau,omitempty"`
 }
 
 // Duration est une durée lisible en YAML (« 15m »).

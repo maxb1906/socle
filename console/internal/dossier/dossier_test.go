@@ -52,8 +52,20 @@ func TestSynthesisFromFixtures(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(files) != 6 {
+	if len(files) != 7 { // + annexes/cyfun.json (outils d'audit)
 		t.Errorf("%d fichiers", len(files))
+	}
+	// Correspondance CyFun : Aplomb, Arpent, Trousseau ont une correspondance.
+	if s.CyFun == nil || len(s.CyFun.Tools) != 3 || len(s.CyFun.Failed()) == 0 {
+		t.Fatalf("CyFun : %+v", s.CyFun)
+	}
+	if _, err := os.Stat(filepath.Join(pl.Dir, filepath.FromSlash(dossier.FileCyFun))); err != nil {
+		t.Error(err)
+	}
+	again, err := dossier.EvaluateDossier(pl.Dir, s.CyFun.Target)
+	if err != nil || strings.Join(again.Tools, ",") != strings.Join(s.CyFun.Tools, ",") ||
+		again.Level(s.CyFun.Target) != s.CyFun.Level(s.CyFun.Target) {
+		t.Errorf("relecture du dossier : %v %+v", err, again)
 	}
 	// Trousseau (console) + Aplomb + Arpent : verdict « fail », domaines AD/sécurité/réseau.
 	if s.Verdict != "fail" || len(s.Domain) != 1 || s.Domain[0].Tool != "trousseau" {
@@ -75,7 +87,7 @@ func TestSynthesisFromFixtures(t *testing.T) {
 		t.Errorf("feu AD : %+v", c)
 	}
 	html, _ := os.ReadFile(filepath.Join(pl.Dir, dossier.FileHTML))
-	for _, want := range []string{"Dossier d&#39;intervention", "ACME", "T-42", "Atelier", "--accent:#336699", "Mentions", "machines/", "kerberoasting"} {
+	for _, want := range []string{"Dossier d&#39;intervention", "ACME", "T-42", "Atelier", "--accent:#336699", "Mentions", "machines/", "kerberoasting", "CyberFundamentals", "PR.AC-5"} {
 		if !bytes.Contains(html, []byte(want)) {
 			t.Errorf("%q absent du HTML", want)
 		}

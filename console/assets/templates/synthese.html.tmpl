@@ -26,6 +26,8 @@ th{font-weight:600;color:var(--mut);font-size:11px;text-transform:uppercase;lett
 .hint{color:var(--mut);font-size:13px}
 .legal{white-space:pre-line;font-size:12px;color:var(--mut)}
 ul.gaps li{margin:4px 0}
+.bar{display:inline-block;width:80px;height:8px;border-radius:4px;background:var(--line,#ddd);margin-right:6px;vertical-align:middle;overflow:hidden}.bar span{display:block;height:100%;background:var(--accent,#1f5f8b)}
+.cyfun h3{font-size:14px;margin:14px 0 6px}
 footer{margin:24px 0;color:var(--mut);font-size:12px}
 @media print{body{background:#fff;color:#000}main{padding:0}.card{break-inside:avoid;border-color:#ccc}a{color:inherit;text-decoration:none}}
 </style></head><body><main>
@@ -73,7 +75,7 @@ footer{margin:24px 0;color:var(--mut);font-size:12px}
 <h2>{{t "syn.top" "n" (print (len .S.Top))}}</h2>
 {{if .S.Top}}<table><thead><tr><th>{{t "syn.severity"}}</th><th>{{t "syn.machine"}}</th><th>{{t "syn.tool"}}</th><th>{{t "syn.finding"}}</th></tr></thead><tbody>
 {{range .S.Top}}<tr><td class="sev c-{{.Finding.Severity}}">{{t (print "sev." .Finding.Severity)}}</td><td>{{if .Machine}}{{.Machine}}{{else}}{{t "run.console"}}{{end}}</td><td>{{tool .Tool}}</td>
-<td>{{if .Link}}<a href="{{.Link}}">{{txt .Finding.Title}}</a>{{else}}{{txt .Finding.Title}}{{end}}{{with txt .Finding.Hint}}<div class="hint">{{.}}</div>{{end}}</td></tr>
+<td>{{if .Link}}<a href="{{.Link}}">{{txt .Finding.Title}}</a>{{else}}{{txt .Finding.Title}}{{end}}{{with txt .Finding.Hint}}<div class="hint">{{.}}</div>{{end}}{{with .CyFun}}<div class="small mut">CyFun : {{join .}}</div>{{end}}</td></tr>
 {{end}}</tbody></table>{{else}}<p>{{t "syn.no_finding"}}</p>{{end}}
 </section>
 
@@ -83,6 +85,22 @@ footer{margin:24px 0;color:var(--mut);font-size:12px}
 </section>
 
 {{with .S.Post}}<section class="card"><h2>{{t "syn.comparison"}}</h2>{{template "summary" (args $ .)}}</section>{{end}}
+
+{{with .S.CyFun}}<section class="card cyfun">
+<h2>{{t "syn.cyfun"}}</h2>
+<p><strong>{{cysum .}}</strong></p>
+{{range cydis .}}<p class="small mut">{{.}}</p>{{end}}
+<table><thead><tr><th>{{cyh "level"}}</th><th>{{cyh "coverage"}}</th><th>{{cyh "compliant"}}</th><th>{{cyh "failed"}}</th><th>{{cyh "key"}}</th></tr></thead><tbody>
+{{range .Levels}}<tr><td>{{lvl .Level}}</td><td><div class="bar"><span style="width:{{.CoveragePct}}%"></span></div>{{.CoveragePct}} % ({{.Evaluated}}/{{.Total}})</td><td>{{.CompliancePct}} %</td><td>{{.NonCompliant}}</td><td>{{.KeyFailed}}/{{.KeyTotal}}</td></tr>
+{{end}}</tbody></table>
+{{with .Failed}}<h3>{{cyh "nonconf"}}</h3><table><thead><tr><th>{{cyh "req"}}</th><th>{{cyh "evidence"}}</th></tr></thead><tbody>
+{{range .}}<tr><td><strong>{{.Control.ID}}</strong>{{if .Control.Key}} ★{{end}} {{txt .Control.Title}}</td><td class="small">{{cyev .Evidence}}</td></tr>
+{{end}}</tbody></table>{{end}}
+<h3>{{cyh "nis2"}}</h3><table><tbody>
+{{range .NIS2}}<tr><td>{{.Measure}}) {{txt .Label}}</td><td>{{.Evaluated}}/{{.Total}}</td><td class="{{if .NonCompliant}}c-high{{end}}">{{.NonCompliant}}</td></tr>
+{{end}}</tbody></table>
+{{with .Uncovered}}<details><summary>{{cyh "uncovered"}} ({{len .}})</summary><p class="small">{{range $i, $c := .}}{{if $i}}, {{end}}{{$c.Control.ID}}{{end}}</p></details>{{end}}
+</section>{{end}}
 
 <section class="card">
 <h2>{{t "syn.gaps"}}</h2>
@@ -97,6 +115,7 @@ footer{margin:24px 0;color:var(--mut);font-size:12px}
 <li><a href="annexes/empreintes.txt">annexes/empreintes.txt</a> — {{t "syn.annex.hashes"}}</li>
 <li><a href="annexes/preflight.json">annexes/preflight.json</a> — {{t "syn.annex.preflight"}}</li>
 <li><a href="intervention.json">intervention.json</a> — {{t "syn.annex.intervention"}}</li>
+{{if .S.CyFun}}<li><a href="annexes/cyfun.json">annexes/cyfun.json</a> — {{t "syn.annex.cyfun"}}</li>{{end}}
 </ul>
 </section>
 {{with .S.Common.Issuer.Legal}}<footer class="legal">{{.}}</footer>{{end}}

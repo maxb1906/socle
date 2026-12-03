@@ -15,7 +15,7 @@ func FinishHooks(dataDir, work string, cfg *config.Config, pdf bool, onPDFErr fu
 	return []func(context.Context, *bilan.Outcome) error{
 		func(ctx context.Context, out *bilan.Outcome) error {
 			_, files, err := dossier.Write(dossier.Input{Plan: out.Plan, Started: out.Started, Ended: out.Ended, Interrupted: out.Interrupted,
-				Version: out.Version, Common: cfg.Common, DataDir: dataDir}, out.Plan.ReportLang)
+				Version: out.Version, Common: cfg.Common, DataDir: dataDir, CyFunLevel: cfg.CyFunLevel}, out.Plan.ReportLang)
 			out.Files = append(out.Files, files...)
 			if err != nil || !pdf {
 				return err
