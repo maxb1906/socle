@@ -108,7 +108,7 @@ type command struct {
 var commands = map[string]command{}
 
 // order fixe l'ordre d'affichage des commandes dans l'aide.
-var order = []string{"gui", "run", "preflight", "tools", "profiles", "targets", "dossiers", "referentiel", "config", "version", "help"}
+var order = []string{"gui", "run", "preflight", "tools", "profiles", "targets", "dossiers", "registre", "referentiel", "config", "version", "help"}
 
 func init() {
 	commands["version"] = command{run: func(e *env, _ []string) int {
