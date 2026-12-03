@@ -1,0 +1,140 @@
+{
+ "schema": 1,
+ "tool": "trousseau",
+ "version": "testlab",
+ "collected_at": "2026-11-20T09:00:00Z",
+ "source": {
+  "account": "LAB\\auditeur",
+  "machine": "PC-001",
+  "dc": "dc1.lab.local",
+  "domain": "lab.local",
+  "forest": "lab.local",
+  "bind_mode": "ldaps"
+ },
+ "domain": {
+  "dn": "DC=lab,DC=local",
+  "sid": "S-1-5-21-1111111111-2222222222-3333333333",
+  "when_created": "2020-01-16T09:00:00Z",
+  "sd": "AQAEgBQAAAAwAAAAAAAAAEwAAAABBQAAAAAABRUAAADHNTpCjmt0hFWhrsYAAgAAAQUAAAAAAAUVAAAAxzU6Qo5rdIRVoa7GAAIAAAQAmAIPAAAAAAAUAP8BDwABAQAAAAAABRIAAAAAACQA/wEPAAEFAAAAAAAFFQAAAMc1OkKOa3SEVaGuxgACAAAAACQA/wEPAAEFAAAAAAAFFQAAAMc1OkKOa3SEVaGuxgcCAAAAABgAvwEOAAECAAAAAAAFIAAAACACAAAAABQAlAACAAEBAAAAAAAFCwAAAAUAOAAAAQAAAQAAAKr2MREHnNER958AwE/C3NIBBQAAAAAABRUAAADHNTpCjmt0hFWhrsYEAgAABQA4AAABAAABAAAArfYxEQec0RH3nwDAT8Lc0gEFAAAAAAAFFQAAAMc1OkKOa3SEVaGuxgQCAAAFACgAAAEAAAEAAACq9jERB5zREfefAMBPwtzSAQEAAAAAAAUJAAAABQAsAAABAAABAAAAqvYxEQec0RH3nwDAT8Lc0gECAAAAAAAFIAAAACACAAAFACwAAAEAAAEAAACt9jERB5zREfefAMBPwtzSAQIAAAAAAAUgAAAAIAIAAAUAOAAAAQAAAQAAAKr2MREHnNER958AwE/C3NIBBQAAAAAABRUAAADHNTpCjmt0hFWhrsbyAQAABQA4AAABAAABAAAAqvYxEQec0RH3nwDAT8Lc0gEFAAAAAAAFFQAAAMc1OkKOa3SEVaGuxmAEAAAFADgAAAEAAAEAAACt9jERB5zREfefAMBPwtzSAQUAAAAAAAUVAAAAxzU6Qo5rdIRVoa7GYAQAAAUAOAAAAQAAAQAAAKr2MREHnNER958AwE/C3NIBBQAAAAAABRUAAADHNTpCjmt0hFWhrsZqBAAABQA4AAABAAABAAAArfYxEQec0RH3nwDAT8Lc0gEFAAAAAAAFFQAAAMc1OkKOa3SEVaGuxmoEAAA=",
+  "dns_name": "lab.local",
+  "netbios": "LAB",
+  "machine_account_quota": 10,
+  "min_pwd_length": 7,
+  "pwd_history_length": 24,
+  "lockout_threshold": 0,
+  "pwd_properties": 1,
+  "max_pwd_age": -9223372036854775807,
+  "lockout_duration": -18000000000,
+  "gplink": "[LDAP://cn={31B2F340-016D-11D2-945F-00C04FB984F9},cn=policies,cn=system,DC=lab,DC=local;0][LDAP://cn={E4E4E4E4-0000-4000-8000-000000000004},cn=policies,cn=system,DC=lab,DC=local;2]",
+  "functional_level": 7
+ },
+ "computers": [
+  {
+   "dn": "CN=DC1,OU=Domain Controllers,DC=lab,DC=local",
+   "sid": "S-1-5-21-1111111111-2222222222-3333333333-1000",
+   "when_created": "2024-02-24T09:00:00Z",
+   "sam": "DC1$",
+   "uac": 532480,
+   "primary_group_id": 516,
+   "pwd_last_set": "2026-11-10T09:00:00Z",
+   "last_logon": "2026-11-17T09:00:00Z",
+   "spns": [
+    "ldap/dc1.lab.local",
+    "HOST/dc1.lab.local"
+   ],
+   "rbcd": "AQAEgBQAAAAkAAAAAAAAAEAAAAABAgAAAAAABSAAAAAgAgAAAQUAAAAAAAUVAAAAxzU6Qo5rdIRVoa7GAAIAAAQALAABAAAAAAAkAP8BDwABBQAAAAAABRUAAADHNTpCjmt0hFWhrsaxBAAA",
+   "dns_host_name": "dc1.lab.local",
+   "os": "Windows Server 2019 Standard"
+  },
+  {
+   "dn": "CN=SRV-ERP,OU=Serveurs,DC=lab,DC=local",
+   "sid": "S-1-5-21-1111111111-2222222222-3333333333-1200",
+   "when_created": "2024-02-24T09:00:00Z",
+   "sam": "SRV-ERP$",
+   "uac": 528384,
+   "primary_group_id": 515,
+   "pwd_last_set": "2026-11-10T09:00:00Z",
+   "last_logon": "2026-11-17T09:00:00Z",
+   "dns_host_name": "srv-erp.lab.local",
+   "os": "Windows Server 2012 R2 Standard"
+  },
+  {
+   "dn": "CN=SRV-WEB,OU=Serveurs,DC=lab,DC=local",
+   "sid": "S-1-5-21-1111111111-2222222222-3333333333-1201",
+   "when_created": "2024-02-24T09:00:00Z",
+   "sam": "SRV-WEB$",
+   "uac": 16781312,
+   "primary_group_id": 515,
+   "pwd_last_set": "2026-11-10T09:00:00Z",
+   "last_logon": "2026-11-17T09:00:00Z",
+   "allowed_to_delegate_to": [
+    "ldap/dc1.lab.local",
+    "ldap/DC1"
+   ],
+   "dns_host_name": "srv-web.lab.local",
+   "os": "Windows Server 2022 Standard",
+   "laps_windows": true,
+   "laps_expiry": "2026-12-10T09:00:00Z"
+  },
+  {
+   "dn": "CN=AADC01,OU=Serveurs,DC=lab,DC=local",
+   "sid": "S-1-5-21-1111111111-2222222222-3333333333-1202",
+   "when_created": "2024-02-24T09:00:00Z",
+   "sam": "AADC01$",
+   "uac": 4096,
+   "primary_group_id": 515,
+   "pwd_last_set": "2026-11-10T09:00:00Z",
+   "last_logon": "2026-11-17T09:00:00Z",
+   "dns_host_name": "aadc01.lab.local",
+   "os": "Windows Server 2022 Standard",
+   "laps_windows": true,
+   "laps_expiry": "2026-12-10T09:00:00Z"
+  },
+  {
+   "dn": "CN=PC-001,OU=Postes,DC=lab,DC=local",
+   "sid": "S-1-5-21-1111111111-2222222222-3333333333-1300",
+   "when_created": "2024-02-24T09:00:00Z",
+   "sam": "PC-001$",
+   "uac": 4096,
+   "primary_group_id": 515,
+   "pwd_last_set": "2026-11-10T09:00:00Z",
+   "last_logon": "2026-11-17T09:00:00Z",
+   "dns_host_name": "pc-001.lab.local",
+   "os": "Windows 11 Entreprise",
+   "laps_legacy": true,
+   "laps_expiry": "2026-12-10T09:00:00Z"
+  },
+  {
+   "dn": "CN=PC-OLD,OU=Postes,DC=lab,DC=local",
+   "sid": "S-1-5-21-1111111111-2222222222-3333333333-1301",
+   "when_created": "2024-02-24T09:00:00Z",
+   "sam": "PC-OLD$",
+   "uac": 4096,
+   "primary_group_id": 515,
+   "pwd_last_set": "2026-11-10T09:00:00Z",
+   "last_logon": "2026-05-04T09:00:00Z",
+   "dns_host_name": "pc-old.lab.local",
+   "os": "Windows 7 Professionnel",
+   "laps_windows": true,
+   "laps_expiry": "2026-12-10T09:00:00Z"
+  },
+  {
+   "dn": "CN=AZUREADSSOACC,CN=Computers,DC=lab,DC=local",
+   "sid": "S-1-5-21-1111111111-2222222222-3333333333-1400",
+   "when_created": "2024-02-24T09:00:00Z",
+   "sd": "AQAEgBQAAAAwAAAAAAAAAEwAAAABBQAAAAAABRUAAADHNTpCjmt0hFWhrsYAAgAAAQUAAAAAAAUVAAAAxzU6Qo5rdIRVoa7GAAIAAAQAtAAGAAAAAAAUAP8BDwABAQAAAAAABRIAAAAAACQA/wEPAAEFAAAAAAAFFQAAAMc1OkKOa3SEVaGuxgACAAAAACQA/wEPAAEFAAAAAAAFFQAAAMc1OkKOa3SEVaGuxgcCAAAAABgAvwEOAAECAAAAAAAFIAAAACACAAAAABQAlAACAAEBAAAAAAAFCwAAAAAAJAAgAAAAAQUAAAAAAAUVAAAAxzU6Qo5rdIRVoa7GAQIAAA==",
+   "sam": "AZUREADSSOACC$",
+   "uac": 4096,
+   "primary_group_id": 515,
+   "pwd_last_set": "2025-10-16T09:00:00Z",
+   "description": "Seamless SSO",
+   "dns_host_name": "azureadssoacc.lab.local"
+  }
+ ],
+ "users": [],
+ "groups": [],
+ "ous": [],
+ "gpos": [],
+ "trusts": [],
+ "psos": []
+}

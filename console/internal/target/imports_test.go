@@ -3,6 +3,7 @@ package target
 import (
 	"path/filepath"
 	"runtime"
+	"strings"
 	"testing"
 )
 
@@ -48,6 +49,26 @@ func TestImportTrousseau(t *testing.T) {
 	}
 	if _, err := ImportTrousseau(fixture("arpent-site.json"), ""); err != nil {
 		t.Logf("export Arpent lu comme Trousseau : %v", err)
+	}
+}
+
+// TestImportTrousseauReal : extrait réel de « trousseau export » (lab de
+// Trousseau 1.0.0) : AZUREADSSOACC$ (sans système) n'est pas une cible.
+func TestImportTrousseauReal(t *testing.T) {
+	all, err := ImportTrousseau(fixture("trousseau-lab.json"), "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var hosts []string
+	for _, x := range all {
+		hosts = append(hosts, x.Host)
+	}
+	if len(all) != 6 || strings.Contains(strings.Join(hosts, " "), "azureadssoacc") {
+		t.Fatalf("%v", hosts)
+	}
+	postes, _ := ImportTrousseau(fixture("trousseau-lab.json"), "OU=Postes")
+	if len(postes) != 2 || postes[0].Source != SourceTrousseau {
+		t.Fatalf("%+v", postes)
 	}
 }
 

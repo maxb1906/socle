@@ -113,7 +113,9 @@ func ImportTrousseau(path, ou string) ([]Target, error) {
 	ou = strings.ToLower(strings.TrimSpace(ou))
 	var out []Target
 	for _, c := range s.Computers {
-		if c.UAC&uacDisabled != 0 || (c.OS != "" && !strings.Contains(strings.ToLower(c.OS), "windows")) {
+		// Sans operatingSystem : objet qui n'est pas une machine jointe
+		// (compte AZUREADSSOACC de Seamless SSO, compte pré-créé).
+		if c.UAC&uacDisabled != 0 || !strings.Contains(strings.ToLower(c.OS), "windows") {
 			continue
 		}
 		if ou != "" && !strings.Contains(strings.ToLower(c.DN), ou) {
