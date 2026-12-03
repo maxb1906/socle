@@ -136,6 +136,28 @@ func domainOf(tool string) string {
 	return ""
 }
 
+// orderDomains renvoie les domaines utilisés : ceux de Domains dans leur
+// ordre, puis les autres (outils de Casse, d'Établi, nouveaux outils) par
+// ordre alphabétique — un domaine absent de Domains ne doit pas disparaître
+// du tableau de la synthèse.
+func orderDomains(used map[string]bool) []string {
+	var out, rest []string
+	known := map[string]bool{}
+	for _, d := range Domains {
+		known[d] = true
+		if used[d] {
+			out = append(out, d)
+		}
+	}
+	for d := range used {
+		if d != "" && !known[d] {
+			rest = append(rest, d)
+		}
+	}
+	sort.Strings(rest)
+	return append(out, rest...)
+}
+
 // Build agrège un bilan exécuté.
 func Build(in Input) *Synthesis {
 	pl := in.Plan
@@ -149,11 +171,7 @@ func Build(in Input) *Synthesis {
 	for _, st := range pl.Profile.Steps {
 		used[domainOf(st.Tool)] = true
 	}
-	for _, d := range Domains {
-		if used[d] {
-			s.Domains = append(s.Domains, d)
-		}
-	}
+	s.Domains = orderDomains(used)
 	var points []Point
 	addJob := func(machine string, j *orchestrator.Job) {
 		sm := summarize(machine, j)
