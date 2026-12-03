@@ -172,4 +172,4 @@ Le kit vérifie : manifeste valide, contrat 2, sans effet de bord ; **code 7** s
 |---|---|
 | 1 | Géomètre : manifeste, `suite run`, NDJSON, `result.json`, codes 0–4 |
 | 2 | Trois suites : codes 0–8 (usage 3 → 7), FR/NL/EN, `journal`, `ticket`, `reboot_required`, statuts `denied`/`refused`, `link` ; `manifest.json` d'Établi et `report-v1` de Casse absorbés |
-| 2 (ajouts compatibles) | `checks` facultatif dans `result.json` (décembre 2026) |
+| 2 (ajouts compatibles) | `checks` facultatif dans `result.json` ; lacune `crash` et artefact `plantage.txt` quand l'outil panique ([`crash`](crash)) (décembre 2026) |

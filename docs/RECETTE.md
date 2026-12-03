@@ -10,3 +10,11 @@
 | CY2 | Relire les correspondances `referentiel/data/correspondances/*.yaml` avec chaque outil | Chaque constat vise les bonnes exigences ; contrôles manquants ajoutés | ☐ |
 | CY3 | Bilan poste Géomètre réel (Aplomb + Relevé + Cadastre) | Section « CyberFundamentals (CCB) et NIS2 » dans `synthese.html`, `annexes/cyfun.json`, ligne CyFun dans `ticket.txt` ; `geometre referentiel` affiche la même couverture | ☐ |
 | CY4 | `config.yaml` : `cyfun_niveau: essential` puis nouveau bilan | Trois niveaux dans le tableau | ☐ |
+
+## Plantages des outils (`crash`)
+
+| # | Vérification | Attendu | État |
+|---|---|---|---|
+| PL1 | Outil de test qui panique en `suite run` depuis la console (local) | Étape en erreur, `plantage.txt` dans le dossier de l'outil, lacune « crash » dans la synthèse ; rien n'est envoyé (Process Monitor : aucune activité réseau) | ☐ |
+| PL2 | Outil tué par une erreur fatale du runtime (outil de test) puis relancé | Le rapport `plantage-*.txt` (type « erreur fatale ») apparaît dans `<console>-data/outils/<outil>/plantages` et dans `annexes/plantages/` du dossier suivant | ☐ |
+| PL3 | Outil Casse/Feuillet en ligne de commande qui panique | Message « rapport : … » sur la console, fichier dans `<outil>-data\plantages\`, aucune valeur d'argument (mot de passe, chemin) dans le rapport | ☐ |

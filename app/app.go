@@ -14,11 +14,15 @@ import (
 	"os"
 
 	"github.com/maxb1906/socle/v2/buildinfo"
+	"github.com/maxb1906/socle/v2/crash"
+	"github.com/maxb1906/socle/v2/datadir"
 	"github.com/maxb1906/socle/v2/i18n"
 	"github.com/maxb1906/socle/v2/report"
 	"github.com/maxb1906/socle/v2/safety"
 	"github.com/maxb1906/socle/v2/suite"
 	"github.com/maxb1906/socle/v2/winapi"
+	"path/filepath"
+	"runtime/debug"
 )
 
 // Context est passé à chaque commande CLI et méthode GUI.
@@ -133,6 +137,14 @@ func Run(t *Tool, args []string) int {
 		return report.ExitOK
 	}
 	attachConsole()
+	// Plantage : rapport local dans <outil>-data/plantages (socle/crash).
+	defer func() {
+		if p := recover(); p != nil {
+			dir := filepath.Join(datadir.Resolve(t.ID, DataDir), crash.DirName)
+			crash.Handle(t.ID, buildinfo.Version, args, dir, os.Stderr, p, debug.Stack())
+			os.Exit(report.ExitError)
+		}
+	}()
 	return runCLI(t, args, os.Stdin, os.Stdout, os.Stderr)
 }
 

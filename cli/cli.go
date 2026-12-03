@@ -20,6 +20,8 @@ import (
 	"time"
 
 	report "github.com/maxb1906/socle/v2/cli/page"
+	"github.com/maxb1906/socle/v2/crash"
+	"github.com/maxb1906/socle/v2/datadir"
 	i18n "github.com/maxb1906/socle/v2/i18n/named"
 	"github.com/maxb1906/socle/v2/safety/filet"
 	"github.com/maxb1906/socle/v2/suite"
@@ -410,6 +412,8 @@ func safeRun(cmd *Command, c *Context) (oc *Outcome, err error) {
 			buf := make([]byte, 4096)
 			n := runtime.Stack(buf, false)
 			err = fmt.Errorf("erreur interne : %v\n%s", r, buf[:n])
+			// Rapport local dans <outil>-data/plantages (socle/crash).
+			crash.Handle(c.Tool.Name, c.Tool.Version, []string{cmd.Name}, filepath.Join(datadir.Resolve(c.Tool.Name, ""), crash.DirName), c.Stderr, r, buf[:n])
 		}
 	}()
 	return cmd.Run(c)

@@ -46,5 +46,8 @@ linters:
         linters: [gosec, errcheck, staticcheck, unused, govet, ineffassign, misspell, errorlint]
       - path: tools/
         linters: [gosec, errcheck]
+      - path: crash/
+        text: G703 # rapports dans le dossier de données de l'outil (chemin fixé par le code)
+        linters: [gosec]
 formatters:
   enable: [gofmt]

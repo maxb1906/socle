@@ -20,6 +20,8 @@ import (
 	"strings"
 	"syscall"
 	"time"
+
+	"github.com/maxb1906/socle/v2/crash"
 )
 
 // Tool est ce qu'un outil fournit pour implémenter le contrat.
@@ -287,19 +289,27 @@ func cmdRun(args []string, t Tool, stdout, stderr io.Writer, o Options) int {
 	started := o.Now().UTC()
 	em.Emit(Event{Type: EvStart, Tool: m.Tool, Version: m.Version, Profile: req.Profile, RunID: req.RunID})
 
+	// Erreurs fatales du runtime : sortie captée dans --data/plantages,
+	// convertie en rapport à l'exécution suivante (socle/crash).
+	crashDir := filepath.Join(req.Data, crash.DirName)
+	defer crash.Install(m.Tool, m.Version, nil, crashDir)()
+
 	type outcome struct {
-		res *Result
-		err error
+		res    *Result
+		err    error
+		panicV any
+		stack  []byte
 	}
 	done := make(chan outcome, 1)
 	go func() {
 		defer func() {
 			if r := recover(); r != nil {
-				done <- outcome{nil, fmt.Errorf("panic: %v\n%s", r, debug.Stack())}
+				st := debug.Stack()
+				done <- outcome{nil, fmt.Errorf("panic: %v\n%s", r, st), r, st}
 			}
 		}()
 		res, err := t.Run(soft, req, em)
-		done <- outcome{res, err}
+		done <- outcome{res: res, err: err}
 	}()
 	var oc outcome
 	interrupted := false
@@ -315,6 +325,9 @@ func cmdRun(args []string, t Tool, stdout, stderr io.Writer, o Options) int {
 		}
 	}
 	res := finalize(oc.res, oc.err, interrupted, &m, req, started, o.Now().UTC(), em)
+	if oc.panicV != nil {
+		attachCrash(res, &m, req, crashDir, oc.panicV, oc.stack, em)
+	}
 	code := res.ExitCode()
 	if err := WriteResult(req.Out, res); err != nil {
 		em.Log(LevelError, "result.json: "+err.Error())
@@ -323,6 +336,28 @@ func cmdRun(args []string, t Tool, stdout, stderr io.Writer, o Options) int {
 	}
 	em.Emit(Event{Type: EvEnd, Status: res.Status, Exit: &code})
 	return code
+}
+
+// CrashFile est le rapport de plantage écrit dans --out quand l'outil panique.
+const CrashFile = "plantage.txt"
+
+// attachCrash écrit le rapport de plantage dans --data/plantages et dans
+// --out (artefact « log ») et ajoute une lacune « crash » au résultat.
+func attachCrash(res *Result, m *Manifest, req *Request, dir string, p any, stack []byte, em *Emitter) {
+	r := crash.New(m.Tool, m.Version, []string{"suite", "run", "--profile", req.Profile}, p, stack)
+	if _, err := r.Write(dir); err != nil {
+		em.Log(LevelWarn, "plantage : "+err.Error())
+	}
+	out := filepath.Join(req.Out, CrashFile)
+	if err := os.WriteFile(out, []byte(r.Text()), 0o644); err == nil {
+		if sum, size, err := FileSHA256(out); err == nil {
+			res.Artifacts = append(res.Artifacts, Artifact{Path: CrashFile, Kind: KindLog, SHA256: sum, Size: size})
+		}
+	}
+	res.Gaps = append(res.Gaps, Gap{Reason: GapCrash, Impact: T3(
+		"L'outil a planté : rapport local "+CrashFile+" (rien n'a été envoyé), à joindre au signalement.",
+		"De tool is gecrasht: lokaal rapport "+CrashFile+" (er is niets verzonden), toe te voegen aan de melding.",
+		"The tool crashed: local report "+CrashFile+" (nothing was sent), attach it to the bug report.")})
 }
 
 // finalize complète et normalise le résultat renvoyé par l'outil.

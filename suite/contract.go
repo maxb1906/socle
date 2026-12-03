@@ -347,6 +347,7 @@ const (
 	GapTimeout     = "timeout"
 	GapUnavailable = "unavailable"
 	GapSkipped     = "skipped"
+	GapCrash       = "crash" // l'outil a planté (rapport local, socle/crash)
 )
 
 // Artifact est un fichier produit dans --out.
