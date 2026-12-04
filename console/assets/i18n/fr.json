@@ -485,6 +485,7 @@
   "syn.client": "Client",
   "syn.comparison": "Comparaison",
   "syn.cyfun": "CyberFundamentals (CCB) et NIS2",
+  "syn.doc": "Page de référence du constat",
   "syn.domain_wide": "Domaine (exécuté une fois depuis la console)",
   "syn.elapsed": "durée {d}",
   "syn.finding": "Point d'attention",

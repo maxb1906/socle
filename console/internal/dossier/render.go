@@ -182,6 +182,9 @@ func Markdown(s *Synthesis, lang string) []byte {
 		if p.Link != "" {
 			title = "[" + mdEscape(title) + "](" + p.Link + ")"
 		}
+		if p.Doc != "" {
+			title += " ([" + p.Finding.ID + "](" + p.Doc + "))"
+		}
 		w("%d. **%s** — %s · %s — %s\n", i+1, tr.T("sev."+string(p.Finding.Severity)), name(tr, p.Machine), toolName(p.Tool), title)
 	}
 	w("\n## %s\n\n", tr.T("syn.summaries"))

@@ -75,7 +75,7 @@ footer{margin:24px 0;color:var(--mut);font-size:12px}
 <h2>{{t "syn.top" "n" (print (len .S.Top))}}</h2>
 {{if .S.Top}}<table><thead><tr><th>{{t "syn.severity"}}</th><th>{{t "syn.machine"}}</th><th>{{t "syn.tool"}}</th><th>{{t "syn.finding"}}</th></tr></thead><tbody>
 {{range .S.Top}}<tr><td class="sev c-{{.Finding.Severity}}">{{t (print "sev." .Finding.Severity)}}</td><td>{{if .Machine}}{{.Machine}}{{else}}{{t "run.console"}}{{end}}</td><td>{{tool .Tool}}</td>
-<td>{{if .Link}}<a href="{{.Link}}">{{txt .Finding.Title}}</a>{{else}}{{txt .Finding.Title}}{{end}}{{with txt .Finding.Hint}}<div class="hint">{{.}}</div>{{end}}{{with .CyFun}}<div class="small mut">CyFun : {{join .}}</div>{{end}}</td></tr>
+<td>{{if .Link}}<a href="{{.Link}}">{{txt .Finding.Title}}</a>{{else}}{{txt .Finding.Title}}{{end}}{{if .Doc}} <a class="small mut" href="{{.Doc}}" title="{{t "syn.doc"}}">{{.Finding.ID}}</a>{{end}}{{with txt .Finding.Hint}}<div class="hint">{{.}}</div>{{end}}{{with .CyFun}}<div class="small mut">CyFun : {{join .}}</div>{{end}}</td></tr>
 {{end}}</tbody></table>{{else}}<p>{{t "syn.no_finding"}}</p>{{end}}
 </section>
 

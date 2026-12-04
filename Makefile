@@ -4,7 +4,7 @@
 PKGS     = $$(go list ./... | grep -v /third_party/)
 LINTDIRS = $$(go list -f '{{.Dir}}' ./... | grep -v /third_party/ | sed "s|^$$PWD|.|")
 
-.PHONY: all test vet fmt fmt-check lint zeronet windows
+.PHONY: all test vet fmt fmt-check lint zeronet windows constats
 
 all: fmt-check vet test lint zeronet windows
 
@@ -34,3 +34,7 @@ fmt:
 
 fmt-check:
 	@out=$$(gofmt -l $$(go list -f '{{.Dir}}' ./... | grep -v /third_party/)); if [ -n "$$out" ]; then echo "Fichiers non formatés :"; echo "$$out"; exit 1; fi
+
+# Pages de référence des constats (site statique, hors ligne) : dist/constats.
+constats:
+	go run ./tools/refconstats -out dist/constats -catalogues referentiel/constats $(CATALOGUES)

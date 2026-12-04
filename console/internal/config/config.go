@@ -46,6 +46,10 @@ type Config struct {
 	// CyFunLevel est le niveau CyberFundamentals visé par la synthèse
 	// (basic, important, essential ; défaut important).
 	CyFunLevel string `yaml:"cyfun_niveau,omitempty" json:"cyfun_niveau,omitempty"`
+	// ConstatsURL : adresse du site des pages de référence des constats
+	// (tools/refconstats) ; à défaut, le dossier constats/ livré avec la
+	// suite est utilisé s'il existe.
+	ConstatsURL string `yaml:"constats_url,omitempty" json:"constats_url,omitempty"`
 }
 
 // Duration est une durée lisible en YAML (« 15m »).

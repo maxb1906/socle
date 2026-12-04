@@ -47,9 +47,20 @@ var tool = suite.ToolFunc{
 	},
 }
 
+// withCatalog publie le catalogue des constats (« suite catalog »).
+type withCatalog struct{ suite.ToolFunc }
+
+func (withCatalog) Catalog() []suite.CatalogEntry {
+	if os.Getenv("EXAMPLE_MISBEHAVE") == "catalog" {
+		return []suite.CatalogEntry{{ID: "EX-001", Severity: "grave"}}
+	}
+	return []suite.CatalogEntry{{ID: "EX-001", Severity: suite.SevMedium, Title: suite.T("Exemple", "Example"),
+		Fix: suite.T("Rien à faire.", "Nothing to do.")}}
+}
+
 func main() {
 	if suite.IsSuiteCommand(os.Args[1:]) {
-		os.Exit(suite.Main(os.Args[2:], tool, os.Stdout, os.Stderr))
+		os.Exit(suite.Main(os.Args[2:], withCatalog{tool}, os.Stdout, os.Stderr))
 	}
 	fmt.Println("interface native (jamais en mode suite)")
 }

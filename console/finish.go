@@ -2,6 +2,7 @@ package console
 
 import (
 	"context"
+	"os"
 	"path/filepath"
 
 	"github.com/maxb1906/socle/v2/crash"
@@ -24,7 +25,7 @@ func finishHooks(dataDir, work string, cfg *config.Config, pdf bool, onPDFErr fu
 	return []func(context.Context, *bilan.Outcome) error{
 		func(ctx context.Context, out *bilan.Outcome) error {
 			_, files, err := dossier.Write(dossier.Input{Plan: out.Plan, Started: out.Started, Ended: out.Ended, Interrupted: out.Interrupted,
-				Version: out.Version, Common: cfg.Common, DataDir: dataDir, CyFunLevel: cfg.CyFunLevel, Planned: planned}, out.Plan.ReportLang)
+				Version: out.Version, Common: cfg.Common, DataDir: dataDir, CyFunLevel: cfg.CyFunLevel, Planned: planned, DocBase: docBase(cfg)}, out.Plan.ReportLang)
 			out.Files = append(out.Files, files...)
 			if err != nil || !pdf {
 				return err
@@ -75,4 +76,21 @@ func collectCrashes(dataDir string, out *bilan.Outcome) []string {
 		}
 	}
 	return files
+}
+
+// docBase : site des pages de référence (config constats_url), sinon le
+// dossier constats/ à côté de la console s'il existe.
+func docBase(cfg *config.Config) string {
+	if cfg.ConstatsURL != "" {
+		return cfg.ConstatsURL
+	}
+	exe, err := os.Executable()
+	if err != nil {
+		return ""
+	}
+	d := filepath.Join(filepath.Dir(exe), "constats")
+	if _, err := os.Stat(filepath.Join(d, "index.html")); err != nil {
+		return ""
+	}
+	return d
 }

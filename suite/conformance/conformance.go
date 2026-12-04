@@ -185,6 +185,7 @@ func Run(o Options) (*Report, error) {
 
 	// 2. Erreurs d'utilisation : code 7.
 	checkUsage(r, o)
+	checkCatalog(r, o, m)
 
 	// 3. Profils.
 	profiles := o.Profiles
@@ -270,6 +271,42 @@ func checkInfo(r *Report, o Options) *suite.Manifest {
 		return nil
 	}
 	return &m
+}
+
+// checkCatalog : « suite catalog --json » est facultatif (code 7 si absent) ;
+// s'il est fourni, il doit être valide et cohérent avec le manifeste.
+func checkCatalog(r *Report, o Options, m *suite.Manifest) {
+	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
+	defer cancel()
+	sb, err := newSandbox()
+	if err != nil {
+		r.add("catalog", false, "sandbox: %v", err)
+		return
+	}
+	defer sb.remove()
+	var stdout, stderr bytes.Buffer
+	cmd := command(o, ctx, sb.env(), sb.cwd, "catalog", "--json")
+	cmd.Stdout, cmd.Stderr = &stdout, &stderr
+	err = cmd.Run()
+	if exitCode(err) == suite.ExitUsage {
+		return // catalogue non fourni : facultatif
+	}
+	if !r.add("catalog:exit", exitCode(err) == 0, "exit %d: %v %s", exitCode(err), err, trim(stderr.String())) {
+		return
+	}
+	var c suite.Catalog
+	dec := json.NewDecoder(&stdout)
+	dec.DisallowUnknownFields()
+	if err := dec.Decode(&c); err != nil {
+		r.add("catalog:json", false, "%v", err)
+		return
+	}
+	r.add("catalog:valid", suite.ValidateCatalog(&c) == nil, "%v", suite.ValidateCatalog(&c))
+	if m != nil {
+		r.add("catalog:tool", c.Tool == m.Tool, "tool %q, manifest %q", c.Tool, m.Tool)
+	}
+	left := sb.leftovers()
+	r.add("catalog:no-side-effect", len(left) == 0, "%s", strings.Join(left, ", "))
 }
 
 func checkUsage(r *Report, o Options) {

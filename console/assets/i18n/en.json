@@ -485,6 +485,7 @@
   "syn.client": "Customer",
   "syn.comparison": "Comparison",
   "syn.cyfun": "CyberFundamentals (CCB) and NIS2",
+  "syn.doc": "Finding reference page",
   "syn.domain_wide": "Domain (run once from the console)",
   "syn.elapsed": "duration {d}",
   "syn.finding": "Finding",

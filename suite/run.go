@@ -84,8 +84,10 @@ func MainWith(args []string, t Tool, stdout, stderr io.Writer, o Options) int {
 		return cmdInfo(args[1:], t, stdout, stderr)
 	case "run":
 		return cmdRun(args[1:], t, stdout, stderr, o)
+	case "catalog":
+		return cmdCatalog(args[1:], t, stdout, stderr)
 	case "help", "-h", "--help":
-		fmt.Fprintln(stdout, "suite info --json | suite run --profile <id> --out <dir> --data <dir> [--lang fr|nl|en] [--report-lang fr|nl|en] [--params file.json] [--deadline 600s] [--events ndjson]")
+		fmt.Fprintln(stdout, "suite info --json | suite run --profile <id> --out <dir> --data <dir> [--lang fr|nl|en] [--report-lang fr|nl|en] [--params file.json] [--deadline 600s] [--events ndjson] | suite catalog --json")
 		return ExitOK
 	}
 	fmt.Fprintf(stderr, "suite: unknown command %q\n", args[0])

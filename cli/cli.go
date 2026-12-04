@@ -44,6 +44,9 @@ type Tool struct {
 	OnProgress func(pct int, label string)
 	// Suite décrit l'interface machine « suite info/run » (contrat v2).
 	Suite *SuiteSpec
+	// Catalog est le catalogue des constats possibles (« suite catalog »,
+	// facultatif ; pages de référence par code de constat).
+	Catalog []suite.CatalogEntry
 }
 
 // Command est une commande CLI.

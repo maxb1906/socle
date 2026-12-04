@@ -15,6 +15,7 @@ package dossier
 import (
 	"encoding/json"
 	"io/fs"
+	"net/url"
 	"os"
 	"path/filepath"
 	"sort"
@@ -45,6 +46,9 @@ type Input struct {
 	DataDir     string         // geometre-data (logo de l'émetteur)
 	CyFunLevel  string         // niveau CyFun visé (config.yaml : cyfun_niveau)
 	Planned     string         // nom de la planification (mode planifié)
+	// DocBase : pages de référence des constats, URL (config constats_url)
+	// ou dossier local « constats/ » livré avec la suite ; vide : aucun lien.
+	DocBase string
 }
 
 // Cell est un feu du tableau machines × domaines.
@@ -71,6 +75,7 @@ type Point struct {
 	Finding  suite.Finding `json:"finding"`
 	Link     string        `json:"link,omitempty"`  // relatif à la racine du dossier
 	CyFun    []string      `json:"cyfun,omitempty"` // exigences CyFun rattachées
+	Doc      string        `json:"doc,omitempty"`   // page de référence du constat
 	Severity int           `json:"-"`
 }
 
@@ -196,6 +201,7 @@ func Build(in Input) *Synthesis {
 				} else if len(sm.Reports) > 0 {
 					p.Link = sm.Reports[0].Path
 				}
+				p.Doc = docLink(in.DocBase, j.Step.Tool, f.ID)
 				points = append(points, p)
 			}
 			c := j.Result.Counts
@@ -383,4 +389,25 @@ func summarize(machine string, j *orchestrator.Job) Summary {
 		}
 	}
 	return sm
+}
+
+// docLink renvoie le lien vers la page de référence d'un constat : URL
+// publiée (toujours), ou fichier local seulement si la page existe.
+func docLink(base, tool, id string) string {
+	if base == "" || id == "" {
+		return ""
+	}
+	rel := suite.CatalogPage(tool, id)
+	if strings.HasPrefix(base, "https://") || strings.HasPrefix(base, "http://") {
+		return strings.TrimRight(base, "/") + "/" + rel
+	}
+	p := filepath.Join(base, filepath.FromSlash(rel))
+	if _, err := os.Stat(p); err != nil {
+		return ""
+	}
+	abs, err := filepath.Abs(p)
+	if err != nil {
+		return ""
+	}
+	return (&url.URL{Scheme: "file", Path: "/" + strings.TrimPrefix(filepath.ToSlash(abs), "/")}).String()
 }

@@ -66,6 +66,22 @@ Règles impératives :
 4. **Délai** : `--deadline` respecté ; le contexte de l'outil expire un peu avant (10 %, au plus 15 s) pour écrire un résultat partiel.
 5. **Codes de sortie** du § 1 ; le code est celui de `result.json` (`Result.ExitCode()`).
 
+### `<outil> suite catalog --json` (facultatif, ajout compatible de décembre 2026)
+
+Catalogue des constats que l'outil peut produire, **sans effet de bord**, pour les pages de référence par code de
+constat ([`tools/refconstats`](tools/refconstats)). Un outil qui ne le fournit pas répond code 7.
+
+```json
+{"contract": "2", "tool": "aplomb", "version": "2.1.0",
+ "entries": [{"id": "APL-SYS-012", "severity": "medium", "domain": "systeme",
+   "title": {"fr": "Mises à jour Windows en retard", "nl": "…", "en": "…"},
+   "description": {"fr": "…"}, "fix": {"fr": "…"}, "refs": ["https://…"]}]}
+```
+
+Identifiants identiques à ceux des constats de `result.json` ; titres FR et EN obligatoires ; sévérité par défaut.
+Avec `socle/cli` : champ `Tool.Catalog` ; avec `suite.Main` : implémenter `suite.Cataloger`. Tant qu'un outil ne le
+fournit pas, son catalogue peut être déposé au format YAML dans [`referentiel/constats/`](referentiel/constats).
+
 ## 3. Interface humaine (options communes)
 
 Toutes les commandes CLI des outils acceptent : `--json`, `--html`, `--ticket`, `--lang fr|nl|en`, `--yes`, `--dry-run`, `--quiet`, `--version`, `--help` (forme reprise de Casse ; paquet [`app`](app)), plus `--data` (dossier de données). Les outils à commandes d'Établi ([`cli`](cli)) ont la forme `--json`, `--out`, `--profile`, `--dry-run|--apply`, `--lang`, `--quiet`, `--contract`.
@@ -151,7 +167,7 @@ En CI Windows, sur l'exe publié :
 go run github.com/maxb1906/socle/v2/cmd/suitecheck@v2.0.0 -tool presse -- dist/presse.exe
 ```
 
-Le kit vérifie : manifeste valide, contrat 2, sans effet de bord ; **code 7** sur erreur d'utilisation ; NDJSON valide (`start` en premier, `end` en dernier avec le code réel, 0 à 8) ; exécution en **néerlandais** (`--lang nl --report-lang nl`) ; `result.json` v2 valide (journal, ticket de 5 à 10 lignes, résumé NL), cohérent avec le code de sortie, artefacts présents avec la bonne empreinte ; **aucune écriture hors `--out`/`--data`** (HOME, USERPROFILE, APPDATA, LOCALAPPDATA, ProgramData, TEMP, XDG_* et dossier courant redirigés vers un bac à sable qui doit rester vide ; dossier de l'exe inchangé ; seuls sont tolérés les fichiers que Windows écrit lui-même dans `%ProgramData%\Microsoft\Windows\UUS` quand un outil interroge Windows Update) ; **pas de fenêtre** ; en option, interruption par délai court (code 4, statut `partial`). Un outil non conforme est grisé dans la console avec la raison.
+Le kit vérifie : manifeste valide, contrat 2, sans effet de bord ; **code 7** sur erreur d'utilisation ; NDJSON valide (`start` en premier, `end` en dernier avec le code réel, 0 à 8) ; exécution en **néerlandais** (`--lang nl --report-lang nl`) ; `result.json` v2 valide (journal, ticket de 5 à 10 lignes, résumé NL), cohérent avec le code de sortie, artefacts présents avec la bonne empreinte ; **aucune écriture hors `--out`/`--data`** (HOME, USERPROFILE, APPDATA, LOCALAPPDATA, ProgramData, TEMP, XDG_* et dossier courant redirigés vers un bac à sable qui doit rester vide ; dossier de l'exe inchangé ; seuls sont tolérés les fichiers que Windows écrit lui-même dans `%ProgramData%\Microsoft\Windows\UUS` quand un outil interroge Windows Update) ; **pas de fenêtre** ; en option, interruption par délai court (code 4, statut `partial`) ; si `suite catalog` est fourni, catalogue valide, outil identique au manifeste, sans effet de bord. Un outil non conforme est grisé dans la console avec la raison.
 
 ## 10. Conventions de build
 
@@ -172,4 +188,4 @@ Le kit vérifie : manifeste valide, contrat 2, sans effet de bord ; **code 7** s
 |---|---|
 | 1 | Géomètre : manifeste, `suite run`, NDJSON, `result.json`, codes 0–4 |
 | 2 | Trois suites : codes 0–8 (usage 3 → 7), FR/NL/EN, `journal`, `ticket`, `reboot_required`, statuts `denied`/`refused`, `link` ; `manifest.json` d'Établi et `report-v1` de Casse absorbés |
-| 2 (ajouts compatibles) | `checks` facultatif dans `result.json` ; lacune `crash` et artefact `plantage.txt` quand l'outil panique ([`crash`](crash)) (décembre 2026) |
+| 2 (ajouts compatibles) | `checks` facultatif dans `result.json` ; lacune `crash` et artefact `plantage.txt` quand l'outil panique ([`crash`](crash)) ; `suite catalog --json` facultatif ; option commune `--data` des outils à commandes (décembre 2026) |

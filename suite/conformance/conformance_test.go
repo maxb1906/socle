@@ -19,7 +19,7 @@ func TestExampleIsConformant(t *testing.T) {
 
 func TestDetectsViolations(t *testing.T) {
 	exe := Build(t, "./testdata/example", "")
-	for mode, check := range map[string]string{"home": "run:rapide:no-write-outside", "garbage": "run:rapide:ndjson"} {
+	for mode, check := range map[string]string{"home": "run:rapide:no-write-outside", "garbage": "run:rapide:ndjson", "catalog": "catalog:exit"} {
 		r, err := Run(Options{Command: []string{exe}, Tool: "exemple", Env: []string{"EXAMPLE_MISBEHAVE=" + mode}})
 		if err != nil {
 			t.Fatal(err)

@@ -1,0 +1,1128 @@
+# Catalogue des constats d'Aplomb, au format du socle (pages de référence par code de constat).
+# GÉNÉRÉ depuis aplomb/assets/rules.yaml (aplomb 58f4a25, branche pistes) par le lot socle, le 04/12/2026.
+# Provisoire : à remplacer par « aplomb suite catalog --json » (Tool.Catalog) quand le lot geometre l'aura
+# ajouté ; ne pas éditer à la main (les textes font foi dans Aplomb). {x} : paramètres propres à chaque constat.
+constats:
+    - id: APL-SYS-012
+      severite: medium
+      domaine: systeme
+      titre:
+        fr: Mises à jour Windows en retard
+        nl: Windows-updates lopen achter
+        en: Windows updates are overdue
+      description:
+        fr: La dernière mise à jour installée date du {date} ({days} jours). Les failles corrigées depuis restent exploitables sur cette machine. Date la plus récente de Win32_QuickFixEngineering ({kb}). Attention au-delà de 30 jours, Critique au-delà de 60 jours.
+        nl: De laatst geïnstalleerde update dateert van {date} ({days} dagen geleden). Sindsdien verholpen lekken blijven op deze computer misbruikbaar. Meest recente datum in Win32_QuickFixEngineering ({kb}). Waarschuwing na 30 dagen, Kritiek na 60 dagen.
+        en: The latest installed update dates from {date} ({days} days ago). Vulnerabilities fixed since then remain exploitable on this machine. Most recent date in Win32_QuickFixEngineering ({kb}). Warning beyond 30 days, Critical beyond 60 days.
+      correction:
+        fr: 'GPO : Configuration ordinateur > Modèles d''administration > Composants Windows > Windows Update — L''installation des mises à jour peut demander un redémarrage.'
+        nl: 'GPO : Computer Configuration > Administrative Templates > Windows Components > Windows Update — Het installeren van updates kan een herstart vereisen.'
+        en: 'GPO : Computer Configuration > Administrative Templates > Windows Components > Windows Update — Installing updates may require a restart.'
+      references:
+        - https://cyber.gouv.fr/publications/guide-dhygiene-informatique
+        - https://attack.mitre.org/techniques/T1068/
+    - id: APL-SYS-013
+      severite: medium
+      domaine: systeme
+      titre:
+        fr: Démarrage sécurisé (Secure Boot) désactivé
+        nl: Secure Boot is uitgeschakeld
+        en: Secure Boot is disabled
+      description:
+        fr: Le démarrage sécurisé empêche un logiciel malveillant de se lancer avant Windows. Il est désactivé ou indisponible (firmware {firmware}). HKLM\SYSTEM\CurrentControlSet\Control\SecureBoot\State\UEFISecureBootEnabled ≠ 1, ou démarrage en mode BIOS hérité (Secure Boot impossible sans UEFI).
+        nl: Secure Boot verhindert dat malware vóór Windows start. Het is uitgeschakeld of niet beschikbaar (firmware {firmware}). HKLM\SYSTEM\CurrentControlSet\Control\SecureBoot\State\UEFISecureBootEnabled ≠ 1, of opstarten in legacy-BIOS (Secure Boot vereist UEFI).
+        en: Secure Boot prevents malware from starting before Windows. It is disabled or unavailable (firmware {firmware}). HKLM\SYSTEM\CurrentControlSet\Control\SecureBoot\State\UEFISecureBootEnabled ≠ 1, or legacy BIOS boot (Secure Boot requires UEFI).
+      correction:
+        fr: 'À activer dans le setup UEFI. Passer d''un démarrage BIOS à UEFI demande de convertir le disque (mbr2gpt) : à planifier.'
+        nl: 'Schakel het in via de UEFI-instellingen. Overstappen van BIOS naar UEFI vereist een conversie van de schijf (mbr2gpt): plan dit vooraf.'
+        en: 'Enable it in the UEFI setup. Moving from BIOS to UEFI boot requires converting the disk (mbr2gpt): plan ahead.'
+      references:
+        - https://learn.microsoft.com/windows-hardware/design/device-experiences/oem-secure-boot
+        - https://attack.mitre.org/techniques/T1542/
+    - id: APL-SVC-001
+      severite: critical
+      domaine: services
+      titre:
+        fr: Service avec un chemin sans guillemets
+        nl: Service met een pad zonder aanhalingstekens
+        en: Service with an unquoted path
+      description:
+        fr: Le chemin de ce service contient des espaces sans être entre guillemets. Windows peut alors lancer un autre programme placé au mauvais endroit, avec les droits du service. ImagePath non cité contenant des espaces, hors %SystemRoot%. Critique si un dossier intermédiaire est inscriptible par des non-administrateurs (exploitation possible), Attention sinon.
+        nl: Het pad van deze service bevat spaties maar staat niet tussen aanhalingstekens. Windows kan dan een ander programma starten dat op de verkeerde plaats staat, met de rechten van de service. ImagePath zonder aanhalingstekens met spaties, buiten %SystemRoot%. Kritiek als een tussenliggende map beschrijfbaar is door niet-beheerders (misbruikbaar), anders Waarschuwing.
+        en: This service's path contains spaces but is not quoted. Windows may then start another program placed in the wrong location, with the service's privileges. Unquoted ImagePath containing spaces, outside %SystemRoot%. Critical if an intermediate folder is writable by non-administrators (exploitable), Warning otherwise.
+      correction:
+        fr: Ajouter les guillemets est sans risque ; le service doit être redémarré pour en tenir compte.
+        nl: Aanhalingstekens toevoegen is veilig; de service moet opnieuw worden gestart om het toe te passen.
+        en: Adding the quotes is safe; the service must be restarted to take it into account.
+      references:
+        - https://attack.mitre.org/techniques/T1574/009/
+    - id: APL-SVC-002
+      severite: critical
+      domaine: services
+      titre:
+        fr: Programme de service modifiable par des utilisateurs
+        nl: Serviceprogramma beschrijfbaar door gebruikers
+        en: Service program writable by users
+      description:
+        fr: 'Des utilisateurs sans droits d''administration peuvent modifier le programme d''un service ou son dossier. N''importe lequel d''entre eux peut ainsi prendre le contrôle total de la machine. Droits accordés à Tout le monde, Utilisateurs, Utilisateurs authentifiés… : modifier l''exécutable ou le remplacer dans son dossier (Critique) ; seulement ajouter un fichier dans le dossier, ce qui permet de déposer une DLL (Attention).'
+        nl: 'Gebruikers zonder beheerdersrechten kunnen het programma van een service of de map ervan wijzigen. Elk van hen kan zo de volledige controle over de computer nemen. Rechten voor Everyone, Users, Authenticated Users…: het uitvoerbare bestand wijzigen of vervangen in zijn map (Kritiek); alleen een bestand aan de map toevoegen, waarmee een DLL kan worden geplaatst (Waarschuwing).'
+        en: 'Users without administrator rights can modify a service''s program or its folder. Any of them can thereby take full control of the machine. Rights granted to Everyone, Users, Authenticated Users…: modify the executable or replace it in its folder (Critical); only add a file to the folder, which allows planting a DLL (Warning).'
+      correction:
+        fr: 'icacls /remove ne retire que les droits explicites : si les droits sont hérités, corriger le dossier parent. Vérifier que le logiciel fonctionne toujours (certains programmes mal conçus écrivent dans leur dossier d''installation).'
+        nl: 'icacls /remove verwijdert alleen expliciete vermeldingen: als de rechten overgenomen zijn, corrigeer dan de bovenliggende map. Controleer dat de software nog werkt (sommige slecht ontworpen programma''s schrijven in hun installatiemap).'
+        en: 'icacls /remove only removes explicit entries: if the rights are inherited, fix the parent folder. Check that the software still works (some poorly designed programs write into their install folder).'
+      references:
+        - https://attack.mitre.org/techniques/T1574/010/
+    - id: APL-SVC-003
+      severite: critical
+      domaine: services
+      titre:
+        fr: Configuration de service modifiable par des utilisateurs
+        nl: Serviceconfiguratie beschrijfbaar door gebruikers
+        en: Service configuration writable by users
+      description:
+        fr: 'La configuration de ce service dans le registre peut être modifiée par des utilisateurs sans droits d''administration : ils peuvent lui faire lancer le programme de leur choix avec les droits du système. Droits SetValue, CreateSubKey, WriteDAC ou WriteOwner pour des groupes non administrateurs sur HKLM\SYSTEM\CurrentControlSet\Services\<service>.'
+        nl: 'De registerconfiguratie van deze service kan worden gewijzigd door gebruikers zonder beheerdersrechten: zij kunnen er het programma van hun keuze mee laten uitvoeren met systeemrechten. Rechten SetValue, CreateSubKey, WriteDAC of WriteOwner voor niet-beheergroepen op HKLM\SYSTEM\CurrentControlSet\Services\<service>.'
+        en: 'This service''s registry configuration can be modified by users without administrator rights: they can make it run the program of their choice with system privileges. SetValue, CreateSubKey, WriteDAC or WriteOwner rights for non-administrator groups on HKLM\SYSTEM\CurrentControlSet\Services\<service>.'
+      correction:
+        fr: Seules les entrées explicites sont retirées ; vérifier le résultat avec Get-Acl.
+        nl: Alleen expliciete vermeldingen worden verwijderd; controleer het resultaat met Get-Acl.
+        en: Only explicit entries are removed; check the result with Get-Acl.
+      references:
+        - https://attack.mitre.org/techniques/T1574/011/
+    - id: APL-SVC-004
+      severite: medium
+      domaine: services
+      titre:
+        fr: Service système lancé depuis un dossier utilisateur
+        nl: Systeemservice gestart vanuit een gebruikersmap
+        en: System service started from a user folder
+      description:
+        fr: Un service tiers tourne avec les droits les plus élevés (SYSTEM) depuis un dossier utilisateur ou temporaire. C'est inhabituel pour un logiciel légitime et typique d'un logiciel indésirable. Service LocalSystem dont l'exécutable est sous \Users\, \AppData\, \Temp\ ou \Downloads\.
+        nl: Een service van derden draait met de hoogste rechten (SYSTEM) vanuit een gebruikers- of tijdelijke map. Dat is ongebruikelijk voor legitieme software en typisch voor ongewenste software. LocalSystem-service waarvan het uitvoerbare bestand onder \Users\, \AppData\, \Temp\ of \Downloads\ staat.
+        en: A third-party service runs with the highest privileges (SYSTEM) from a user or temporary folder. This is unusual for legitimate software and typical of unwanted software. LocalSystem service whose executable is under \Users\, \AppData\, \Temp\ or \Downloads\.
+      correction:
+        fr: Identifier le logiciel avant de le désactiver. S'il est légitime, le réinstaller dans « Program Files ».
+        nl: Identificeer de software voordat u ze uitschakelt. Als ze legitiem is, installeer ze dan opnieuw onder "Program Files".
+        en: Identify the software before disabling it. If it is legitimate, reinstall it under "Program Files".
+      references:
+        - https://attack.mitre.org/techniques/T1543/003/
+    - id: APL-SVC-005
+      severite: medium
+      domaine: services
+      titre:
+        fr: Service d'impression actif sans utilité
+        nl: Afdrukservice draait onnodig
+        en: Print service running needlessly
+      description:
+        fr: Le service d'impression (spouleur) tourne sur un serveur qui n'imprime pas, ou sur un contrôleur de domaine. Il a été à l'origine de failles graves et ne devrait pas y être actif. Service Spooler en cours d'exécution sur un contrôleur de domaine, ou sur un serveur sans imprimante installée (hors imprimantes virtuelles Microsoft).
+        nl: De afdrukservice (spooler) draait op een server die niet afdrukt, of op een domeincontroller. Ze lag aan de basis van ernstige lekken en hoort daar niet te draaien. Spooler-service actief op een domeincontroller, of op een server zonder geïnstalleerde printer (virtuele printers van Microsoft uitgezonderd).
+        en: The print service (spooler) runs on a server that does not print, or on a domain controller. It has been the source of severe vulnerabilities and should not be running there. Spooler service running on a domain controller, or on a server with no installed printer (Microsoft virtual printers excluded).
+      correction:
+        fr: 'GPO : Configuration ordinateur > Stratégies > Paramètres Windows > Paramètres de sécurité > Services système > Spouleur d''impression — Plus aucune impression ni partage d''imprimante ne sera possible depuis cette machine.'
+        nl: 'GPO : Computer Configuration > Policies > Windows Settings > Security Settings > System Services > Print Spooler — Afdrukken of printers delen vanaf deze computer is dan niet meer mogelijk.'
+        en: 'GPO : Computer Configuration > Policies > Windows Settings > Security Settings > System Services > Print Spooler — No printing or printer sharing will be possible from this machine any more.'
+      references:
+        - https://msrc.microsoft.com/update-guide/vulnerability/CVE-2021-34527
+        - https://attack.mitre.org/techniques/T1210/
+    - id: APL-TSK-001
+      severite: critical
+      domaine: taches
+      titre:
+        fr: Tâche à privilèges élevés lançant un fichier modifiable
+        nl: Taak met hoge rechten die een beschrijfbaar bestand uitvoert
+        en: High-privilege task running a writable file
+      description:
+        fr: Une tâche planifiée qui s'exécute avec des droits élevés lance un programme ou un script que n'importe quel utilisateur peut modifier ou remplacer. Il suffit de le modifier pour obtenir le contrôle total de la machine. Tâche active exécutée en SYSTEM, LocalService, NetworkService, Administrateurs ou « privilèges les plus élevés », dont l'exécutable, le script ou leur dossier est inscriptible par des groupes non administrateurs (y compris un exécutable manquant dont le dossier est inscriptible).
+        nl: Een geplande taak met hoge rechten start een programma of script dat elke gebruiker kan wijzigen of vervangen. Het wijzigen ervan volstaat om de volledige controle over de computer te nemen. Ingeschakelde taak die draait als SYSTEM, LocalService, NetworkService, Administrators of met "hoogste rechten", waarvan het uitvoerbare bestand, het script of hun map beschrijfbaar is door niet-beheergroepen (ook een ontbrekend uitvoerbaar bestand in een beschrijfbare map).
+        en: A scheduled task running with high privileges starts a program or script that any user can modify or replace. Modifying it is enough to take full control of the machine. Enabled task running as SYSTEM, LocalService, NetworkService, Administrators or "highest privileges", whose executable, script or their folder is writable by non-administrator groups (including a missing executable in a writable folder).
+      correction:
+        fr: Seules les entrées explicites sont retirées ; si les droits sont hérités, corriger le dossier parent. Vérifier ensuite que la tâche fonctionne toujours.
+        nl: Alleen expliciete vermeldingen worden verwijderd; als de rechten overgenomen zijn, corrigeer dan de bovenliggende map. Controleer daarna dat de taak nog werkt.
+        en: Only explicit entries are removed; if the rights are inherited, fix the parent folder. Then check that the task still works.
+      references:
+        - https://attack.mitre.org/techniques/T1053/005/
+    - id: APL-TSK-002
+      severite: medium
+      domaine: taches
+      titre:
+        fr: Tâche à privilèges élevés lancée depuis un dossier temporaire ou utilisateur
+        nl: Taak met hoge rechten gestart vanuit een tijdelijke of gebruikersmap
+        en: High-privilege task started from a temporary or user folder
+      description:
+        fr: Une tâche avec des droits élevés lance un programme situé dans un dossier temporaire, de profil ou public. C'est une pratique risquée, et une technique courante de persistance des logiciels malveillants. Exécutable ou script sous %TEMP%, AppData, Users\Public, Downloads, ou sous ProgramData dans un dossier inscriptible par des non-administrateurs.
+        nl: Een taak met hoge rechten start een programma in een tijdelijke, profiel- of openbare map. Dat is een riskante praktijk en een gangbare persistentietechniek van malware. Uitvoerbaar bestand of script onder %TEMP%, AppData, Users\Public, Downloads, of onder ProgramData in een map die beschrijfbaar is door niet-beheerders.
+        en: A high-privilege task starts a program located in a temporary, profile or public folder. This is a risky practice and a common malware persistence technique. Executable or script under %TEMP%, AppData, Users\Public, Downloads, or under ProgramData in a folder writable by non-administrators.
+      correction:
+        fr: Vérifier l'origine de la tâche avant de la désactiver ; si elle est légitime, déplacer le programme dans « Program Files ».
+        nl: Ga na waar de taak vandaan komt voordat u ze uitschakelt; als ze legitiem is, verplaats het programma dan naar "Program Files".
+        en: Check where the task comes from before disabling it; if it is legitimate, move the program under "Program Files".
+      references:
+        - https://attack.mitre.org/techniques/T1053/005/
+    - id: APL-TSK-003
+      severite: medium
+      domaine: taches
+      titre:
+        fr: Tâche planifiée avec une commande suspecte
+        nl: Geplande taak met een verdachte opdracht
+        en: Scheduled task with a suspicious command
+      description:
+        fr: 'Une tâche lance une commande typique des logiciels malveillants (commande PowerShell encodée ou masquée, téléchargement, mshta…). Elle doit être examinée. Indices : powershell -EncodedCommand / -WindowStyle Hidden / téléchargement et exécution, mshta, rundll32 ou regsvr32 avec une URL, certutil -urlcache/-decode, bitsadmin /transfer.'
+        nl: 'Een taak voert een opdracht uit die typisch is voor malware (gecodeerde of verborgen PowerShell-opdracht, download, mshta…). Ze moet worden onderzocht. Aanwijzingen: powershell -EncodedCommand / -WindowStyle Hidden / downloaden en uitvoeren, mshta, rundll32 of regsvr32 met een URL, certutil -urlcache/-decode, bitsadmin /transfer.'
+        en: 'A task runs a command typical of malware (encoded or hidden PowerShell command, download, mshta…). It must be examined. Indicators: powershell -EncodedCommand / -WindowStyle Hidden / download and execute, mshta, rundll32 or regsvr32 with a URL, certutil -urlcache/-decode, bitsadmin /transfer.'
+      correction:
+        fr: 'Désactiver la tâche ne supprime pas un éventuel logiciel malveillant : en cas de doute, faire analyser la machine.'
+        nl: 'Het uitschakelen van de taak verwijdert geen malware: laat de computer bij twijfel scannen.'
+        en: 'Disabling the task does not remove any malware: if in doubt, have the machine scanned.'
+      references:
+        - https://attack.mitre.org/techniques/T1027/
+        - https://attack.mitre.org/techniques/T1218/005/
+        - https://attack.mitre.org/techniques/T1197/
+    - id: APL-TSK-004
+      severite: low
+      domaine: taches
+      titre:
+        fr: Tâche masquée ou sans auteur
+        nl: Verborgen taak of taak zonder auteur
+        en: Hidden or authorless task
+      description:
+        fr: Des tâches planifiées hors Microsoft sont masquées ou n'indiquent pas leur auteur. C'est souvent anodin, mais elles méritent un coup d'œil. Tâche hors \Microsoft\ avec Settings.Hidden = vrai ou RegistrationInfo.Author vide.
+        nl: Geplande taken van buiten Microsoft zijn verborgen of vermelden hun auteur niet. Dat is vaak onschuldig, maar ze verdienen een blik. Taak buiten \Microsoft\ met Settings.Hidden = true of een lege RegistrationInfo.Author.
+        en: Non-Microsoft scheduled tasks are hidden or do not state their author. This is often harmless, but they deserve a look. Task outside \Microsoft\ with Settings.Hidden = true or an empty RegistrationInfo.Author.
+      references:
+        - https://attack.mitre.org/techniques/T1053/005/
+    - id: APL-TSK-005
+      severite: low
+      domaine: taches
+      titre:
+        fr: Tâche planifiée orpheline
+        nl: Verweesde geplande taak
+        en: Orphaned scheduled task
+      description:
+        fr: Des tâches planifiées lancent un programme qui n'existe plus (logiciel désinstallé). Elles sont inutiles et peuvent être supprimées. Exécutable de l'action introuvable après résolution des variables et du chemin système.
+        nl: Geplande taken starten een programma dat niet meer bestaat (verwijderde software). Ze zijn nutteloos en kunnen worden verwijderd. Uitvoerbaar bestand van de actie niet gevonden na het oplossen van de variabelen en het systeempad.
+        en: Scheduled tasks start a program that no longer exists (uninstalled software). They are useless and can be deleted. Action executable not found after resolving variables and the system path.
+      correction:
+        fr: Vérifier que le programme n'est pas sur un lecteur réseau ou amovible absent pendant l'audit.
+        nl: Controleer dat het programma niet op een netwerk- of verwisselbaar station staat dat tijdens de audit ontbrak.
+        en: Check that the program is not on a network or removable drive missing during the audit.
+      references:
+        - https://attack.mitre.org/techniques/T1053/005/
+    - id: APL-ACC-001
+      severite: medium
+      domaine: comptes
+      titre:
+        fr: Longueur minimale des mots de passe insuffisante
+        nl: Minimale wachtwoordlengte te kort
+        en: Minimum password length too short
+      description:
+        fr: 'Les mots de passe peuvent ne faire que {current} caractères. Des mots de passe courts se devinent ou se cassent rapidement ; il en faudrait au moins {want}. NetUserModalsGet : usrmod0_min_passwd_len. Seuil : 12 caractères pour un poste, 14 pour un serveur ou un contrôleur de domaine.'
+        nl: 'Wachtwoorden mogen slechts {current} tekens lang zijn. Korte wachtwoorden worden snel geraden of gekraakt; er zijn er minstens {want} nodig. NetUserModalsGet: usrmod0_min_passwd_len. Drempel: 12 tekens voor een werkstation, 14 voor een server of domeincontroller.'
+        en: 'Passwords can be as short as {current} characters. Short passwords are quickly guessed or cracked; at least {want} would be needed. NetUserModalsGet: usrmod0_min_passwd_len. Threshold: 12 characters for a workstation, 14 for a server or domain controller.'
+      correction:
+        fr: 'GPO : Configuration ordinateur > Stratégies > Paramètres Windows > Paramètres de sécurité > Stratégies de comptes > Stratégie de mot de passe > Longueur minimale du mot de passe — S''applique aux prochains changements de mot de passe ; prévenir les utilisateurs.'
+        nl: 'GPO : Computer Configuration > Policies > Windows Settings > Security Settings > Account Policies > Password Policy > Minimum password length — Geldt bij de volgende wachtwoordwijzigingen; verwittig de gebruikers.'
+        en: 'GPO : Computer Configuration > Policies > Windows Settings > Security Settings > Account Policies > Password Policy > Minimum password length — Applies at the next password changes; let users know.'
+      references:
+        - https://cyber.gouv.fr/publications/recommandations-relatives-lauthentification-multifacteur-et-aux-mots-de-passe
+        - https://attack.mitre.org/techniques/T1110/
+    - id: APL-ACC-002
+      severite: medium
+      domaine: comptes
+      titre:
+        fr: Aucun verrouillage des comptes après des échecs de connexion
+        nl: Geen accountvergrendeling na mislukte aanmeldingen
+        en: No account lockout after failed logons
+      description:
+        fr: 'Un attaquant peut essayer autant de mots de passe qu''il veut sans que le compte ne soit bloqué. NetUserModalsGet niveau 3 : seuil de verrouillage = 0.'
+        nl: Een aanvaller kan zoveel wachtwoorden proberen als hij wil zonder dat het account wordt vergrendeld. NetUserModalsGet niveau 3 — vergrendelingsdrempel = 0.
+        en: An attacker can try as many passwords as they want without the account being locked. NetUserModalsGet level 3 — lockout threshold = 0.
+      correction:
+        fr: 'GPO : Configuration ordinateur > Stratégies > Paramètres Windows > Paramètres de sécurité > Stratégies de comptes > Stratégie de verrouillage du compte — Un seuil trop bas peut bloquer des utilisateurs (ou être utilisé pour les bloquer volontairement) : 10 essais sur 15 minutes est un compromis courant.'
+        nl: 'GPO : Computer Configuration > Policies > Windows Settings > Security Settings > Account Policies > Account Lockout Policy — Een te lage drempel kan gebruikers buitensluiten (of misbruikt worden om ze opzettelijk buiten te sluiten): 10 pogingen over 15 minuten is een gangbaar compromis.'
+        en: 'GPO : Computer Configuration > Policies > Windows Settings > Security Settings > Account Policies > Account Lockout Policy — A threshold that is too low can lock users out (or be abused to lock them out on purpose): 10 attempts over 15 minutes is a common compromise.'
+      references:
+        - https://attack.mitre.org/techniques/T1110/001/
+    - id: APL-ACC-003
+      severite: low
+      domaine: comptes
+      titre:
+        fr: Mots de passe sans expiration et sans longueur compensatoire
+        nl: Wachtwoorden verlopen nooit en zijn niet lang genoeg om dat te compenseren
+        en: Passwords never expire and are not long enough to compensate
+      description:
+        fr: 'Les mots de passe n''expirent jamais, sans que leur longueur minimale soit assez élevée pour compenser. Un mot de passe divulgué reste alors valable indéfiniment. Durée de vie maximale illimitée et longueur minimale inférieure à 14 caractères. L''expiration régulière n''est plus recommandée si les mots de passe sont longs : on préfère augmenter la longueur.'
+        nl: 'Wachtwoorden verlopen nooit, en hun minimale lengte is niet hoog genoeg om dat goed te maken. Een uitgelekt wachtwoord blijft dan onbeperkt geldig. Onbeperkte maximale wachtwoordleeftijd en minimale lengte onder 14 tekens. Regelmatig laten verlopen wordt niet meer aangeraden bij lange wachtwoorden: een grotere lengte heeft de voorkeur.'
+        en: 'Passwords never expire, and their minimum length is not high enough to make up for it. A leaked password then remains valid indefinitely. Unlimited maximum password age and minimum length below 14 characters. Regular expiration is no longer recommended when passwords are long: increasing the length is preferred.'
+      correction:
+        fr: 'GPO : Configuration ordinateur > Stratégies > Paramètres Windows > Paramètres de sécurité > Stratégies de comptes > Stratégie de mot de passe'
+        nl: 'GPO : Computer Configuration > Policies > Windows Settings > Security Settings > Account Policies > Password Policy'
+        en: 'GPO : Computer Configuration > Policies > Windows Settings > Security Settings > Account Policies > Password Policy'
+      references:
+        - https://cyber.gouv.fr/publications/recommandations-relatives-lauthentification-multifacteur-et-aux-mots-de-passe
+    - id: APL-ACC-004
+      severite: medium
+      domaine: comptes
+      titre:
+        fr: Complexité des mots de passe désactivée
+        nl: Wachtwoordcomplexiteit uitgeschakeld
+        en: Password complexity disabled
+      description:
+        fr: 'Les mots de passe ne sont pas tenus de mélanger majuscules, minuscules, chiffres ou symboles, alors qu''ils sont courts : « motdepasse » serait accepté. SamQueryInformationDomain : DOMAIN_PASSWORD_COMPLEX absent de PasswordProperties, avec une longueur minimale inférieure à 14 caractères (une longueur de 14 et plus est considérée comme compensatoire).'
+        nl: 'Wachtwoorden hoeven geen hoofdletters, kleine letters, cijfers of symbolen te combineren, terwijl ze kort zijn: "wachtwoord" zou worden aanvaard. SamQueryInformationDomain: DOMAIN_PASSWORD_COMPLEX ontbreekt in PasswordProperties, met een minimale lengte onder 14 tekens (een lengte van 14 of meer geldt als compenserend).'
+        en: 'Passwords are not required to mix upper case, lower case, digits or symbols, while they are short: "password" would be accepted. SamQueryInformationDomain: DOMAIN_PASSWORD_COMPLEX missing from PasswordProperties, with a minimum length below 14 characters (a length of 14 or more is considered compensating).'
+      correction:
+        fr: 'GPO : Configuration ordinateur > Stratégies > Paramètres Windows > Paramètres de sécurité > Stratégies de comptes > Stratégie de mot de passe > Le mot de passe doit respecter des exigences de complexité — S''applique aux prochains changements de mot de passe.'
+        nl: 'GPO : Computer Configuration > Policies > Windows Settings > Security Settings > Account Policies > Password Policy > Password must meet complexity requirements — Geldt bij de volgende wachtwoordwijzigingen.'
+        en: 'GPO : Computer Configuration > Policies > Windows Settings > Security Settings > Account Policies > Password Policy > Password must meet complexity requirements — Applies at the next password changes.'
+      references:
+        - https://attack.mitre.org/techniques/T1110/
+    - id: APL-ACC-005
+      severite: critical
+      domaine: comptes
+      titre:
+        fr: Compte Invité activé
+        nl: Gastaccount ingeschakeld
+        en: Guest account enabled
+      description:
+        fr: 'Le compte Invité est activé : n''importe qui peut ouvrir une session ou accéder aux partages sans mot de passe personnel. Compte de RID 501 sans l''indicateur UF_ACCOUNTDISABLE.'
+        nl: 'Het gastaccount (Guest) is ingeschakeld: iedereen kan zich aanmelden of shares openen zonder persoonlijk wachtwoord. Account met RID 501 zonder de vlag UF_ACCOUNTDISABLE.'
+        en: 'The Guest account is enabled: anyone can log on or access shares without a personal password. Account with RID 501 without the UF_ACCOUNTDISABLE flag.'
+      correction:
+        fr: 'GPO : Configuration ordinateur > Stratégies > Paramètres Windows > Paramètres de sécurité > Stratégies locales > Options de sécurité > Comptes : état du compte Invité'
+        nl: 'GPO : Computer Configuration > Policies > Windows Settings > Security Settings > Local Policies > Security Options > Accounts — Guest account status'
+        en: 'GPO : Computer Configuration > Policies > Windows Settings > Security Settings > Local Policies > Security Options > Accounts — Guest account status'
+      references:
+        - https://attack.mitre.org/techniques/T1078/001/
+    - id: APL-ACC-006
+      severite: medium
+      domaine: comptes
+      titre:
+        fr: Compte Administrateur intégré activé
+        nl: Ingebouwd Administrator-account ingeschakeld
+        en: Built-in Administrator account enabled
+      description:
+        fr: 'Le compte « Administrateur » intégré est activé. Son nom est connu de tous et il n''est jamais verrouillé : c''est la première cible des attaques par mot de passe. Compte local de RID 500 activé.'
+        nl: 'Het ingebouwde account "Administrator" is ingeschakeld. De naam is algemeen bekend en het wordt nooit vergrendeld: het is het eerste doelwit van wachtwoordaanvallen. Lokaal account met RID 500 ingeschakeld.'
+        en: 'The built-in "Administrator" account is enabled. Its name is well known and it is never locked out: it is the first target of password attacks. Local account with RID 500 enabled.'
+      correction:
+        fr: 'GPO : Configuration ordinateur > Stratégies > Paramètres Windows > Paramètres de sécurité > Stratégies locales > Options de sécurité > Comptes : état du compte Administrateur — Vérifier qu''un autre compte administrateur nominatif existe et fonctionne avant de le désactiver. Si ce compte est géré par LAPS, il peut rester actif.'
+        nl: 'GPO : Computer Configuration > Policies > Windows Settings > Security Settings > Local Policies > Security Options > Accounts — Administrator account status — Controleer dat een ander benoemd beheerdersaccount bestaat en werkt voordat u het uitschakelt. Als dit account door LAPS wordt beheerd, mag het ingeschakeld blijven.'
+        en: 'GPO : Computer Configuration > Policies > Windows Settings > Security Settings > Local Policies > Security Options > Accounts — Administrator account status — Check that another named administrator account exists and works before disabling it. If this account is managed by LAPS, it can stay enabled.'
+      references:
+        - https://attack.mitre.org/techniques/T1078/003/
+        - https://learn.microsoft.com/windows-server/identity/laps/laps-overview
+    - id: APL-ACC-007
+      severite: medium
+      domaine: comptes
+      titre:
+        fr: Trop de membres dans le groupe Administrateurs
+        nl: Te veel leden in de groep Administrators
+        en: Too many members in the Administrators group
+      description:
+        fr: '{count} comptes ou groupes (en plus des comptes intégrés) ont les droits d''administration sur cette machine. Chacun d''eux peut tout y faire : il faut limiter cette liste au strict nécessaire. Membres de S-1-5-32-544, hors Administrateur intégré (RID 500), Admins du domaine (RID 512), Administrateurs de l''entreprise (RID 519) et rôles d''administration Entra ID. Seuil : plus de {max}.'
+        nl: '{count} accounts of groepen (naast de ingebouwde) hebben beheerdersrechten op deze computer. Elk van hen kan hier alles: deze lijst moet tot het strikte minimum beperkt blijven. Leden van S-1-5-32-544, zonder de ingebouwde Administrator (RID 500), Domain Admins (RID 512), Enterprise Admins (RID 519) en de beheerdersrollen van Entra ID. Drempel: meer dan {max}.'
+        en: '{count} accounts or groups (besides the built-in ones) have administrator rights on this machine. Each of them can do anything here: this list must be limited to the bare minimum. Members of S-1-5-32-544, excluding the built-in Administrator (RID 500), Domain Admins (RID 512), Enterprise Admins (RID 519) and Entra ID admin roles. Threshold: more than {max}.'
+      correction:
+        fr: Vérifier avec le client qui a réellement besoin des droits d'administration avant de retirer un membre.
+        nl: Ga met de klant na wie echt beheerdersrechten nodig heeft voordat u een lid verwijdert.
+        en: Check with the client who really needs administrator rights before removing a member.
+      references:
+        - https://attack.mitre.org/techniques/T1098/
+    - id: APL-ACC-008
+      severite: medium
+      domaine: comptes
+      titre:
+        fr: Compte local autorisé sans mot de passe
+        nl: Lokaal account toegestaan zonder wachtwoord
+        en: Local account allowed without a password
+      description:
+        fr: Des comptes locaux actifs ont le droit de ne pas avoir de mot de passe. Un compte sans mot de passe est accessible à quiconque connaît son nom. Indicateur UF_PASSWD_NOTREQD sur un compte local activé.
+        nl: Ingeschakelde lokale accounts mogen geen wachtwoord hebben. Een account zonder wachtwoord is toegankelijk voor iedereen die de naam kent. Vlag UF_PASSWD_NOTREQD op een ingeschakeld lokaal account.
+        en: Enabled local accounts are allowed to have no password. An account without a password is accessible to anyone who knows its name. UF_PASSWD_NOTREQD flag on an enabled local account.
+      correction:
+        fr: Le compte devra recevoir un mot de passe avant sa prochaine utilisation.
+        nl: Het account heeft een wachtwoord nodig vóór het volgende gebruik.
+        en: The account will need a password before it is next used.
+      references:
+        - https://attack.mitre.org/techniques/T1078/003/
+    - id: APL-ACC-009
+      severite: medium
+      domaine: comptes
+      titre:
+        fr: Compte local dont le mot de passe n'expire jamais
+        nl: Lokaal account waarvan het wachtwoord nooit verloopt
+        en: Local account whose password never expires
+      description:
+        fr: 'La politique impose de changer les mots de passe, mais des comptes locaux actifs en sont dispensés : leur mot de passe peut rester le même pendant des années. Indicateur UF_DONT_EXPIRE_PASSWD sur un compte local activé, alors que la politique fixe une durée de vie maximale et une longueur minimale inférieure à 14 caractères.'
+        nl: 'Het beleid vereist dat wachtwoorden worden gewijzigd, maar ingeschakelde lokale accounts zijn vrijgesteld: hun wachtwoord kan jarenlang hetzelfde blijven. Vlag UF_DONT_EXPIRE_PASSWD op een ingeschakeld lokaal account, terwijl het beleid een maximale wachtwoordleeftijd en een minimale lengte onder 14 tekens instelt.'
+        en: 'The policy requires passwords to be changed, but enabled local accounts are exempt: their password can stay the same for years. UF_DONT_EXPIRE_PASSWD flag on an enabled local account, while the policy sets a maximum password age and a minimum length below 14 characters.'
+      correction:
+        fr: L'utilisateur devra changer son mot de passe à l'échéance suivante ; ne pas appliquer aux comptes de service sans prévoir leur rotation.
+        nl: De gebruiker moet zijn wachtwoord bij de volgende vervaldatum wijzigen; niet toepassen op serviceaccounts zonder hun vernieuwing te plannen.
+        en: The user will have to change their password at the next deadline; do not apply to service accounts without planning their rotation.
+      references:
+        - https://attack.mitre.org/techniques/T1078/003/
+    - id: APL-ACC-010
+      severite: medium
+      domaine: comptes
+      titre:
+        fr: Mot de passe administrateur local non géré (LAPS absent)
+        nl: Wachtwoord van de lokale beheerder niet beheerd (geen LAPS)
+        en: Local administrator password not managed (no LAPS)
+      description:
+        fr: 'Le mot de passe du compte administrateur local n''est pas géré par LAPS. Il est probablement identique sur plusieurs machines : en voler un donne accès à toutes. Ni Windows LAPS (BackupDirectory ≠ 0 dans la stratégie ou la configuration locale), ni l''ancienne LAPS (AdmPwdEnabled = 1 et extension installée) sur une machine jointe à un domaine ou à Entra ID.'
+        nl: 'Het wachtwoord van de lokale beheerder wordt niet door LAPS beheerd. Het is waarschijnlijk op meerdere computers hetzelfde: wie er één steelt, krijgt toegang tot allemaal. Noch Windows LAPS (BackupDirectory ≠ 0 in het beleid of de lokale configuratie), noch het oude LAPS (AdmPwdEnabled = 1 en extensie geïnstalleerd) op een computer die lid is van een domein of van Entra ID.'
+        en: 'The local administrator password is not managed by LAPS. It is probably the same on several machines: stealing one gives access to all of them. Neither Windows LAPS (BackupDirectory ≠ 0 in policy or local configuration) nor legacy LAPS (AdmPwdEnabled = 1 and extension installed) on a machine joined to a domain or Entra ID.'
+      correction:
+        fr: 'GPO : Configuration ordinateur > Stratégies > Modèles d''administration > Système > LAPS > Configurer le répertoire de sauvegarde des mots de passe — Windows LAPS se configure par GPO (Active Directory) ou Intune (Entra ID) ; Update-LapsADSchema modifie le schéma AD et se lance une seule fois par forêt.'
+        nl: 'GPO : Computer Configuration > Policies > Administrative Templates > System > LAPS > Configure password backup directory — Windows LAPS wordt geconfigureerd via GPO (Active Directory) of Intune (Entra ID); Update-LapsADSchema wijzigt het AD-schema en wordt één keer per forest uitgevoerd.'
+        en: 'GPO : Computer Configuration > Policies > Administrative Templates > System > LAPS > Configure password backup directory — Windows LAPS is configured through GPO (Active Directory) or Intune (Entra ID); Update-LapsADSchema changes the AD schema and is run once per forest.'
+      references:
+        - https://learn.microsoft.com/windows-server/identity/laps/laps-overview
+        - https://attack.mitre.org/techniques/T1550/002/
+    - id: APL-BDE-001
+      severite: critical
+      domaine: chiffrement
+      titre:
+        fr: Disque système non chiffré
+        nl: Systeemstation niet versleuteld
+        en: System drive not encrypted
+      description:
+        fr: 'Le disque de Windows n''est pas chiffré. En cas de vol ou de perte de la machine (ou du disque), toutes les données sont lisibles par n''importe qui. Win32_EncryptableVolume du volume système : ConversionStatus = déchiffré. Critique sur un appareil portable, Attention sur un poste fixe ou un serveur.'
+        nl: 'Het Windows-station is niet versleuteld. Bij diefstal of verlies van de computer (of de schijf) kan iedereen alle gegevens lezen. Win32_EncryptableVolume van het systeemvolume: ConversionStatus = ontsleuteld. Kritiek op een draagbaar toestel, Waarschuwing op een desktop of server.'
+        en: 'The Windows drive is not encrypted. If the machine (or the disk) is stolen or lost, all data can be read by anyone. Win32_EncryptableVolume of the system volume: ConversionStatus = decrypted. Critical on a portable device, Warning on a desktop or server.'
+      correction:
+        fr: 'GPO : Configuration ordinateur > Modèles d''administration > Composants Windows > Chiffrement de lecteur BitLocker — Noter et sauvegarder la clé de récupération (AD, Entra ID ou coffre) AVANT le redémarrage. Le chiffrement se fait en arrière-plan ; un redémarrage peut être demandé pour tester le TPM.'
+        nl: 'GPO : Computer Configuration > Administrative Templates > Windows Components > BitLocker Drive Encryption — Noteer en bewaar de herstelsleutel (AD, Entra ID of een kluis) VÓÓR de herstart. De versleuteling loopt op de achtergrond; een herstart kan worden gevraagd om de TPM te testen.'
+        en: 'GPO : Computer Configuration > Administrative Templates > Windows Components > BitLocker Drive Encryption — Write down and back up the recovery key (AD, Entra ID or a vault) BEFORE restarting. Encryption runs in the background; a restart may be requested to test the TPM.'
+      references:
+        - https://learn.microsoft.com/windows/security/operating-system-security/data-protection/bitlocker/
+        - https://attack.mitre.org/techniques/T1005/
+    - id: APL-BDE-002
+      severite: critical
+      domaine: chiffrement
+      titre:
+        fr: Protection BitLocker suspendue
+        nl: BitLocker-beveiliging onderbroken
+        en: BitLocker protection suspended
+      description:
+        fr: 'Le disque est chiffré mais la protection est suspendue : la clé est stockée en clair sur le disque, qui est donc lisible comme s''il n''était pas chiffré. Volume chiffré (ConversionStatus 1 ou 4) avec ProtectionStatus = 0 : protection suspendue (souvent après une mise à jour du BIOS) ou chiffrement de l''appareil en attente d''activation.'
+        nl: 'Het station is versleuteld maar de beveiliging is onderbroken: de sleutel staat onversleuteld op de schijf, die dus kan worden gelezen alsof ze niet versleuteld was. Versleuteld volume (ConversionStatus 1 of 4) met ProtectionStatus = 0: onderbroken beveiliging (vaak na een BIOS-update) of apparaatversleuteling die op activering wacht.'
+        en: 'The drive is encrypted but protection is suspended: the key is stored in clear on the disk, which can therefore be read as if it were not encrypted. Encrypted volume (ConversionStatus 1 or 4) with ProtectionStatus = 0: suspended protection (often after a BIOS update) or device encryption waiting for activation.'
+      correction:
+        fr: Si aucun protecteur n'existe (chiffrement en attente), ajouter d'abord un protecteur TPM et un mot de passe de récupération.
+        nl: Als er geen beschermer bestaat (versleuteling in afwachting), voeg dan eerst een TPM-beschermer en een herstelwachtwoord toe.
+        en: If no protector exists (encryption pending), first add a TPM protector and a recovery password.
+      references:
+        - https://learn.microsoft.com/windows/security/operating-system-security/data-protection/bitlocker/
+    - id: APL-BDE-003
+      severite: low
+      domaine: chiffrement
+      titre:
+        fr: Portable protégé par le TPM seul, sans code PIN
+        nl: Laptop alleen beschermd door TPM, zonder pincode
+        en: Laptop protected by TPM only, without a PIN
+      description:
+        fr: 'Le portable déverrouille son disque automatiquement au démarrage. Un voleur équipé peut tenter des attaques matérielles ; un code PIN au démarrage les bloque. Protecteurs du volume système : TPM, sans TPM+PIN ni clé de démarrage.'
+        nl: De laptop ontgrendelt zijn schijf automatisch bij het opstarten. Een goed uitgeruste dief kan hardwareaanvallen proberen; een opstartpincode blokkeert die. Beschermers van het systeemvolume — TPM, zonder TPM+pincode of opstartsleutel.
+        en: The laptop unlocks its disk automatically at startup. A well-equipped thief can try hardware attacks; a startup PIN blocks them. System volume protectors — TPM, without TPM+PIN or startup key.
+      correction:
+        fr: 'GPO : Configuration ordinateur > Modèles d''administration > Composants Windows > Chiffrement de lecteur BitLocker > Lecteurs du système d''exploitation > Exiger une authentification supplémentaire au démarrage — L''utilisateur devra saisir le PIN à chaque démarrage. La stratégie « Exiger une authentification supplémentaire au démarrage » doit autoriser le PIN.'
+        nl: 'GPO : Computer Configuration > Administrative Templates > Windows Components > BitLocker Drive Encryption > Operating System Drives > Require additional authentication at startup — De gebruiker moet bij elke start de pincode intikken. Het beleid "Require additional authentication at startup" moet een pincode toestaan.'
+        en: 'GPO : Computer Configuration > Administrative Templates > Windows Components > BitLocker Drive Encryption > Operating System Drives > Require additional authentication at startup — The user will have to type the PIN at every startup. The "Require additional authentication at startup" policy must allow a PIN.'
+      references:
+        - https://learn.microsoft.com/windows/security/operating-system-security/data-protection/bitlocker/countermeasures
+    - id: APL-BDE-004
+      severite: medium
+      domaine: chiffrement
+      titre:
+        fr: Volume chiffré sans mot de passe de récupération
+        nl: Versleuteld volume zonder herstelwachtwoord
+        en: Encrypted volume without a recovery password
+      description:
+        fr: 'Ce volume chiffré n''a pas de mot de passe de récupération : en cas de panne du TPM, de changement de carte mère ou de mise à jour du BIOS, les données seraient perdues. Aucun protecteur de type RecoveryPassword (numérique) sur un volume chiffré.'
+        nl: 'Dit versleutelde volume heeft geen herstelwachtwoord: bij een defecte TPM, een vervangen moederbord of een BIOS-update zouden de gegevens verloren gaan. Geen beschermer RecoveryPassword (numeriek) op een versleuteld volume.'
+        en: 'This encrypted volume has no recovery password: if the TPM fails, the motherboard is replaced or the BIOS is updated, the data would be lost. No RecoveryPassword (numerical) protector on an encrypted volume.'
+      correction:
+        fr: Conserver le mot de passe de récupération en lieu sûr (AD, Entra ID, coffre-fort), jamais sur la machine elle-même.
+        nl: Bewaar het herstelwachtwoord op een veilige plaats (AD, Entra ID, een kluis), nooit op de computer zelf.
+        en: Keep the recovery password somewhere safe (AD, Entra ID, a vault), never on the machine itself.
+      references:
+        - https://learn.microsoft.com/windows/security/operating-system-security/data-protection/bitlocker/recovery-overview
+    - id: APL-BDE-005
+      severite: medium
+      domaine: chiffrement
+      titre:
+        fr: Volume de données non chiffré
+        nl: Gegevensvolume niet versleuteld
+        en: Data volume not encrypted
+      description:
+        fr: 'Un disque ou une partition de données n''est pas chiffré : son contenu est lisible si le disque est volé ou réutilisé. Volume fixe de données (VolumeType 1) avec une lettre de lecteur et ConversionStatus = déchiffré.'
+        nl: 'Een gegevensschijf of -partitie is niet versleuteld: de inhoud kan worden gelezen als de schijf wordt gestolen of hergebruikt. Vast gegevensvolume (VolumeType 1) met een stationsletter en ConversionStatus = ontsleuteld.'
+        en: 'A data disk or partition is not encrypted: its content can be read if the disk is stolen or reused. Fixed data volume (VolumeType 1) with a drive letter and ConversionStatus = decrypted.'
+      correction:
+        fr: Le déverrouillage automatique exige que le volume système soit chiffré ; sauvegarder la clé de récupération.
+        nl: Automatisch ontgrendelen vereist dat het systeemvolume versleuteld is; maak een back-up van de herstelsleutel.
+        en: Auto-unlock requires the system volume to be encrypted; back up the recovery key.
+      references:
+        - https://learn.microsoft.com/windows/security/operating-system-security/data-protection/bitlocker/
+    - id: APL-BDE-006
+      severite: low
+      domaine: chiffrement
+      titre:
+        fr: Sauvegarde des clés de récupération non imposée
+        nl: Back-up van de herstelsleutel niet afgedwongen
+        en: Recovery key backup not enforced
+      description:
+        fr: 'Aucune stratégie n''oblige à sauvegarder la clé de récupération BitLocker dans l''annuaire. Il n''est pas possible de vérifier depuis la machine que la clé y est bien : à contrôler dans AD ou Entra ID. Machine jointe, volume système chiffré, et ni OSRequireActiveDirectoryBackup ni OSActiveDirectoryBackup dans HKLM\SOFTWARE\Policies\Microsoft\FVE.'
+        nl: 'Geen enkel beleid vereist dat de BitLocker-herstelsleutel in de directory wordt bewaard. Vanaf de computer valt niet na te gaan of de sleutel er echt staat: controleer het in AD of Entra ID. Computer lid van een domein, versleuteld systeemvolume, en noch OSRequireActiveDirectoryBackup noch OSActiveDirectoryBackup in HKLM\SOFTWARE\Policies\Microsoft\FVE.'
+        en: 'No policy requires the BitLocker recovery key to be backed up to the directory. It cannot be checked from the machine that the key is actually there: verify it in AD or Entra ID. Joined machine, encrypted system volume, and neither OSRequireActiveDirectoryBackup nor OSActiveDirectoryBackup in HKLM\SOFTWARE\Policies\Microsoft\FVE.'
+      correction:
+        fr: 'GPO : Configuration ordinateur > Modèles d''administration > Composants Windows > Chiffrement de lecteur BitLocker > Lecteurs du système d''exploitation > Choisir comment les lecteurs du système d''exploitation protégés par BitLocker peuvent être récupérés'
+        nl: 'GPO : Computer Configuration > Administrative Templates > Windows Components > BitLocker Drive Encryption > Operating System Drives > Choose how BitLocker-protected operating system drives can be recovered'
+        en: 'GPO : Computer Configuration > Administrative Templates > Windows Components > BitLocker Drive Encryption > Operating System Drives > Choose how BitLocker-protected operating system drives can be recovered'
+      references:
+        - https://learn.microsoft.com/windows/security/operating-system-security/data-protection/bitlocker/recovery-overview
+    - id: APL-DEF-001
+      severite: critical
+      domaine: antivirus
+      titre:
+        fr: Protection antivirus en temps réel désactivée
+        nl: Realtime antivirusbeveiliging uitgeschakeld
+        en: Real-time antivirus protection disabled
+      description:
+        fr: 'La protection en temps réel de Microsoft Defender est désactivée et aucun autre antivirus actif n''a été détecté : les fichiers malveillants ne sont pas bloqués. MSFT_MpComputerStatus — RealTimeProtectionEnabled ou AntivirusEnabled = faux, mode Normal.'
+        nl: 'De realtimebeveiliging van Microsoft Defender is uitgeschakeld en er is geen andere actieve antivirus gevonden: kwaadaardige bestanden worden niet tegengehouden. MSFT_MpComputerStatus — RealTimeProtectionEnabled of AntivirusEnabled = false, modus Normal.'
+        en: 'Microsoft Defender real-time protection is disabled and no other active antivirus was found: malicious files are not blocked. MSFT_MpComputerStatus — RealTimeProtectionEnabled or AntivirusEnabled = false, Normal mode.'
+      correction:
+        fr: 'GPO : Configuration ordinateur > Modèles d''administration > Composants Windows > Antivirus Microsoft Defender > Protection en temps réel > Désactiver la protection en temps réel'
+        nl: 'GPO : Computer Configuration > Administrative Templates > Windows Components > Microsoft Defender Antivirus > Real-time Protection > Turn off real-time protection'
+        en: 'GPO : Computer Configuration > Administrative Templates > Windows Components > Microsoft Defender Antivirus > Real-time Protection > Turn off real-time protection'
+      references:
+        - https://attack.mitre.org/techniques/T1562/001/
+    - id: APL-DEF-002
+      severite: medium
+      domaine: antivirus
+      titre:
+        fr: Protection contre les falsifications désactivée
+        nl: Manipulatiebeveiliging uitgeschakeld
+        en: Tamper protection disabled
+      description:
+        fr: Un logiciel malveillant ayant obtenu les droits d'administration peut désactiver Defender. La protection contre les falsifications l'en empêche. MSFT_MpComputerStatus — IsTamperProtected = faux.
+        nl: Malware die beheerdersrechten heeft verkregen, kan Defender uitschakelen. Manipulatiebeveiliging (Tamper Protection) verhindert dat. MSFT_MpComputerStatus — IsTamperProtected = false.
+        en: Malware that has obtained administrator rights can turn Defender off. Tamper protection prevents it. MSFT_MpComputerStatus — IsTamperProtected = false.
+      correction:
+        fr: Se règle dans Sécurité Windows > Protection contre les virus et menaces > Gérer les paramètres, ou dans Intune ; pas par PowerShell.
+        nl: In te stellen via Windows-beveiliging > Virus- en bedreigingsbeveiliging > Instellingen beheren, of in Intune; niet via PowerShell.
+        en: Set it in Windows Security > Virus & threat protection > Manage settings, or in Intune; not through PowerShell.
+      references:
+        - https://learn.microsoft.com/defender-endpoint/prevent-changes-to-security-settings-with-tamper-protection
+        - https://attack.mitre.org/techniques/T1562/001/
+    - id: APL-DEF-003
+      severite: medium
+      domaine: antivirus
+      titre:
+        fr: Signatures antivirus anciennes
+        nl: Verouderde antivirushandtekeningen
+        en: Outdated antivirus signatures
+      description:
+        fr: 'Les signatures de Microsoft Defender ont {days} jours : les menaces récentes ne sont pas reconnues. MSFT_MpComputerStatus — AntivirusSignatureAge supérieur à 7 jours.'
+        nl: 'De handtekeningen van Microsoft Defender zijn {days} dagen oud: recente bedreigingen worden niet herkend. MSFT_MpComputerStatus — AntivirusSignatureAge hoger dan 7 dagen.'
+        en: 'Microsoft Defender signatures are {days} days old: recent threats are not recognised. MSFT_MpComputerStatus — AntivirusSignatureAge above 7 days.'
+      correction:
+        fr: Si la mise à jour échoue, vérifier l'accès à Windows Update ou au serveur WSUS.
+        nl: Als de update mislukt, controleer dan de toegang tot Windows Update of de WSUS-server.
+        en: If the update fails, check access to Windows Update or the WSUS server.
+      references:
+        - https://learn.microsoft.com/defender-endpoint/microsoft-defender-antivirus-updates
+    - id: APL-DEF-004
+      severite: critical
+      domaine: antivirus
+      titre:
+        fr: Exclusion antivirus trop large
+        nl: Te ruime antivirusuitsluiting
+        en: Overly broad antivirus exclusion
+      description:
+        fr: 'Microsoft Defender ignore une partie importante de la machine (un lecteur entier, les profils, les dossiers temporaires ou des types de fichiers exécutables). Un logiciel malveillant n''a qu''à s''y placer pour ne pas être détecté. Exclusions de chemin (lecteur, \Users, \Temp, AppData, Téléchargements…), d''extension (exe, dll, ps1, bat…) ou de processus (powershell, cmd, mshta…). Lecture des exclusions locales : droits administrateur requis ; celles imposées par stratégie sont visibles sans.'
+        nl: Microsoft Defender negeert een groot deel van de computer (een volledig station, de gebruikersprofielen, tijdelijke mappen of uitvoerbare bestandstypen). Malware hoeft er alleen maar te staan om onopgemerkt te blijven. Paduitsluitingen (station, \Users, \Temp, AppData, Downloads…), extensie-uitsluitingen (exe, dll, ps1, bat…) of procesuitsluitingen (powershell, cmd, mshta…). Lokale uitsluitingen lezen vereist beheerdersrechten; die uit het beleid zijn zonder zichtbaar.
+        en: Microsoft Defender ignores a large part of the machine (a whole drive, user profiles, temporary folders or executable file types). Malware only has to sit there to go undetected. Path exclusions (drive, \Users, \Temp, AppData, Downloads…), extension exclusions (exe, dll, ps1, bat…) or process exclusions (powershell, cmd, mshta…). Reading local exclusions requires administrator rights; policy ones are visible without.
+      correction:
+        fr: 'GPO : Configuration ordinateur > Modèles d''administration > Composants Windows > Antivirus Microsoft Defender > Exclusions — Vérifier avec l''éditeur du logiciel concerné quelles exclusions précises sont nécessaires avant de supprimer.'
+        nl: 'GPO : Computer Configuration > Administrative Templates > Windows Components > Microsoft Defender Antivirus > Exclusions — Vraag de softwareleverancier welke specifieke uitsluitingen nodig zijn voordat u ze verwijdert.'
+        en: 'GPO : Computer Configuration > Administrative Templates > Windows Components > Microsoft Defender Antivirus > Exclusions — Check with the software vendor which specific exclusions are needed before removing.'
+      references:
+        - https://attack.mitre.org/techniques/T1562/001/
+        - https://learn.microsoft.com/defender-endpoint/common-exclusion-mistakes-microsoft-defender-antivirus
+    - id: APL-DEF-005
+      severite: low
+      domaine: antivirus
+      titre:
+        fr: Protection dans le cloud désactivée
+        nl: Cloudbeveiliging uitgeschakeld
+        en: Cloud-delivered protection disabled
+      description:
+        fr: 'La protection fournie par le cloud de Defender (ou l''envoi automatique d''échantillons) est désactivée : les nouvelles menaces sont détectées plus tard. MSFT_MpPreference — MAPSReporting = 0 ou SubmitSamplesConsent = 2 (jamais).'
+        nl: 'De cloudbeveiliging van Defender (of het automatisch indienen van voorbeelden) is uitgeschakeld: nieuwe bedreigingen worden later gedetecteerd. MSFT_MpPreference — MAPSReporting = 0 of SubmitSamplesConsent = 2 (nooit).'
+        en: 'Defender cloud-delivered protection (or automatic sample submission) is disabled: new threats are detected later. MSFT_MpPreference — MAPSReporting = 0 or SubmitSamplesConsent = 2 (never).'
+      correction:
+        fr: 'GPO : Configuration ordinateur > Modèles d''administration > Composants Windows > Antivirus Microsoft Defender > MAPS'
+        nl: 'GPO : Computer Configuration > Administrative Templates > Windows Components > Microsoft Defender Antivirus > MAPS'
+        en: 'GPO : Computer Configuration > Administrative Templates > Windows Components > Microsoft Defender Antivirus > MAPS'
+      references:
+        - https://learn.microsoft.com/defender-endpoint/cloud-protection-microsoft-defender-antivirus
+    - id: APL-DEF-006
+      severite: low
+      domaine: antivirus
+      titre:
+        fr: Blocage des applications potentiellement indésirables désactivé
+        nl: Blokkering van mogelijk ongewenste toepassingen uitgeschakeld
+        en: Potentially unwanted application blocking disabled
+      description:
+        fr: Defender laisse s'installer les logiciels potentiellement indésirables (barres d'outils, publiciels, mineurs de cryptomonnaie…). MSFT_MpPreference — PUAProtection = 0.
+        nl: Defender laat mogelijk ongewenste software installeren (werkbalken, adware, cryptominers…). MSFT_MpPreference — PUAProtection = 0.
+        en: Defender lets potentially unwanted software install (toolbars, adware, cryptocurrency miners…). MSFT_MpPreference — PUAProtection = 0.
+      correction:
+        fr: 'GPO : Configuration ordinateur > Modèles d''administration > Composants Windows > Antivirus Microsoft Defender > Configurer la détection des applications potentiellement indésirables'
+        nl: 'GPO : Computer Configuration > Administrative Templates > Windows Components > Microsoft Defender Antivirus > Configure detection for potentially unwanted applications'
+        en: 'GPO : Computer Configuration > Administrative Templates > Windows Components > Microsoft Defender Antivirus > Configure detection for potentially unwanted applications'
+      references:
+        - https://learn.microsoft.com/defender-endpoint/detect-block-potentially-unwanted-apps-microsoft-defender-antivirus
+    - id: APL-DEF-007
+      severite: low
+      domaine: antivirus
+      titre:
+        fr: Aucune règle de réduction de la surface d'attaque
+        nl: Geen enkele regel voor het verminderen van de aanvalsoppervlakte
+        en: No attack surface reduction rule
+      description:
+        fr: Aucune règle de réduction de la surface d'attaque (ASR) n'est active. Ces règles bloquent des comportements typiques des attaques (macros Office qui lancent des programmes, vol de mots de passe en mémoire…). MSFT_MpPreference — aucune règle ASR en mode Bloquer, Audit ou Avertir. La commande proposée active en audit la règle qui protège LSASS contre le vol d'identifiants.
+        nl: Geen enkele ASR-regel (attack surface reduction) is actief. Deze regels blokkeren gedrag dat typisch is voor aanvallen (Office-macro's die programma's starten, diefstal van aanmeldgegevens uit het geheugen…). MSFT_MpPreference — geen ASR-regel in de modus Block, Audit of Warn. De voorgestelde opdracht schakelt in auditmodus de regel in die LSASS beschermt tegen diefstal van aanmeldgegevens.
+        en: No attack surface reduction (ASR) rule is active. These rules block behaviours typical of attacks (Office macros launching programs, credential theft from memory…). MSFT_MpPreference — no ASR rule in Block, Audit or Warn mode. The suggested command enables, in audit mode, the rule that protects LSASS against credential theft.
+      correction:
+        fr: 'GPO : Configuration ordinateur > Modèles d''administration > Composants Windows > Antivirus Microsoft Defender > Microsoft Defender Exploit Guard > Réduction de la surface d''attaque — Commencer en mode Audit et consulter les journaux avant de passer en mode Bloquer.'
+        nl: 'GPO : Computer Configuration > Administrative Templates > Windows Components > Microsoft Defender Antivirus > Microsoft Defender Exploit Guard > Attack Surface Reduction — Begin in de modus Audit en bekijk de logboeken voordat u naar de modus Block overschakelt.'
+        en: 'GPO : Computer Configuration > Administrative Templates > Windows Components > Microsoft Defender Antivirus > Microsoft Defender Exploit Guard > Attack Surface Reduction — Start in Audit mode and review the logs before switching to Block mode.'
+      references:
+        - https://learn.microsoft.com/defender-endpoint/attack-surface-reduction
+    - id: APL-SMB-001
+      severite: critical
+      domaine: partages
+      titre:
+        fr: Partage modifiable par tout le monde
+        nl: Share beschrijfbaar door iedereen
+        en: Share writable by everyone
+      description:
+        fr: Un dossier partagé peut être modifié par tous les utilisateurs (voire sans compte). Un rançongiciel lancé depuis n'importe quel poste peut en chiffrer ou détruire le contenu. Partage non administratif dont les droits de partage ET les droits NTFS accordent l'écriture à Tout le monde, Utilisateurs, Utilisateurs authentifiés, Invités ou ANONYMOUS.
+        nl: Een gedeelde map kan door alle gebruikers (of zelfs zonder account) worden gewijzigd. Ransomware die vanaf eender welk werkstation start, kan de inhoud versleutelen of vernietigen. Niet-beheers-share waarvan de share-machtigingen ÉN de NTFS-machtigingen schrijftoegang geven aan Everyone, Users, Authenticated Users, Guests of ANONYMOUS.
+        en: A shared folder can be modified by all users (or even without an account). Ransomware started from any workstation can encrypt or destroy its content. Non-administrative share whose share permissions AND NTFS permissions grant write access to Everyone, Users, Authenticated Users, Guests or ANONYMOUS.
+      correction:
+        fr: Accorder ensuite les droits au groupe qui en a réellement besoin (Grant-SmbShareAccess) avant que les utilisateurs perdent l'accès.
+        nl: Geef daarna toegang aan de groep die die echt nodig heeft (Grant-SmbShareAccess), voordat gebruikers hun toegang verliezen.
+        en: Then grant access to the group that really needs it (Grant-SmbShareAccess) before users lose access.
+      references:
+        - https://attack.mitre.org/techniques/T1039/
+        - https://attack.mitre.org/techniques/T1486/
+    - id: APL-SMB-002
+      severite: medium
+      domaine: partages
+      titre:
+        fr: Partage lisible par tout le monde
+        nl: Share leesbaar door iedereen
+        en: Share readable by everyone
+      description:
+        fr: Un dossier partagé est lisible par tous les utilisateurs. Vérifier qu'il ne contient rien de confidentiel (paie, contrats, sauvegardes…). Partage non administratif dont les droits de partage et NTFS accordent la lecture à un groupe large, sans écriture.
+        nl: Een gedeelde map kan door alle gebruikers worden gelezen. Controleer dat ze niets vertrouwelijks bevat (lonen, contracten, back-ups…). Niet-beheers-share waarvan de share- en NTFS-machtigingen leestoegang geven aan een brede groep, zonder schrijftoegang.
+        en: A shared folder can be read by all users. Check that it contains nothing confidential (payroll, contracts, backups…). Non-administrative share whose share and NTFS permissions grant read access to a broad group, without write access.
+      correction:
+        fr: Accorder ensuite la lecture au groupe qui en a besoin (Grant-SmbShareAccess -AccessRight Read).
+        nl: Geef daarna leestoegang aan de groep die die nodig heeft (Grant-SmbShareAccess -AccessRight Read).
+        en: Then grant read access to the group that needs it (Grant-SmbShareAccess -AccessRight Read).
+      references:
+        - https://attack.mitre.org/techniques/T1039/
+    - id: APL-SMB-003
+      severite: critical
+      domaine: partages
+      titre:
+        fr: Serveur SMBv1 activé
+        nl: SMBv1-server ingeschakeld
+        en: SMBv1 server enabled
+      description:
+        fr: La machine accepte encore l'ancien protocole de partage SMBv1, obsolète et à l'origine de rançongiciels comme WannaCry. MSFT_SmbServerConfiguration.EnableSMB1Protocol = vrai (ou registre LanmanServer\Parameters\SMB1 ≠ 0 avec le pilote srv actif).
+        nl: De computer aanvaardt nog het oude bestandsdelingsprotocol SMBv1, verouderd en de oorzaak van ransomware zoals WannaCry. MSFT_SmbServerConfiguration.EnableSMB1Protocol = true (of register LanmanServer\Parameters\SMB1 ≠ 0 met het stuurprogramma srv actief).
+        en: The machine still accepts the old SMBv1 file sharing protocol, obsolete and behind ransomware such as WannaCry. MSFT_SmbServerConfiguration.EnableSMB1Protocol = true (or registry LanmanServer\Parameters\SMB1 ≠ 0 with the srv driver active).
+      correction:
+        fr: 'Un vieux copieur ou NAS qui ne parle que SMBv1 ne pourra plus accéder aux partages de cette machine : le recenser avant (journal Microsoft-Windows-SMBServer/Audit).'
+        nl: 'Een oud kopieerapparaat of NAS dat alleen SMBv1 spreekt, bereikt de shares van deze computer niet meer: breng ze eerst in kaart (logboek Microsoft-Windows-SMBServer/Audit).'
+        en: 'An old copier or NAS that only speaks SMBv1 will no longer reach this machine''s shares: identify them first (Microsoft-Windows-SMBServer/Audit log).'
+      references:
+        - https://learn.microsoft.com/windows-server/storage/file-server/troubleshoot/detect-enable-and-disable-smbv1-v2-v3
+        - https://attack.mitre.org/techniques/T1210/
+    - id: APL-SMB-004
+      severite: critical
+      domaine: partages
+      titre:
+        fr: Client SMBv1 activé
+        nl: SMBv1-client ingeschakeld
+        en: SMBv1 client enabled
+      description:
+        fr: La machine peut encore se connecter en SMBv1, protocole obsolète et vulnérable, à d'autres équipements. Pilote mrxsmb10 présent et non désactivé.
+        nl: De computer kan nog via SMBv1, een verouderd en kwetsbaar protocol, verbinding maken met andere apparaten. Stuurprogramma mrxsmb10 aanwezig en niet uitgeschakeld.
+        en: The machine can still connect over SMBv1, an obsolete and vulnerable protocol, to other devices. mrxsmb10 driver present and not disabled.
+      correction:
+        fr: 'Redémarrage nécessaire. Les accès à un ancien NAS ou copieur en SMBv1 seront coupés : prévoir sa mise à jour ou son remplacement.'
+        nl: 'Een herstart is vereist. De toegang tot een oud SMBv1-NAS of -kopieerapparaat stopt: plan de update of vervanging ervan.'
+        en: 'A restart is required. Access to an old SMBv1 NAS or copier will stop: plan its update or replacement.'
+      references:
+        - https://learn.microsoft.com/windows-server/storage/file-server/troubleshoot/detect-enable-and-disable-smbv1-v2-v3
+    - id: APL-SMB-005
+      severite: medium
+      domaine: partages
+      titre:
+        fr: Signature SMB non exigée
+        nl: SMB-ondertekening niet vereist
+        en: SMB signing not required
+      description:
+        fr: 'Les échanges de fichiers avec cette machine ne sont pas obligatoirement signés : un attaquant sur le réseau peut relayer une connexion pour se faire passer pour un utilisateur. RequireSecuritySignature = faux côté serveur. Attention sur un poste ou un serveur, Critique sur un contrôleur de domaine.'
+        nl: 'Bestandsuitwisselingen met deze computer hoeven niet te worden ondertekend: een aanvaller op het netwerk kan een verbinding doorsturen om zich als een gebruiker voor te doen. RequireSecuritySignature = false aan serverzijde. Waarschuwing op een werkstation of server, Kritiek op een domeincontroller.'
+        en: 'File exchanges with this machine are not required to be signed: an attacker on the network can relay a connection to impersonate a user. RequireSecuritySignature = false on the server side. Warning on a workstation or server, Critical on a domain controller.'
+      correction:
+        fr: 'GPO : Configuration ordinateur > Stratégies > Paramètres Windows > Paramètres de sécurité > Stratégies locales > Options de sécurité > Serveur réseau Microsoft — communications signées numériquement (toujours) — Vérifier la compatibilité des anciens équipements (NAS, copieurs) ; léger coût en performances.'
+        nl: 'GPO : Computer Configuration > Policies > Windows Settings > Security Settings > Local Policies > Security Options > Microsoft network server — Digitally sign communications (always) — Controleer de compatibiliteit met oude apparaten (NAS, kopieerapparaten); lichte prestatiekost.'
+        en: 'GPO : Computer Configuration > Policies > Windows Settings > Security Settings > Local Policies > Security Options > Microsoft network server — Digitally sign communications (always) — Check compatibility with old devices (NAS, copiers); slight performance cost.'
+      references:
+        - https://learn.microsoft.com/troubleshoot/windows-server/networking/overview-server-message-block-signing
+        - https://attack.mitre.org/techniques/T1557/001/
+    - id: APL-SMB-006
+      severite: medium
+      domaine: partages
+      titre:
+        fr: Connexions invité non sécurisées autorisées
+        nl: Onveilige gastaanmeldingen toegestaan
+        en: Insecure guest logons allowed
+      description:
+        fr: La machine accepte de se connecter à des partages sans aucune authentification, ce qui permet à un faux serveur de lui fournir des fichiers piégés. AllowInsecureGuestAuth = 1 (stratégie ou LanmanWorkstation\Parameters).
+        nl: De computer maakt verbinding met shares zonder enige verificatie, waardoor een kwaadwillige server hem vervalste bestanden kan bezorgen. AllowInsecureGuestAuth = 1 (beleid of LanmanWorkstation\Parameters).
+        en: The machine agrees to connect to shares without any authentication, which lets a rogue server hand it booby-trapped files. AllowInsecureGuestAuth = 1 (policy or LanmanWorkstation\Parameters).
+      correction:
+        fr: 'GPO : Configuration ordinateur > Modèles d''administration > Réseau > Station de travail Lanman > Activer les ouvertures de session d''invité non sécurisées — Les NAS configurés en accès invité ne seront plus accessibles : leur créer un compte.'
+        nl: 'GPO : Computer Configuration > Administrative Templates > Network > Lanman Workstation > Enable insecure guest logons — NAS-apparaten die met gasttoegang zijn ingesteld, zijn dan niet meer bereikbaar: maak er een account op aan.'
+        en: 'GPO : Computer Configuration > Administrative Templates > Network > Lanman Workstation > Enable insecure guest logons — NAS devices set up with guest access will no longer be reachable: create an account on them.'
+      references:
+        - https://learn.microsoft.com/troubleshoot/windows-server/networking/guest-access-in-smb2-is-disabled-by-default
+    - id: APL-FW-001
+      severite: critical
+      domaine: pare-feu
+      titre:
+        fr: Pare-feu désactivé
+        nl: Firewall uitgeschakeld
+        en: Firewall disabled
+      description:
+        fr: 'Le pare-feu Windows est désactivé pour un type de réseau : la machine accepte toutes les connexions entrantes quand elle y est connectée (par exemple sur un Wi-Fi public). Profil {profile} — FirewallEnabled = faux, et aucun pare-feu tiers actif détecté.'
+        nl: 'Windows Firewall is uitgeschakeld voor een netwerktype: de computer aanvaardt alle inkomende verbindingen als hij ermee verbonden is (bijvoorbeeld op openbare wifi). Profiel {profile} — FirewallEnabled = false, en geen actieve firewall van derden gevonden.'
+        en: 'Windows Firewall is disabled for a network type: the machine accepts all incoming connections when connected to it (for example on public Wi-Fi). Profile {profile} — FirewallEnabled = false, and no active third-party firewall found.'
+      correction:
+        fr: 'GPO : Configuration ordinateur > Stratégies > Paramètres Windows > Paramètres de sécurité > Pare-feu Windows Defender avec fonctions avancées de sécurité — Vérifier qu''aucune application ne dépend de ports ouverts sans règle explicite (les tester après activation).'
+        nl: 'GPO : Computer Configuration > Policies > Windows Settings > Security Settings > Windows Defender Firewall with Advanced Security — Controleer dat geen enkele toepassing steunt op open poorten zonder expliciete regel (test ze na het inschakelen).'
+        en: 'GPO : Computer Configuration > Policies > Windows Settings > Security Settings > Windows Defender Firewall with Advanced Security — Check that no application relies on open ports without an explicit rule (test them after enabling).'
+      references:
+        - https://learn.microsoft.com/windows/security/operating-system-security/network-security/windows-firewall/
+        - https://attack.mitre.org/techniques/T1562/004/
+    - id: APL-FW-002
+      severite: critical
+      domaine: pare-feu
+      titre:
+        fr: Pare-feu ouvert par défaut en entrée
+        nl: Firewall standaard open voor inkomend verkeer
+        en: Firewall open by default for inbound traffic
+      description:
+        fr: 'Le pare-feu est actif mais laisse entrer par défaut toutes les connexions qui ne sont pas explicitement bloquées : il ne protège presque rien. Profil {profile} — DefaultInboundAction = Autoriser.'
+        nl: 'De firewall staat aan maar laat standaard elke verbinding binnen die niet expliciet wordt geblokkeerd: hij beschermt bijna niets. Profiel {profile} — DefaultInboundAction = Allow.'
+        en: 'The firewall is on but lets in by default every connection that is not explicitly blocked: it protects almost nothing. Profile {profile} — DefaultInboundAction = Allow.'
+      correction:
+        fr: 'GPO : Configuration ordinateur > Stratégies > Paramètres Windows > Paramètres de sécurité > Pare-feu Windows Defender avec fonctions avancées de sécurité > Propriétés > Connexions entrantes — Les services qui n''ont pas de règle d''autorisation deviendront injoignables depuis le réseau.'
+        nl: 'GPO : Computer Configuration > Policies > Windows Settings > Security Settings > Windows Defender Firewall with Advanced Security > Properties > Inbound connections — Services zonder toestemmingsregel worden onbereikbaar vanaf het netwerk.'
+        en: 'GPO : Computer Configuration > Policies > Windows Settings > Security Settings > Windows Defender Firewall with Advanced Security > Properties > Inbound connections — Services without an allow rule will become unreachable from the network.'
+      references:
+        - https://learn.microsoft.com/windows/security/operating-system-security/network-security/windows-firewall/
+    - id: APL-FW-003
+      severite: medium
+      domaine: pare-feu
+      titre:
+        fr: Règle de pare-feu qui autorise tout
+        nl: Firewallregel die alles toestaat
+        en: Firewall rule allowing everything
+      description:
+        fr: 'Une règle autorise en entrée tous les ports, depuis toutes les adresses, sans se limiter à un programme : elle annule l''effet du pare-feu. Règle entrante active « Autoriser », LocalPorts = *, RemoteAddresses = *, sans programme ni service.'
+        nl: 'Een regel staat inkomend verkeer toe op alle poorten, vanaf alle adressen, zonder beperking tot een programma: hij heft de firewall op. Ingeschakelde inkomende regel "Allow", LocalPorts = *, RemoteAddresses = *, zonder programma of service.'
+        en: 'A rule allows inbound traffic on all ports, from all addresses, without being limited to a program: it cancels out the firewall. Enabled inbound "Allow" rule, LocalPorts = *, RemoteAddresses = *, with no program or service.'
+      correction:
+        fr: Identifier l'application qui a besoin de cette règle et la remplacer par une règle limitée à ses ports.
+        nl: Identificeer de toepassing die deze regel nodig heeft en vervang ze door een regel die beperkt is tot haar poorten.
+        en: Identify the application that needs this rule and replace it with a rule limited to its ports.
+      references:
+        - https://attack.mitre.org/techniques/T1562/004/
+    - id: APL-FW-004
+      severite: medium
+      domaine: pare-feu
+      titre:
+        fr: Port sensible ouvert à tous sur les réseaux publics
+        nl: Gevoelige poort open voor iedereen op openbare netwerken
+        en: Sensitive port open to all on public networks
+      description:
+        fr: Un service sensible (bureau à distance, partage de fichiers, administration à distance, base de données…) est accessible depuis n'importe quelle adresse quand la machine est sur un réseau public (hôtel, gare, Wi-Fi invité). Règle entrante active sur le profil Public, RemoteAddresses = *, couvrant RDP 3389, SMB 445/139, WinRM 5985/5986, SSH, Telnet, FTP, VNC ou une base de données.
+        nl: Een gevoelige service (extern bureaublad, bestandsdeling, beheer op afstand, database…) is bereikbaar vanaf elk adres wanneer de computer op een openbaar netwerk zit (hotel, station, gastwifi). Ingeschakelde inkomende regel op het profiel Public, RemoteAddresses = *, voor RDP 3389, SMB 445/139, WinRM 5985/5986, SSH, Telnet, FTP, VNC of een database.
+        en: A sensitive service (remote desktop, file sharing, remote management, database…) is reachable from any address when the machine is on a public network (hotel, station, guest Wi-Fi). Enabled inbound rule on the Public profile, RemoteAddresses = *, covering RDP 3389, SMB 445/139, WinRM 5985/5986, SSH, Telnet, FTP, VNC or a database.
+      correction:
+        fr: Le service ne sera plus joignable depuis un réseau public ; passer par un VPN pour un accès à distance.
+        nl: De service is dan niet meer bereikbaar vanaf een openbaar netwerk; gebruik een VPN voor toegang op afstand.
+        en: The service will no longer be reachable from a public network; use a VPN for remote access.
+      references:
+        - https://attack.mitre.org/techniques/T1021/001/
+        - https://attack.mitre.org/techniques/T1021/002/
+    - id: APL-FW-005
+      severite: medium
+      domaine: pare-feu
+      titre:
+        fr: Règle de pare-feu pour un programme modifiable
+        nl: Firewallregel voor een beschrijfbaar programma
+        en: Firewall rule for a writable program
+      description:
+        fr: 'Le pare-feu laisse entrer les connexions vers un programme que n''importe quel utilisateur peut remplacer : un logiciel malveillant n''aurait qu''à prendre sa place pour être joignable depuis le réseau. Règle entrante active limitée à un programme dont le fichier ou le dossier est inscriptible par des non-administrateurs.'
+        nl: 'De firewall laat verbindingen toe naar een programma dat elke gebruiker kan vervangen: malware hoeft alleen zijn plaats in te nemen om vanaf het netwerk bereikbaar te zijn. Ingeschakelde inkomende regel, beperkt tot een programma waarvan het bestand of de map beschrijfbaar is door niet-beheerders.'
+        en: 'The firewall lets in connections to a program that any user can replace: malware would only have to take its place to be reachable from the network. Enabled inbound rule limited to a program whose file or folder is writable by non-administrators.'
+      correction:
+        fr: Seules les entrées explicites sont retirées ; vérifier que le programme fonctionne toujours.
+        nl: Alleen expliciete vermeldingen worden verwijderd; controleer dat het programma nog werkt.
+        en: Only explicit entries are removed; check that the program still works.
+      references:
+        - https://attack.mitre.org/techniques/T1574/
+    - id: APL-SYS-001
+      severite: critical
+      domaine: systeme
+      titre:
+        fr: Contrôle de compte d'utilisateur (UAC) désactivé
+        nl: Gebruikersaccountbeheer (UAC) uitgeschakeld
+        en: User Account Control (UAC) disabled
+      description:
+        fr: 'L''UAC est désactivé ou réglé pour élever les droits sans rien demander : tout programme lancé par un administrateur obtient silencieusement les pleins pouvoirs. EnableLUA = 0, ou ConsentPromptBehaviorAdmin = 0 (élévation sans invite).'
+        nl: 'UAC is uitgeschakeld of ingesteld om zonder vragen te verhogen: elk programma dat een beheerder start, krijgt stilletjes de volledige controle. EnableLUA = 0, of ConsentPromptBehaviorAdmin = 0 (verhogen zonder vragen).'
+        en: 'UAC is disabled or set to elevate without asking: any program started by an administrator silently gets full control. EnableLUA = 0, or ConsentPromptBehaviorAdmin = 0 (elevate without prompting).'
+      correction:
+        fr: 'GPO : Configuration ordinateur > Stratégies > Paramètres Windows > Paramètres de sécurité > Stratégies locales > Options de sécurité > Contrôle de compte d''utilisateur — Redémarrage nécessaire. Les administrateurs verront de nouveau les demandes de confirmation.'
+        nl: 'GPO : Computer Configuration > Policies > Windows Settings > Security Settings > Local Policies > Security Options > User Account Control — Een herstart is vereist. Beheerders zien opnieuw bevestigingsvensters.'
+        en: 'GPO : Computer Configuration > Policies > Windows Settings > Security Settings > Local Policies > Security Options > User Account Control — A restart is required. Administrators will see confirmation prompts again.'
+      references:
+        - https://learn.microsoft.com/windows/security/application-security/application-control/user-account-control/
+        - https://attack.mitre.org/techniques/T1548/002/
+    - id: APL-SYS-002
+      severite: critical
+      domaine: systeme
+      titre:
+        fr: Installations toujours avec privilèges élevés (AlwaysInstallElevated)
+        nl: Installaties altijd met verhoogde rechten (AlwaysInstallElevated)
+        en: Installations always elevated (AlwaysInstallElevated)
+      description:
+        fr: 'Windows installe n''importe quel paquet MSI avec les droits du système : n''importe quel utilisateur peut ainsi devenir administrateur de la machine. AlwaysInstallElevated = 1 dans HKLM et HKCU (Critique). HKLM seul n''est pas exploitable tant que la valeur utilisateur n''est pas définie (Attention).'
+        nl: 'Windows installeert elk MSI-pakket met systeemrechten: elke gebruiker kan zo beheerder van de computer worden. AlwaysInstallElevated = 1 zowel in HKLM als in HKCU (Kritiek). Alleen HKLM is niet misbruikbaar zolang de gebruikerswaarde niet is ingesteld (Waarschuwing).'
+        en: 'Windows installs any MSI package with system privileges: any user can thereby become administrator of the machine. AlwaysInstallElevated = 1 in both HKLM and HKCU (Critical). HKLM alone is not exploitable as long as the user value is not set (Warning).'
+      correction:
+        fr: 'GPO : Configuration ordinateur et Configuration utilisateur > Modèles d''administration > Composants Windows > Windows Installer > Toujours installer avec des privilèges élevés'
+        nl: 'GPO : Computer Configuration and User Configuration > Administrative Templates > Windows Components > Windows Installer > Always install with elevated privileges'
+        en: 'GPO : Computer Configuration and User Configuration > Administrative Templates > Windows Components > Windows Installer > Always install with elevated privileges'
+      references:
+        - https://learn.microsoft.com/windows/win32/msi/alwaysinstallelevated
+        - https://attack.mitre.org/techniques/T1218/007/
+    - id: APL-SYS-003
+      severite: medium
+      domaine: systeme
+      titre:
+        fr: Bureau à distance sans authentification préalable (NLA)
+        nl: Extern bureaublad zonder verificatie op netwerkniveau (NLA)
+        en: Remote Desktop without Network Level Authentication (NLA)
+      description:
+        fr: Le bureau à distance est activé et affiche l'écran de connexion à n'importe qui avant toute authentification, ce qui expose la machine aux attaques et aux failles du service. fDenyTSConnections = 0 et UserAuthentication = 0 (Network Level Authentication désactivée).
+        nl: Extern bureaublad is ingeschakeld en toont het aanmeldscherm aan iedereen vóór enige verificatie, wat de computer blootstelt aan aanvallen en lekken in de service. fDenyTSConnections = 0 en UserAuthentication = 0 (verificatie op netwerkniveau uitgeschakeld).
+        en: Remote Desktop is enabled and shows the logon screen to anyone before any authentication, which exposes the machine to attacks and service vulnerabilities. fDenyTSConnections = 0 and UserAuthentication = 0 (Network Level Authentication disabled).
+      correction:
+        fr: 'GPO : Configuration ordinateur > Modèles d''administration > Composants Windows > Services Bureau à distance > Hôte de la session Bureau à distance > Sécurité > Requiert l''authentification utilisateur pour les connexions à distance à l''aide de l''authentification au niveau du réseau — Les très anciens clients RDP (antérieurs à Windows 7) ne pourront plus se connecter.'
+        nl: 'GPO : Computer Configuration > Administrative Templates > Windows Components > Remote Desktop Services > Remote Desktop Session Host > Security > Require user authentication for remote connections by using Network Level Authentication — Zeer oude RDP-clients (vóór Windows 7) kunnen geen verbinding meer maken.'
+        en: 'GPO : Computer Configuration > Administrative Templates > Windows Components > Remote Desktop Services > Remote Desktop Session Host > Security > Require user authentication for remote connections by using Network Level Authentication — Very old RDP clients (before Windows 7) will no longer be able to connect.'
+      references:
+        - https://attack.mitre.org/techniques/T1021/001/
+    - id: APL-SYS-004
+      severite: medium
+      domaine: systeme
+      titre:
+        fr: Résolution de noms LLMNR activée
+        nl: Naamomzetting LLMNR ingeschakeld
+        en: LLMNR name resolution enabled
+      description:
+        fr: Quand un nom n'existe pas dans le DNS, la machine le demande à tout le réseau local. Un attaquant peut répondre à sa place et récupérer des identifiants. Stratégie DNSClient\EnableMulticast absente ou ≠ 0.
+        nl: Als een naam niet in DNS staat, vraagt de computer het aan het hele lokale netwerk. Een aanvaller kan in de plaats antwoorden en aanmeldgegevens onderscheppen. Beleid DNSClient\EnableMulticast ontbreekt of ≠ 0.
+        en: When a name is not in DNS, the machine asks the whole local network. An attacker can answer instead and capture credentials. DNSClient\EnableMulticast policy missing or ≠ 0.
+      correction:
+        fr: 'GPO : Configuration ordinateur > Modèles d''administration > Réseau > Client DNS > Désactiver la résolution de noms multidiffusion — Sans effet sur un réseau dont le DNS fonctionne ; à déployer de préférence par GPO.'
+        nl: 'GPO : Computer Configuration > Administrative Templates > Network > DNS Client > Turn off multicast name resolution — Geen effect op een netwerk met een werkende DNS; bij voorkeur uitrollen via GPO.'
+        en: 'GPO : Computer Configuration > Administrative Templates > Network > DNS Client > Turn off multicast name resolution — No effect on a network with working DNS; preferably deploy through GPO.'
+      references:
+        - https://attack.mitre.org/techniques/T1557/001/
+    - id: APL-SYS-005
+      severite: medium
+      domaine: systeme
+      titre:
+        fr: NetBIOS sur TCP/IP activé
+        nl: NetBIOS over TCP/IP ingeschakeld
+        en: NetBIOS over TCP/IP enabled
+      description:
+        fr: 'NetBIOS, un ancien mécanisme de résolution de noms, est actif : comme LLMNR, il permet à un attaquant du réseau local d''intercepter des identifiants. NetbiosOptions ≠ 2 sur au moins une interface (0 = selon DHCP, 1 = activé).'
+        nl: 'NetBIOS, een oud mechanisme voor naamomzetting, is actief: net als LLMNR laat het een aanvaller op het lokale netwerk aanmeldgegevens onderscheppen. NetbiosOptions ≠ 2 op minstens één interface (0 = via DHCP, 1 = ingeschakeld).'
+        en: 'NetBIOS, an old name resolution mechanism, is active: like LLMNR, it lets an attacker on the local network intercept credentials. NetbiosOptions ≠ 2 on at least one interface (0 = from DHCP, 1 = enabled).'
+      correction:
+        fr: Vérifier qu'aucun ancien équipement ou logiciel ne dépend des noms NetBIOS (vieux NAS, applications métier).
+        nl: Controleer dat geen enkel oud apparaat of programma van NetBIOS-namen afhangt (oude NAS, bedrijfstoepassingen).
+        en: Check that no old device or software depends on NetBIOS names (old NAS, line-of-business apps).
+      references:
+        - https://attack.mitre.org/techniques/T1557/001/
+    - id: APL-SYS-006
+      severite: critical
+      domaine: systeme
+      titre:
+        fr: Mots de passe conservés en clair en mémoire (WDigest)
+        nl: Wachtwoorden leesbaar in het geheugen bewaard (WDigest)
+        en: Passwords kept in clear text in memory (WDigest)
+      description:
+        fr: Windows garde en mémoire les mots de passe des utilisateurs connectés sous une forme lisible. Un attaquant qui prend la main sur la machine les récupère immédiatement. SecurityProviders\WDigest\UseLogonCredential = 1 (souvent laissé par un outil ou un attaquant).
+        nl: Windows bewaart de wachtwoorden van aangemelde gebruikers in een leesbare vorm in het geheugen. Een aanvaller die de computer overneemt, haalt ze meteen op. SecurityProviders\WDigest\UseLogonCredential = 1 (vaak achtergelaten door een tool of een aanvaller).
+        en: Windows keeps the passwords of logged-on users in memory in a readable form. An attacker who takes over the machine retrieves them immediately. SecurityProviders\WDigest\UseLogonCredential = 1 (often left by a tool or an attacker).
+      correction:
+        fr: 'Effet à la prochaine ouverture de session. Ce réglage est rarement légitime : faire changer les mots de passe des comptes qui se sont connectés à cette machine.'
+        nl: 'Wordt van kracht bij de volgende aanmelding. Deze instelling is zelden legitiem: laat de wachtwoorden wijzigen van de accounts die zich op deze computer hebben aangemeld.'
+        en: 'Takes effect at the next logon. This setting is rarely legitimate: have the passwords of accounts that logged on to this machine changed.'
+      references:
+        - https://attack.mitre.org/techniques/T1003/001/
+    - id: APL-SYS-007
+      severite: medium
+      domaine: systeme
+      titre:
+        fr: Protection du processus LSA désactivée
+        nl: LSA-procesbeveiliging uitgeschakeld
+        en: LSA process protection disabled
+      description:
+        fr: 'Le processus qui détient les secrets de connexion (LSASS) n''est pas protégé : les outils de vol d''identifiants peuvent lire sa mémoire. lsass.exe n''est pas un processus protégé (lu avec les droits admin), ou RunAsPPL / RunAsPPLBoot absents.'
+        nl: 'Het proces dat de aanmeldgeheimen bewaart (LSASS) is niet beschermd: tools voor het stelen van aanmeldgegevens kunnen het geheugen ervan lezen. lsass.exe is geen beschermd proces (gelezen met beheerdersrechten), of RunAsPPL / RunAsPPLBoot ontbreekt.'
+        en: 'The process holding logon secrets (LSASS) is not protected: credential theft tools can read its memory. lsass.exe is not a protected process (read with admin rights), or RunAsPPL / RunAsPPLBoot missing.'
+      correction:
+        fr: 'Redémarrage nécessaire. Des modules tiers non signés (lecteurs de cartes à puce, anciens antivirus) peuvent ne plus se charger : tester d''abord en mode audit (événements 3065/3066).'
+        nl: 'Een herstart is vereist. Niet-ondertekende modules van derden (smartcardlezers, oude antivirus) kunnen niet meer laden: test eerst in auditmodus (gebeurtenissen 3065/3066).'
+        en: 'A restart is required. Unsigned third-party modules (smart card readers, old antivirus) may no longer load: test in audit mode first (events 3065/3066).'
+      references:
+        - https://learn.microsoft.com/windows-server/security/credentials-protection-and-management/configuring-additional-lsa-protection
+        - https://attack.mitre.org/techniques/T1003/001/
+    - id: APL-SYS-008
+      severite: low
+      domaine: systeme
+      titre:
+        fr: Credential Guard inactif
+        nl: Credential Guard draait niet
+        en: Credential Guard not running
+      description:
+        fr: Credential Guard, qui isole les secrets de connexion dans une zone protégée par la virtualisation, n'est pas actif. Win32_DeviceGuard.SecurityServicesRunning ne contient pas 1.
+        nl: Credential Guard, dat de aanmeldgeheimen isoleert in een door virtualisatie beschermde zone, draait niet. Win32_DeviceGuard.SecurityServicesRunning bevat 1 niet.
+        en: Credential Guard, which isolates logon secrets in a virtualization-protected area, is not running. Win32_DeviceGuard.SecurityServicesRunning does not contain 1.
+      correction:
+        fr: 'GPO : Configuration ordinateur > Modèles d''administration > Système > Device Guard > Activer la sécurité basée sur la virtualisation — Nécessite UEFI, Secure Boot et la virtualisation matérielle ; redémarrage nécessaire. Incompatible avec NTLMv1, MS-CHAPv2 et la délégation Kerberos non contrainte. Non pris en charge sur un contrôleur de domaine.'
+        nl: 'GPO : Computer Configuration > Administrative Templates > System > Device Guard > Turn On Virtualization Based Security — Vereist UEFI, Secure Boot en hardwarevirtualisatie; herstart vereist. Onverenigbaar met NTLMv1, MS-CHAPv2 en onbeperkte Kerberos-delegatie. Niet ondersteund op een domeincontroller.'
+        en: 'GPO : Computer Configuration > Administrative Templates > System > Device Guard > Turn On Virtualization Based Security — Requires UEFI, Secure Boot and hardware virtualization; restart required. Incompatible with NTLMv1, MS-CHAPv2 and Kerberos unconstrained delegation. Not supported on a domain controller.'
+      references:
+        - https://learn.microsoft.com/windows/security/identity-protection/credential-guard/
+        - https://attack.mitre.org/techniques/T1003/001/
+    - id: APL-SYS-009
+      severite: low
+      domaine: systeme
+      titre:
+        fr: Windows PowerShell 2.0 installé
+        nl: Windows PowerShell 2.0 geïnstalleerd
+        en: Windows PowerShell 2.0 installed
+      description:
+        fr: 'L''ancienne version 2.0 de PowerShell est installée. Elle ne connaît ni la journalisation moderne ni les protections antivirus (AMSI) : les attaquants l''utilisent pour passer inaperçus. Moteur PowerShell 2.0 présent (registre PowerShellEngine = 2.0 et assemblage .NET 2 dans le GAC).'
+        nl: 'Het oude PowerShell 2.0 is geïnstalleerd. Het ondersteunt noch moderne logboekregistratie noch de antivirusbeveiliging (AMSI): aanvallers gebruiken het om onopgemerkt te blijven. PowerShell 2.0-engine aanwezig (register PowerShellEngine = 2.0 en .NET 2-assembly in de GAC).'
+        en: 'The old PowerShell 2.0 is installed. It supports neither modern logging nor antivirus protections (AMSI): attackers use it to go unnoticed. PowerShell 2.0 engine present (registry PowerShellEngine = 2.0 and .NET 2 assembly in the GAC).'
+      correction:
+        fr: Quelques scripts très anciens (lancés avec « -Version 2 ») ne fonctionneront plus.
+        nl: Enkele zeer oude scripts (gestart met "-Version 2") werken niet meer.
+        en: A few very old scripts (started with "-Version 2") will no longer work.
+      references:
+        - https://attack.mitre.org/techniques/T1059/001/
+    - id: APL-SYS-010
+      severite: low
+      domaine: systeme
+      titre:
+        fr: Journalisation des scripts PowerShell désactivée
+        nl: Logboekregistratie van PowerShell-scripts uitgeschakeld
+        en: PowerShell script logging disabled
+      description:
+        fr: 'Les commandes PowerShell exécutées ne sont pas enregistrées : en cas d''incident, il sera difficile de savoir ce qu''un attaquant a fait. Stratégie ScriptBlockLogging\EnableScriptBlockLogging ≠ 1.'
+        nl: 'Uitgevoerde PowerShell-opdrachten worden niet vastgelegd: na een incident is moeilijk te achterhalen wat een aanvaller heeft gedaan. Beleid ScriptBlockLogging\EnableScriptBlockLogging ≠ 1.'
+        en: 'PowerShell commands that run are not recorded: after an incident, it will be hard to find out what an attacker did. ScriptBlockLogging\EnableScriptBlockLogging policy ≠ 1.'
+      correction:
+        fr: 'GPO : Configuration ordinateur > Modèles d''administration > Composants Windows > Windows PowerShell > Activer la journalisation de blocs de scripts PowerShell — Augmente le volume du journal Microsoft-Windows-PowerShell/Operational ; prévoir d''en agrandir la taille.'
+        nl: 'GPO : Computer Configuration > Administrative Templates > Windows Components > Windows PowerShell > Turn on PowerShell Script Block Logging — Vergroot het logboek Microsoft-Windows-PowerShell/Operational; plan een grotere maximale omvang.'
+        en: 'GPO : Computer Configuration > Administrative Templates > Windows Components > Windows PowerShell > Turn on PowerShell Script Block Logging — Increases the size of the Microsoft-Windows-PowerShell/Operational log; plan to enlarge it.'
+      references:
+        - https://learn.microsoft.com/powershell/module/microsoft.powershell.core/about/about_logging_windows
+        - https://attack.mitre.org/techniques/T1059/001/
+    - id: APL-SYS-011
+      severite: medium
+      domaine: systeme
+      titre:
+        fr: Exécution automatique des supports amovibles
+        nl: Automatisch uitvoeren van verwisselbare media
+        en: Automatic run of removable media
+      description:
+        fr: 'L''exécution ou la lecture automatique est active pour les clés USB et supports amovibles : brancher une clé piégée peut suffire à lancer un programme. NoDriveTypeAutoRun sans le bit 0x04 (amovibles) ni 0xFF, et NoAutorun ≠ 1.'
+        nl: 'AutoRun of AutoPlay is actief voor USB-sticks en verwisselbare media: een vervalste stick insteken kan volstaan om een programma te starten. NoDriveTypeAutoRun zonder bit 0x04 (verwisselbaar) of 0xFF, en NoAutorun ≠ 1.'
+        en: 'AutoRun or AutoPlay is active for USB sticks and removable media: plugging in a booby-trapped stick can be enough to start a program. NoDriveTypeAutoRun without bit 0x04 (removable) or 0xFF, and NoAutorun ≠ 1.'
+      correction:
+        fr: 'GPO : Configuration ordinateur > Modèles d''administration > Composants Windows > Stratégies d''exécution automatique > Désactiver l''exécution automatique — Les utilisateurs devront ouvrir eux-mêmes le contenu des clés USB et des CD.'
+        nl: 'GPO : Computer Configuration > Administrative Templates > Windows Components > AutoPlay Policies > Turn off Autoplay — Gebruikers moeten de inhoud van USB-sticks en cd''s zelf openen.'
+        en: 'GPO : Computer Configuration > Administrative Templates > Windows Components > AutoPlay Policies > Turn off Autoplay — Users will have to open the content of USB sticks and CDs themselves.'
+      references:
+        - https://attack.mitre.org/techniques/T1091/
+    - id: APL-DEF-008
+      severite: medium
+      domaine: antivirus
+      titre:
+        fr: Règle de réduction de la surface d'attaque essentielle non bloquante
+        nl: Essentiële regel voor vermindering van de aanvalsoppervlakte blokkeert niet
+        en: Essential attack surface reduction rule not blocking
+      description:
+        fr: 'Des règles ASR sont actives, mais l''une des règles essentielles (macros Office, pièces jointes, vol de mots de passe en mémoire, clés USB, pilotes vulnérables) n''est pas en mode Bloquer : elle est absente, désactivée, ou seulement en audit. Règles ASR effectives (stratégie GPO/Intune prioritaire sur MSFT_MpPreference) ; attendu : action 1 (Bloquer). État relevé : {state}.'
+        nl: 'Er zijn ASR-regels actief, maar een van de essentiële regels (Office-macro''s, bijlagen, diefstal van wachtwoorden uit het geheugen, USB-sticks, kwetsbare stuurprogramma''s) staat niet in de modus Blokkeren: ze ontbreekt, is uitgeschakeld of staat alleen in controlemodus. Effectieve ASR-regels (GPO/Intune-beleid heeft voorrang op MSFT_MpPreference); verwacht: actie 1 (Blokkeren). Huidige status: {state}.'
+        en: 'ASR rules are active, but one of the essential rules (Office macros, attachments, credential theft from memory, USB drives, vulnerable drivers) is not in Block mode: it is missing, disabled or in audit only. Effective ASR rules (GPO/Intune policy takes precedence over MSFT_MpPreference); expected: action 1 (Block). Current state: {state}.'
+      correction:
+        fr: 'GPO : Configuration ordinateur > Modèles d''administration > Composants Windows > Antivirus Microsoft Defender > Microsoft Defender Exploit Guard > Réduction de la surface d''attaque > Configurer les règles de la réduction de la surface d''attaque — Passer d''abord en Audit (commande proposée), consulter l''observateur d''événements (Microsoft-Windows-Windows Defender/Operational, ID 1122) puis passer en Bloquer (-AttackSurfaceReductionRules_Actions Enabled).'
+        nl: 'GPO : Computer Configuration > Administrative Templates > Windows Components > Microsoft Defender Antivirus > Microsoft Defender Exploit Guard > Attack Surface Reduction > Configure Attack Surface Reduction rules — Begin in controlemodus (voorgestelde opdracht), bekijk Logboeken (Microsoft-Windows-Windows Defender/Operational, ID 1122) en schakel daarna over naar Blokkeren (-AttackSurfaceReductionRules_Actions Enabled).'
+        en: 'GPO : Computer Configuration > Administrative Templates > Windows Components > Microsoft Defender Antivirus > Microsoft Defender Exploit Guard > Attack Surface Reduction > Configure Attack Surface Reduction rules — Start in Audit (suggested command), review Event Viewer (Microsoft-Windows-Windows Defender/Operational, ID 1122), then switch to Block (-AttackSurfaceReductionRules_Actions Enabled).'
+      references:
+        - https://learn.microsoft.com/defender-endpoint/attack-surface-reduction-rules-reference
+        - https://attack.mitre.org/techniques/T1204/002/
+    - id: APL-OFF-001
+      severite: medium
+      titre:
+        fr: Macros des fichiers venus d'Internet autorisées
+        nl: Macro's in bestanden van internet toegestaan
+        en: Macros allowed in files from the Internet
+      description:
+        fr: Une stratégie lève le blocage des macros dans les documents téléchargés ou reçus par e-mail. C'est la porte d'entrée la plus courante des rançongiciels en PME. HKCU\SOFTWARE\Policies\Microsoft\Office\16.0\<application>\Security — blockcontentexecutionfrominternet = 0, ou VBAWarnings = 1 (« activer toutes les macros »), pour le compte qui a lancé l'audit.
+        nl: Een beleid heft de blokkering op van macro's in gedownloade of per e-mail ontvangen documenten. Dit is de meest voorkomende toegangspoort voor ransomware in kmo's. HKCU\SOFTWARE\Policies\Microsoft\Office\16.0\<toepassing>\Security — blockcontentexecutionfrominternet = 0, of VBAWarnings = 1 (« alle macro's inschakelen »), voor het account dat de audit uitvoerde.
+        en: A policy lifts the blocking of macros in documents downloaded or received by e-mail. This is the most common entry point of ransomware in SMBs. HKCU\SOFTWARE\Policies\Microsoft\Office\16.0\<application>\Security — blockcontentexecutionfrominternet = 0, or VBAWarnings = 1 ("enable all macros"), for the account that ran the audit.
+      correction:
+        fr: 'GPO : Configuration utilisateur > Modèles d''administration > Microsoft Word 2016 (Excel, PowerPoint) > Options Word > Sécurité > Centre de gestion de la confidentialité > Bloquer l''exécution des macros dans les fichiers Office provenant d''Internet — Les documents légitimes venus d''Internet devront être débloqués (propriétés du fichier) ou placés dans un emplacement approuvé.'
+        nl: 'GPO : User Configuration > Administrative Templates > Microsoft Word 2016 (Excel, PowerPoint) > Word Options > Security > Trust Center > Block macros from running in Office files from the Internet — Legitieme documenten van internet moeten gedeblokkeerd worden (bestandseigenschappen) of op een vertrouwde locatie staan.'
+        en: 'GPO : User Configuration > Administrative Templates > Microsoft Word 2016 (Excel, PowerPoint) > Word Options > Security > Trust Center > Block macros from running in Office files from the Internet — Legitimate documents from the Internet must be unblocked (file properties) or stored in a trusted location.'
+      references:
+        - https://learn.microsoft.com/microsoft-365-apps/security/internet-macros-blocked
+        - https://attack.mitre.org/techniques/T1566/001/
+    - id: APL-OFF-002
+      severite: critical
+      titre:
+        fr: Macros Office exécutées sans avertissement
+        nl: Office-macro's worden zonder waarschuwing uitgevoerd
+        en: Office macros run without warning
+      description:
+        fr: '{app} exécute toutes les macros sans rien demander : un document piégé s''exécute dès son ouverture. VBAWarnings = 1 (« Activer toutes les macros ») pour le compte qui a lancé l''audit (stratégie ou réglage local).'
+        nl: '{app} voert alle macro''s uit zonder iets te vragen: een kwaadaardig document wordt uitgevoerd zodra het geopend wordt. VBAWarnings = 1 (« Alle macro''s inschakelen ») voor het account dat de audit uitvoerde (beleid of lokale instelling).'
+        en: '{app} runs every macro without asking: a malicious document runs as soon as it is opened. VBAWarnings = 1 ("Enable all macros") for the account that ran the audit (policy or local setting).'
+      correction:
+        fr: 'GPO : Configuration utilisateur > Modèles d''administration > Microsoft Word 2016 (Excel, PowerPoint) > Options Word > Sécurité > Centre de gestion de la confidentialité > Paramètres de notification des macros VBA — Les macros internes non signées afficheront de nouveau la barre d''avertissement.'
+        nl: 'GPO : User Configuration > Administrative Templates > Microsoft Word 2016 (Excel, PowerPoint) > Word Options > Security > Trust Center > VBA Macro Notification Settings — Niet-ondertekende interne macro''s tonen opnieuw de waarschuwingsbalk.'
+        en: 'GPO : User Configuration > Administrative Templates > Microsoft Word 2016 (Excel, PowerPoint) > Word Options > Security > Trust Center > VBA Macro Notification Settings — Unsigned internal macros will show the warning bar again.'
+      references:
+        - https://support.microsoft.com/office/enable-or-disable-macros-in-microsoft-365-files-12b036fd-d140-4e74-b45e-16fed1a7e5c6
+        - https://attack.mitre.org/techniques/T1204/002/
+    - id: APL-MDM-001
+      severite: low
+      titre:
+        fr: Poste ni géré par stratégie de domaine ni par un MDM
+        nl: Pc niet beheerd via domeinbeleid of MDM
+        en: Computer managed neither by domain policy nor by an MDM
+      description:
+        fr: 'Cette machine n''est ni jointe à un domaine Active Directory ni inscrite à un service de gestion (Intune ou autre) : ses réglages de sécurité dépendent de chaque utilisateur et ne peuvent pas être imposés ni vérifiés à distance. Hôte hors domaine ; aucune inscription avec ProviderID sous HKLM\SOFTWARE\Microsoft\Enrollments.'
+        nl: 'Deze machine is niet lid van een Active Directory-domein en niet ingeschreven bij een beheerdienst (Intune of andere): de beveiligingsinstellingen hangen af van elke gebruiker en kunnen niet op afstand worden opgelegd of gecontroleerd. Host buiten een domein; geen inschrijving met ProviderID onder HKLM\SOFTWARE\Microsoft\Enrollments.'
+        en: 'This machine is neither joined to an Active Directory domain nor enrolled in a management service (Intune or other): its security settings depend on each user and cannot be enforced or checked remotely. Host outside a domain; no enrollment with a ProviderID under HKLM\SOFTWARE\Microsoft\Enrollments.'
+      correction:
+        fr: L'inscription à Intune exige une licence (Microsoft 365 Business Premium, Intune Plan 1…).
+        nl: Inschrijving bij Intune vereist een licentie (Microsoft 365 Business Premium, Intune Plan 1…).
+        en: Intune enrollment requires a licence (Microsoft 365 Business Premium, Intune Plan 1…).
+      references:
+        - https://learn.microsoft.com/mem/intune/fundamentals/deployment-guide-enrollment
+    - id: APL-USB-001
+      severite: low
+      titre:
+        fr: Stockage amovible sans restriction
+        nl: Verwisselbare opslag zonder beperking
+        en: Unrestricted removable storage
+      description:
+        fr: 'Les clés USB et disques externes peuvent être lus et écrits librement : copie de données hors de l''entreprise, introduction de programmes. Aucune des stratégies RemovableStorageDevices Deny_All, Deny_Read ou Deny_Write (disques amovibles) ; service USBSTOR non désactivé.'
+        nl: 'USB-sticks en externe schijven kunnen vrij gelezen en beschreven worden: gegevens die het bedrijf verlaten, programma''s die binnenkomen. Geen van de beleidsregels RemovableStorageDevices Deny_All, Deny_Read of Deny_Write (verwisselbare schijven); USBSTOR-service niet uitgeschakeld.'
+        en: 'USB drives and external disks can be freely read and written: data copied out of the company, programs brought in. None of the RemovableStorageDevices Deny_All, Deny_Read or Deny_Write (removable disks) policies; USBSTOR service not disabled.'
+      correction:
+        fr: 'GPO : Configuration ordinateur > Modèles d''administration > Système > Accès au stockage amovible > Disques amovibles : refuser l''accès en écriture — Prévoir une exception pour les personnes qui en ont réellement besoin (sauvegardes sur disque externe, par exemple).'
+        nl: 'GPO : Computer Configuration > Administrative Templates > System > Removable Storage Access > Removable Disks: Deny write access — Voorzie een uitzondering voor wie het echt nodig heeft (bijvoorbeeld back-ups op een externe schijf).'
+        en: 'GPO : Computer Configuration > Administrative Templates > System > Removable Storage Access > Removable Disks: Deny write access — Plan an exception for people who really need it (backups to an external disk, for example).'
+      references:
+        - https://learn.microsoft.com/defender-endpoint/control-usb-devices-using-intune
+        - https://attack.mitre.org/techniques/T1052/001/
+    - id: APL-BRW-001
+      severite: low
+      titre:
+        fr: Protection contre les sites malveillants non imposée
+        nl: Bescherming tegen kwaadaardige sites niet opgelegd
+        en: Malicious site protection not enforced
+      description:
+        fr: 'SmartScreen (Edge) ou la navigation sécurisée (Chrome) n''est pas imposé par stratégie : l''utilisateur peut le couper, ou une stratégie l''a désactivé. HKLM\SOFTWARE\Policies — Edge SmartScreenEnabled, Chrome SafeBrowsingProtectionLevel / SafeBrowsingEnabled. État relevé : désactivé par stratégie (avertissement) ou réglage par défaut non imposé (information).'
+        nl: 'SmartScreen (Edge) of Safe Browsing (Chrome) wordt niet via beleid opgelegd: de gebruiker kan het uitschakelen, of een beleid heeft het uitgeschakeld. HKLM\SOFTWARE\Policies — Edge SmartScreenEnabled, Chrome SafeBrowsingProtectionLevel / SafeBrowsingEnabled. Status: uitgeschakeld via beleid (waarschuwing) of standaardinstelling niet opgelegd (informatie).'
+        en: 'SmartScreen (Edge) or Safe Browsing (Chrome) is not enforced by policy: the user can turn it off, or a policy disabled it. HKLM\SOFTWARE\Policies — Edge SmartScreenEnabled, Chrome SafeBrowsingProtectionLevel / SafeBrowsingEnabled. State: disabled by policy (warning) or default setting not enforced (information).'
+      correction:
+        fr: 'GPO : Configuration ordinateur > Modèles d''administration > Microsoft Edge > Paramètres SmartScreen > Configurer Microsoft Defender SmartScreen'
+        nl: 'GPO : Computer Configuration > Administrative Templates > Microsoft Edge > SmartScreen settings > Configure Microsoft Defender SmartScreen'
+        en: 'GPO : Computer Configuration > Administrative Templates > Microsoft Edge > SmartScreen settings > Configure Microsoft Defender SmartScreen'
+      references:
+        - https://learn.microsoft.com/deployedge/microsoft-edge-policies#smartscreenenabled
+        - https://chromeenterprise.google/policies/#SafeBrowsingProtectionLevel
+    - id: APL-BRW-002
+      severite: low
+      titre:
+        fr: Mots de passe enregistrés dans le navigateur sans encadrement
+        nl: Wachtwoorden zonder toezicht in de browser opgeslagen
+        en: Passwords saved in the browser without control
+      description:
+        fr: 'Le navigateur peut enregistrer les mots de passe professionnels : un programme malveillant les vole en une fois, et ils quittent l''entreprise avec le profil personnel synchronisé. PasswordManagerEnabled n''est pas fixé à 0 par stratégie (HKLM\SOFTWARE\Policies).'
+        nl: 'De browser kan zakelijke wachtwoorden opslaan: malware steelt ze in één keer, en ze verlaten het bedrijf met het gesynchroniseerde persoonlijke profiel. PasswordManagerEnabled is niet via beleid op 0 gezet (HKLM\SOFTWARE\Policies).'
+        en: 'The browser can save business passwords: malware steals them all at once, and they leave the company with the synchronised personal profile. PasswordManagerEnabled is not set to 0 by policy (HKLM\SOFTWARE\Policies).'
+      correction:
+        fr: 'GPO : Configuration ordinateur > Modèles d''administration > Microsoft Edge > Gestionnaire de mots de passe et protection > Activer l''enregistrement des mots de passe dans le gestionnaire de mots de passe — Proposer un gestionnaire de mots de passe d''entreprise avant de couper celui du navigateur.'
+        nl: 'GPO : Computer Configuration > Administrative Templates > Microsoft Edge > Password manager and protection > Enable saving passwords to the password manager — Bied een zakelijke wachtwoordbeheerder aan voordat u die van de browser uitschakelt.'
+        en: 'GPO : Computer Configuration > Administrative Templates > Microsoft Edge > Password manager and protection > Enable saving passwords to the password manager — Provide a business password manager before turning off the browser''s one.'
+      references:
+        - https://learn.microsoft.com/deployedge/microsoft-edge-policies#passwordmanagerenabled
+        - https://attack.mitre.org/techniques/T1555/003/
+    - id: APL-BRW-003
+      severite: low
+      titre:
+        fr: Extensions de navigateur installables librement
+        nl: Browserextensies vrij installeerbaar
+        en: Browser extensions freely installable
+      description:
+        fr: 'N''importe quelle extension peut être installée : certaines lisent tout ce qui est affiché ou saisi, mots de passe compris. ExtensionInstallBlocklist ne contient pas « * » (liste blanche via ExtensionInstallAllowlist).'
+        nl: 'Elke extensie kan geïnstalleerd worden: sommige lezen alles wat getoond of getypt wordt, wachtwoorden inbegrepen. ExtensionInstallBlocklist bevat geen « * » (toelatingslijst via ExtensionInstallAllowlist).'
+        en: 'Any extension can be installed: some read everything displayed or typed, passwords included. ExtensionInstallBlocklist does not contain "*" (allow list through ExtensionInstallAllowlist).'
+      correction:
+        fr: 'GPO : Configuration ordinateur > Modèles d''administration > Microsoft Edge > Extensions > Contrôler les extensions qui ne peuvent pas être installées — Dresser d''abord la liste des extensions utilisées pour les autoriser explicitement.'
+        nl: 'GPO : Computer Configuration > Administrative Templates > Microsoft Edge > Extensions > Control which extensions cannot be installed — Maak eerst een lijst van de gebruikte extensies om ze uitdrukkelijk toe te laten.'
+        en: 'GPO : Computer Configuration > Administrative Templates > Microsoft Edge > Extensions > Control which extensions cannot be installed — First list the extensions in use so they can be explicitly allowed.'
+      references:
+        - https://learn.microsoft.com/deployedge/microsoft-edge-policies#extensioninstallblocklist
+        - https://attack.mitre.org/techniques/T1176/
+outil: aplomb

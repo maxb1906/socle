@@ -43,6 +43,9 @@ type suiteTool struct{ t *Tool }
 // SuiteTool renvoie l'outil sous la forme attendue par suite.Main.
 func SuiteTool(t *Tool) suite.Tool { return suiteTool{t} }
 
+// Catalog publie le catalogue des constats de l'outil (vide : non fourni).
+func (s suiteTool) Catalog() []suite.CatalogEntry { return s.t.Catalog }
+
 func (s suiteTool) Manifest() suite.Manifest {
 	m := suite.Manifest{Tool: s.t.Name, Version: s.t.Version, Outputs: []string{"html", "md", "json"}}
 	if s.t.Suite != nil {
