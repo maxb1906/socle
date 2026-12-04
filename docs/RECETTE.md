@@ -37,3 +37,14 @@
 | PF3 | Console lancée depuis une clé USB | Refus « support amovible » | ☐ |
 | PF4 | Lendemain de la date de fin | Tâche effacée par Windows (DeleteExpiredTaskAfter) ; `planifier lister` l'indique « échue » ; `planifier supprimer` nettoie la définition | ☐ |
 | PF5 | Profil distant planifié (cibles WinRM) avec le compte courant (S4U) | Comportement à constater : S4U n'a pas d'accès réseau authentifié → préférer SYSTEM ou des cibles locales ; noter le résultat | ☐ |
+
+## Envoi vers le ticketing (`ticket`)
+
+| # | Vérification | Attendu | État |
+|---|---|---|---|
+| TK1 | GLPI 10 et 11 de test : `ticket config --psa glpi --secret app_token` puis `user_token` ; `ticket tester` | Connexion réussie ; `psa-secrets.dat` illisible depuis un autre compte Windows | ☐ |
+| TK2 | `ticket envoyer --psa glpi --joindre-pdf` puis `--ticket <n°>` | Ticket créé avec le PDF en document lié ; suivi ajouté ; lien affiché correct | ☐ |
+| TK3 | Zammad (instance d'essai) : création et article interne avec pièce jointe | Ticket dans le groupe configuré, article interne | ☐ |
+| TK4 | HaloPSA (tenant d'essai) : création, action « Note », pièce jointe | Conforme ; vérifier le champ `team` et l'endpoint `/api/Attachment` | ☐ |
+| TK5 | Autotask (sandbox) : ticket, note, pièce jointe (`Tickets/{id}/Attachments`) | Conforme ; vérifier l'URL de zone (`webservicesN`) | ☐ |
+| TK6 | Mauvais jeton, URL HTTP, certificat interne (avec et sans `ca_file`) | Messages traduits ; HTTP refusé ; TLS vérifié | ☐ |
