@@ -6,6 +6,7 @@ import (
 	"flag"
 	"fmt"
 	"os"
+	"path/filepath"
 	"strings"
 
 	"golang.org/x/term"
@@ -45,4 +46,17 @@ func (e *env) readSecret(prompt string) (string, error) {
 		return "", errors.New("no input")
 	}
 	return strings.TrimRight(line, "\r\n"), nil
+}
+
+// appendLine ajoute une ligne à un fichier journal (créé avec son dossier).
+func appendLine(path string, line []byte) {
+	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
+		return
+	}
+	f, err := os.OpenFile(path, os.O_CREATE|os.O_APPEND|os.O_WRONLY, 0o644) //nolint:gosec // G302/G304 : journal de la console
+	if err != nil {
+		return
+	}
+	_, _ = f.Write(append(line, '\n'))
+	_ = f.Close()
 }

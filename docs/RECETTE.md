@@ -18,3 +18,12 @@
 | PL1 | Outil de test qui panique en `suite run` depuis la console (local) | Étape en erreur, `plantage.txt` dans le dossier de l'outil, lacune « crash » dans la synthèse ; rien n'est envoyé (Process Monitor : aucune activité réseau) | ☐ |
 | PL2 | Outil tué par une erreur fatale du runtime (outil de test) puis relancé | Le rapport `plantage-*.txt` (type « erreur fatale ») apparaît dans `<console>-data/outils/<outil>/plantages` et dans `annexes/plantages/` du dossier suivant | ☐ |
 | PL3 | Outil Casse/Feuillet en ligne de commande qui panique | Message « rapport : … » sur la console, fichier dans `<outil>-data\plantages\`, aucune valeur d'argument (mot de passe, chemin) dans le rapport | ☐ |
+
+## Mise à jour hors ligne (`maj`)
+
+| # | Vérification | Attendu | État |
+|---|---|---|---|
+| MA1 | Clé USB avec Casse 2.0.0 ; `casse maj appliquer E:\casse_2.1.0_windows_amd64.zip` (SHA256SUMS à côté) **pendant que casse.exe tourne** | Vérifications ✓, confirmation, `casse.exe` renommé `casse.exe.old`, nouveau `outils\`, `casse-data\` intact ; au lancement suivant `.old` supprimé | ☐ |
+| MA2 | Antivirus qui verrouille un exe pendant la bascule | Erreur claire, installation précédente restaurée | ☐ |
+| MA3 | `casse maj annuler` | Version précédente restaurée, console relançable | ☐ |
+| MA4 | Archive dont un exe a été modifié, ou `--sha256` faux | Refus, code 2, rien de modifié | ☐ |

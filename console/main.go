@@ -20,16 +20,19 @@ import (
 	"io"
 	"os"
 	"os/signal"
+	"path/filepath"
 	"runtime/debug"
 	"strings"
 	"syscall"
 
+	"github.com/maxb1906/socle/v2/crash"
 	"github.com/maxb1906/socle/v2/suite"
 
 	"github.com/maxb1906/socle/v2/console/edition"
 	"github.com/maxb1906/socle/v2/console/internal/catalog"
 	"github.com/maxb1906/socle/v2/console/internal/config"
 	"github.com/maxb1906/socle/v2/console/internal/i18n"
+	"github.com/maxb1906/socle/v2/console/internal/maj"
 	"github.com/maxb1906/socle/v2/console/internal/paths"
 )
 
@@ -108,7 +111,7 @@ type command struct {
 var commands = map[string]command{}
 
 // order fixe l'ordre d'affichage des commandes dans l'aide.
-var order = []string{"gui", "run", "preflight", "tools", "profiles", "targets", "dossiers", "registre", "referentiel", "config", "version", "help"}
+var order = []string{"gui", "run", "preflight", "tools", "profiles", "targets", "dossiers", "registre", "referentiel", "maj", "config", "version", "help"}
 
 func init() {
 	commands["version"] = command{run: func(e *env, _ []string) int {
@@ -138,11 +141,14 @@ func usage(e *env, w io.Writer) {
 // geometre, casse et etabli) et termine le processus avec le code de sortie.
 func Main(ed *edition.Edition) {
 	Setup(ed)
+	maj.Cleanup(paths.Resolve("", "").Root) // exe écartés par une mise à jour
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	code := func() (code int) {
 		defer func() {
 			if r := recover(); r != nil {
-				fmt.Fprintf(os.Stderr, "panic: %v\n%s\n", r, debug.Stack())
+				// Rapport local de plantage (socle/crash), jamais envoyé.
+				dir := filepath.Join(paths.Resolve("", "").Data, crash.DirName)
+				crash.Handle(ed.ID, version, os.Args[1:], dir, os.Stderr, r, debug.Stack())
 				code = suite.ExitError
 			}
 		}()
