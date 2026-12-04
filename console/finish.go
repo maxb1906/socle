@@ -16,10 +16,15 @@ import (
 // la fenêtre : synthèse, PDF (facultatif ; onPDFErr signale un échec sans
 // bloquer), puis empreintes SHA-256 du dossier (journal déjà fermé).
 func FinishHooks(dataDir, work string, cfg *config.Config, pdf bool, onPDFErr func(error)) []func(context.Context, *bilan.Outcome) error {
+	return finishHooks(dataDir, work, cfg, pdf, onPDFErr, "")
+}
+
+// finishHooks : idem, avec le nom de la planification (mode planifié).
+func finishHooks(dataDir, work string, cfg *config.Config, pdf bool, onPDFErr func(error), planned string) []func(context.Context, *bilan.Outcome) error {
 	return []func(context.Context, *bilan.Outcome) error{
 		func(ctx context.Context, out *bilan.Outcome) error {
 			_, files, err := dossier.Write(dossier.Input{Plan: out.Plan, Started: out.Started, Ended: out.Ended, Interrupted: out.Interrupted,
-				Version: out.Version, Common: cfg.Common, DataDir: dataDir, CyFunLevel: cfg.CyFunLevel}, out.Plan.ReportLang)
+				Version: out.Version, Common: cfg.Common, DataDir: dataDir, CyFunLevel: cfg.CyFunLevel, Planned: planned}, out.Plan.ReportLang)
 			out.Files = append(out.Files, files...)
 			if err != nil || !pdf {
 				return err

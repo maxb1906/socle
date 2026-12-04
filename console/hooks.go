@@ -32,7 +32,7 @@ func (e *env) remoteRunner(o runOptions, runID string, cred *remote.Credential) 
 // finishHooks : synthèse (HTML, Markdown, ticket, intervention.json),
 // PDF, puis empreintes de tout le dossier (en dernier).
 func (e *env) finishHooks(o runOptions) []func(ctx context.Context, out *bilan.Outcome) error {
-	return FinishHooks(e.layout.Data, e.layout.Work(), e.cfg, !o.noPDF, func(err error) {
+	return finishHooks(e.layout.Data, e.layout.Work(), e.cfg, !o.noPDF, func(err error) {
 		fmt.Fprintln(e.stderr, e.T("run.pdf_skipped", "error", err.Error()))
-	})
+	}, o.planned)
 }

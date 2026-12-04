@@ -27,3 +27,13 @@
 | MA2 | Antivirus qui verrouille un exe pendant la bascule | Erreur claire, installation précédente restaurée | ☐ |
 | MA3 | `casse maj annuler` | Version précédente restaurée, console relançable | ☐ |
 | MA4 | Archive dont un exe a été modifié, ou `--sha256` faux | Refus, code 2, rien de modifié | ☐ |
+
+## Mode planifié (`planifier`)
+
+| # | Vérification | Attendu | État |
+|---|---|---|---|
+| PF1 | Suite copiée sur `C:\Suites\Geometre` ; `geometre planifier creer --profil bilan-poste --frequence quotidienne --heure <dans 5 min> --jusqu-au <J+2> suivi` | Tâche `\Geometre\suivi` visible dans le Planificateur (compte courant, « exécuter même si l'utilisateur n'est pas connecté », sans mot de passe stocké) ; exécution à l'heure ; dossier marqué « planifié » dans `geometre registre` | ☐ |
+| PF2 | Même chose avec `--compte systeme` depuis une console administrateur | Tâche sous SYSTEM ; bilan complet (droits admin) | ☐ |
+| PF3 | Console lancée depuis une clé USB | Refus « support amovible » | ☐ |
+| PF4 | Lendemain de la date de fin | Tâche effacée par Windows (DeleteExpiredTaskAfter) ; `planifier lister` l'indique « échue » ; `planifier supprimer` nettoie la définition | ☐ |
+| PF5 | Profil distant planifié (cibles WinRM) avec le compte courant (S4U) | Comportement à constater : S4U n'a pas d'accès réseau authentifié → préférer SYSTEM ou des cibles locales ; noter le résultat | ☐ |

@@ -72,6 +72,7 @@ type runOptions struct {
 	yes, noPDF, keepRemote, ntlm              bool
 	parallel                                  int
 	credential                                string
+	planned                                   string // run --planifie <nom> : exécution par une tâche planifiée
 }
 
 func cmdRun(e *env, args []string) int {
@@ -93,6 +94,7 @@ func cmdRun(e *env, args []string) int {
 	fs.BoolVar(&o.ntlm, "ntlm", e.cfg.NTLM, "")
 	fs.IntVar(&o.parallel, "parallel", e.cfg.Parallel, "")
 	fs.StringVar(&o.credential, "credential", "", "")
+	fs.StringVar(&o.planned, "planifie", "", "")
 	if code, ok := e.parse(fs, args); !ok {
 		return code
 	}

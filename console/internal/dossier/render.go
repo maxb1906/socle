@@ -311,6 +311,8 @@ type Intervention struct {
 	Console     ConsoleInfo            `json:"console"`
 	Targets     []TargetInfo           `json:"targets"`
 	Tools       []ToolVersion          `json:"tools"`
+	// Planned : bilan lancé par une tâche planifiée (nom de la planification).
+	Planned string `json:"planned,omitempty"`
 }
 
 // ConsoleInfo décrit la console qui a mené le bilan.
@@ -365,7 +367,7 @@ func Write(in Input, lang string) (*Synthesis, []string, error) {
 	host, _ := os.Hostname()
 	iv := Intervention{RunID: s.RunID, Profile: s.Profile, Reference: s.Reference, Technician: firstNonEmpty(s.Reference.Technician, in.Common.Technician),
 		Started: s.Started, Ended: s.Ended, Interrupted: s.Interrupted, Verdict: s.Verdict,
-		Console: ConsoleInfo{Version: in.Version, Host: host, OS: osName(), User: currentUser()}}
+		Console: ConsoleInfo{Version: in.Version, Host: host, OS: osName(), User: currentUser()}, Planned: in.Planned}
 	seen := map[string]bool{}
 	var pre []any
 	for _, m := range in.Plan.Machines {

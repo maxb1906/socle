@@ -44,6 +44,7 @@ type Input struct {
 	Common      sconfig.Common // technicien, émetteur
 	DataDir     string         // geometre-data (logo de l'émetteur)
 	CyFunLevel  string         // niveau CyFun visé (config.yaml : cyfun_niveau)
+	Planned     string         // nom de la planification (mode planifié)
 }
 
 // Cell est un feu du tableau machines × domaines.

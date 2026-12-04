@@ -111,6 +111,15 @@ func (e *env) runBilan(o runOptions) int {
 		fmt.Fprintln(e.stderr, e.T("confirm.blocked"))
 		return suite.ExitError
 	}
+	if o.planned != "" {
+		// Exécution planifiée : jamais d'interaction ; une confirmation
+		// explicite (stress, forensic, écriture) n'est jamais donnée.
+		if prep.Confirmation.NeedsExplicit {
+			fmt.Fprintln(e.stderr, e.T("planifie.refused_explicit"))
+			return suite.ExitRefused
+		}
+		o.yes = true
+	}
 	if !o.yes {
 		if !e.confirm(e.T("confirm.question")) {
 			fmt.Fprintln(e.stderr, e.T("confirm.aborted"))
@@ -128,6 +137,9 @@ func (e *env) runBilan(o runOptions) int {
 		return e.keyFail(err)
 	}
 	e.printSummary(out.Plan, out.Dir, out.Interrupted)
+	if o.planned != "" {
+		e.rotatePlanned(o.planned)
+	}
 	for _, f := range out.Files {
 		fmt.Fprintln(e.stdout, "  "+f)
 	}
