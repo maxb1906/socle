@@ -1,0 +1,22 @@
+# Correspondance equerre → CyFun 2023 (proposition du lot etabli, 04/12/2026, intégrée par le lot socle).
+# constat : identifiant de constat de result.json (motif « * » accepté) ; exigences : identifiants du référentiel.
+outil: equerre
+referentiel: cyfun-2023
+regles:
+  - {constat: "equerre.identite.*", exigences: [PR.AC-1, ID.AM-1]}
+  - {constat: "equerre.agents.antivirus*", exigences: [DE.CM-4]}
+  - {constat: "equerre.agents.service*", exigences: [DE.CM-4, DE.CM-7]}
+  - {constat: "equerre.apps.interdites*", exigences: [ID.AM-2, PR.IP-1]}
+  - {constat: "equerre.apps.presentes*", exigences: [ID.AM-2]}
+  - {constat: "equerre.licences.*", exigences: [ID.AM-2]}
+  - {constat: "equerre.maj.*", exigences: [PR.IP-12, ID.RA-1]}
+  - {constat: "equerre.reseau.heure*", exigences: [PR.PT-1]}
+  - {constat: "equerre.reseau.*", exigences: [PR.AC-5]}
+  - {constat: "equerre.securite.admins*", exigences: [PR.AC-4]}
+  - {constat: "equerre.securite.laps*", exigences: [PR.AC-1, PR.AC-4]}
+  - {constat: "equerre.securite.bitlocker*", exigences: [PR.DS-1]}
+  - {constat: "equerre.securite.parefeu*", exigences: [PR.AC-5, PR.PT-4]}
+  - {constat: "equerre.securite.secureboot*", exigences: [PR.DS-6, PR.IP-1]}
+  - {constat: "equerre.securite.tpm*", exigences: [PR.DS-6]}
+  - {constat: "equerre.materiel.*", exigences: [ID.AM-1]}
+  - {constat: "equerre.impression.*", exigences: [ID.AM-1]}

@@ -169,6 +169,9 @@ type Outcome struct {
 	// 10 lignes (construit depuis le résultat s'il est vide).
 	Journal []suite.Action
 	Ticket  []string
+	// Checks : tous les contrôles exécutés et leur verdict (result.json
+	// « checks », facultatif ; correspondance CyFun au-delà de 20 constats).
+	Checks []suite.Check
 }
 
 // Main analyse les arguments et exécute l'outil. Renvoie le code de sortie.
@@ -452,7 +455,7 @@ func (t *Tool) writeOutputs(c *Context, oc *Outcome, code int) (*Result, error) 
 		Host:    suite.Host{Name: c.Host.Name, OS: c.Host.OS, Arch: c.Host.Arch, Domain: c.Host.Domain},
 		Started: c.Started.UTC(), Ended: ended.UTC(), Status: oc.Status, RebootRequired: oc.Reboot,
 		Summary: joinTexts(oc.Summary), Findings: nonNilF(oc.Findings), Gaps: nonNilG(oc.Gaps),
-		Journal: oc.Journal, Ticket: oc.Ticket,
+		Journal: oc.Journal, Ticket: oc.Ticket, Checks: oc.Checks,
 	}
 	if res.Profile == "" {
 		res.Profile = c.Cmd.Name

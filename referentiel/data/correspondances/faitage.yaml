@@ -1,0 +1,15 @@
+# Correspondance faitage → CyFun 2023 (proposition du lot geometre, 04/12/2026, intégrée par le lot socle).
+# constat : identifiant de constat de result.json (motif « * » accepté) ; exigences : identifiants du référentiel.
+outil: faitage
+referentiel: cyfun-2023
+regles:
+  - {constat: "faitage.mfa.*", exigences: [PR.AC-1, PR.AC-7]}
+  - {constat: "faitage.legacy.not_blocked", exigences: [PR.AC-7, PR.PT-3]}
+  - {constat: "faitage.ca.*", exigences: [PR.AC-7, PR.IP-1]}
+  - {constat: "faitage.role.*", exigences: [PR.AC-4, PR.AC-1]}
+  - {constat: "faitage.mail.*", exigences: [PR.DS-5, DE.CM-1]}
+  - {constat: "faitage.share.*", exigences: [PR.AC-3, PR.DS-5]}
+  - {constat: "faitage.guest.*", exigences: [PR.AC-1, PR.AC-3]}
+  - {constat: "faitage.app.*", exigences: [PR.AC-4, ID.SC-2]}
+  - {constat: "faitage.users.inactive", exigences: [PR.AC-1]}
+  - {constat: "faitage.lic.*", exigences: [ID.AM-2]}

@@ -29,3 +29,9 @@ regles:
   - {constat: "APL-SYS-009", exigences: [PR.PT-3]}
   - {constat: "APL-SYS-010", exigences: [PR.PT-1, DE.AE-3]}
   - {constat: "APL-SYS-011", exigences: [PR.PT-2]}
+  # Ajouts du lot geometre (aplomb 58f4a25), 04/12/2026.
+  - {constat: "APL-DEF-008", exigences: [DE.CM-4, PR.IP-1]}
+  - {constat: "APL-OFF-00[1-2]", exigences: [PR.IP-1, DE.CM-4]}
+  - {constat: "APL-MDM-001", exigences: [ID.AM-1, PR.IP-1]}
+  - {constat: "APL-USB-001", exigences: [PR.PT-2]}
+  - {constat: "APL-BRW-00[1-3]", exigences: [PR.IP-1, DE.CM-4]}

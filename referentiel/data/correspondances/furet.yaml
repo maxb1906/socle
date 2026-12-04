@@ -1,0 +1,6 @@
+# Correspondance furet → CyFun 2023 (proposition du lot etabli, 04/12/2026, intégrée par le lot socle).
+# constat : identifiant de constat de result.json (motif « * » accepté) ; exigences : identifiants du référentiel.
+outil: furet
+referentiel: cyfun-2023
+regles:
+  - {constat: "ioc.*", exigences: [DE.CM-4, DE.AE-2, RS.AN-1]}

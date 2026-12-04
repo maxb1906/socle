@@ -95,11 +95,11 @@ func TestEvaluateTruncatedAndChecks(t *testing.T) {
 			t.Fatalf("DE.CM-4 = %s, want indetermine", cr.Status)
 		}
 	}
-	r.Checks = []suite.Check{{ID: "APL-SYS-011", Status: suite.CheckPass}, {ID: "APL-BDE-001", Status: suite.CheckFail}}
+	r.Checks = []suite.Check{{ID: "APL-SYS-011", Status: suite.CheckPass}, {ID: "APL-USB-001", Status: suite.CheckPass}, {ID: "APL-BDE-001", Status: suite.CheckFail}}
 	c = s.Evaluate([]Run{{Machine: "PC", Tool: "aplomb", Result: r}}, Important)
 	for _, cr := range c.Controls {
 		switch cr.Control.ID {
-		case "PR.PT-2": // seul APL-SYS-011, passé
+		case "PR.PT-2": // APL-SYS-011 et APL-USB-001, passés
 			if cr.Status != Compliant {
 				t.Errorf("PR.PT-2 = %s, want conforme (checks)", cr.Status)
 			}

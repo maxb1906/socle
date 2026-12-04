@@ -24,3 +24,8 @@ regles:
   - {constat: "TRS-HYG-012", exigences: [PR.IP-1, PR.IP-4]}
   - {constat: "TRS-HYG-013", exigences: [PR.AC-5, ID.AM-4]}
   - {constat: "TRS-HYG-014", exigences: [PR.AC-4]}
+  # Ajouts du lot geometre (trousseau 3346ec2), 04/12/2026.
+  - {constat: "TRS-PKI-00[1-5]", exigences: [PR.AC-4, PR.AC-1]}
+  - {constat: "TRS-PKI-006", exigences: [PR.IP-1]}
+  - {constat: "TRS-PKI-007", exigences: [PR.AC-7, PR.DS-2]}
+  - {constat: "TRS-TIER-00[1-3]", exigences: [PR.AC-4, PR.AC-6]}

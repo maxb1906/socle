@@ -22,7 +22,8 @@ func testTool() *Tool {
 					return &Outcome{Status: suite.StatusWarn, Summary: []suite.Text{suite.T("Résumé", "Summary")},
 						Findings: []suite.Finding{{ID: "b", Severity: suite.SevLow, Title: suite.T("b", "b")}, {ID: "a", Severity: suite.SevCritical, Title: suite.T("a", "a")}},
 						Data:     map[string]any{"minutes": c.Opts.Int("minutes", 0), "deep": c.Opts.Bool("deep"), "args": c.Opts.Args},
-						Report:   &report.Document{Title: "Essai"}}, nil
+						Report:   &report.Document{Title: "Essai"},
+						Checks:   []suite.Check{{ID: "a", Status: suite.CheckFail}, {ID: "c", Status: suite.CheckPass}}}, nil
 				}},
 			{Name: "clean", Output: true, Writes: true, Risk: RiskLow,
 				Run: func(c *Context) (*Outcome, error) {
@@ -68,7 +69,7 @@ func TestScanOutputs(t *testing.T) {
 	if err := suite.ValidateResult(res); err != nil {
 		t.Fatal(err)
 	}
-	if res.Contract != "2" || res.Findings[0].ID != "a" || res.Counts.Critical != 1 || res.ExitCode() != 1 || ex.Mode != "read-only" || ex.Schema != "essai/1" {
+	if res.Contract != "2" || res.Findings[0].ID != "a" || res.Counts.Critical != 1 || res.ExitCode() != 1 || len(res.Checks) != 2 || ex.Mode != "read-only" || ex.Schema != "essai/1" {
 		t.Fatalf("%+v %+v", res, ex)
 	}
 	var data struct {

@@ -1,0 +1,6 @@
+# Correspondance raccord → CyFun 2023 (proposition du lot casse, 04/12/2026, intégrée par le lot socle).
+# constat : identifiant de constat de result.json (motif « * » accepté) ; exigences : identifiants du référentiel.
+outil: raccord
+referentiel: cyfun-2023
+regles:
+  - {constat: "raccord.smb1.*", exigences: [PR.PT-3]}

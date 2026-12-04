@@ -1,0 +1,6 @@
+# Correspondance ragreage → CyFun 2023 (proposition du lot casse, 04/12/2026, intégrée par le lot socle).
+# constat : identifiant de constat de result.json (motif « * » accepté) ; exigences : identifiants du référentiel.
+outil: ragreage
+referentiel: cyfun-2023
+regles:
+  - {constat: "ragreage.update.stale", exigences: [PR.IP-12]}

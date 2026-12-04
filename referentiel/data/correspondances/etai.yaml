@@ -1,0 +1,14 @@
+# Correspondance etai → CyFun 2023 (proposition du lot geometre, 04/12/2026, intégrée par le lot socle).
+# constat : identifiant de constat de result.json (motif « * » accepté) ; exigences : identifiants du référentiel.
+outil: etai
+referentiel: cyfun-2023
+regles:
+  - {constat: "etai.none*", exigences: [PR.IP-4]}
+  - {constat: "etai.job.*", exigences: [PR.IP-4, DE.CM-7]}
+  - {constat: "etai.status_unknown", exigences: [PR.IP-4]}
+  - {constat: "etai.vss.*", exigences: [PR.IP-4]}
+  - {constat: "etai.decl.copies", exigences: [PR.IP-4]}
+  - {constat: "etai.decl.supports", exigences: [PR.IP-4]}
+  - {constat: "etai.decl.offsite", exigences: [PR.IP-4, PR.IP-9]}
+  - {constat: "etai.decl.offline", exigences: [PR.IP-4, PR.DS-1]}
+  - {constat: "etai.decl.restore_*", exigences: [PR.IP-4, PR.IP-10, RC.RP-1]}
