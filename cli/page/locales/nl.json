@@ -43,7 +43,7 @@
   "report.signature": "Handtekening",
   "report.date": "Datum",
   "report.reboot": "Een herstart van de computer is vereist.",
-  "cli.usage": "Gebruik: {tool} <opdracht> [--json] [--out <map>] [--profile <bestand>] [--dry-run|--apply] [--lang fr|nl|en] [--quiet]\n       {tool} --contract\n       {tool} suite info --json | suite run …   (consoles van de suites)\n       {tool}            (zonder argument: grafische interface)",
+  "cli.usage": "Gebruik: {tool} <opdracht> [--json] [--out <map>] [--profile <bestand>] [--dry-run|--apply] [--lang fr|nl|en] [--quiet] [--data <map>]\n       {tool} --contract\n       {tool} suite info --json | suite run …   (consoles van de suites)\n       {tool}            (zonder argument: grafische interface)",
   "cli.commands": "Opdrachten:",
   "cli.common_flags": "Algemene opties:",
   "cli.unknown_command": "onbekende opdracht: {cmd}",

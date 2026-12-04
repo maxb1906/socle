@@ -43,7 +43,7 @@
   "report.signature": "Signature",
   "report.date": "Date",
   "report.reboot": "Un redémarrage du poste est requis.",
-  "cli.usage": "Utilisation : {tool} <commande> [--json] [--out <dossier>] [--profile <fichier>] [--dry-run|--apply] [--lang fr|nl|en] [--quiet]\n       {tool} --contract\n       {tool} suite info --json | suite run …   (consoles des suites)\n       {tool}            (sans argument : interface graphique)",
+  "cli.usage": "Utilisation : {tool} <commande> [--json] [--out <dossier>] [--profile <fichier>] [--dry-run|--apply] [--lang fr|nl|en] [--quiet] [--data <dossier>]\n       {tool} --contract\n       {tool} suite info --json | suite run …   (consoles des suites)\n       {tool}            (sans argument : interface graphique)",
   "cli.commands": "Commandes :",
   "cli.common_flags": "Options communes :",
   "cli.unknown_command": "commande inconnue : {cmd}",

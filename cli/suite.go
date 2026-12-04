@@ -80,7 +80,7 @@ func (s suiteTool) Run(ctx context.Context, req *suite.Request, em *suite.Emitte
 	if err != nil {
 		return nil, err
 	}
-	opts.Out, opts.Quiet, opts.Lang = req.Out, true, req.ReportLang
+	opts.Out, opts.Quiet, opts.Lang, opts.Data = req.Out, true, req.ReportLang, req.Data
 	od, err := CreateOutDir(req.Out)
 	if err != nil {
 		return nil, err
@@ -94,7 +94,7 @@ func (s suiteTool) Run(ctx context.Context, req *suite.Request, em *suite.Emitte
 	}
 	defer func() { t.OnProgress = prev }()
 	c := &Context{Context: ctx, Tool: t, Cmd: cmd, Opts: opts, Lang: opts.Lang, Out: od, Host: winutil.Host(),
-		Started: time.Now(), Stdout: io.Discard, Stderr: io.Discard, RunID: req.RunID}
+		Started: time.Now(), Stdout: io.Discard, Stderr: io.Discard, RunID: req.RunID, DataDir: req.Data}
 	em.Phase(cmd.Name, p.Label)
 	oc, runErr := safeRun(cmd, c)
 	if runErr != nil {

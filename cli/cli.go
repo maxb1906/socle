@@ -68,8 +68,11 @@ type Options struct {
 	Out     string
 	Profile string
 	Lang    string
-	Args    []string
-	Extra   map[string]string
+	// Data est le dossier de données (--data, option commune ; en mode
+	// suite, le --data de la console). Vide : <outil>-data à côté de l'exe.
+	Data  string
+	Args  []string
+	Extra map[string]string
 }
 
 // Bool lit une option booléenne propre à la commande.
@@ -88,14 +91,22 @@ func (o Options) Int(name string, def int) int {
 	return def
 }
 
+// DataPath renvoie le dossier de données effectif de l'outil : --data (ou
+// celui de la console en mode suite), sinon <outil>-data à côté de l'exe
+// (socle/datadir).
+func (c *Context) DataPath() string { return datadir.Resolve(c.Tool.Name, c.DataDir) }
+
 // Context est passé à la commande.
 type Context struct {
 	context.Context
-	Tool    *Tool
-	Cmd     *Command
-	Opts    Options
-	Lang    string
-	Out     *OutDir // nil si la commande ne produit pas de dossier
+	Tool *Tool
+	Cmd  *Command
+	Opts Options
+	Lang string
+	Out  *OutDir // nil si la commande ne produit pas de dossier
+	// DataDir est le dossier de données imposé (--data ou mode suite) ;
+	// utiliser DataPath pour le dossier effectif.
+	DataDir string
 	Host    winutil.HostInfo
 	Started time.Time
 	Stdout  io.Writer
@@ -261,6 +272,11 @@ func (t *Tool) parse(cmd *Command, args []string, lang string) (Options, error) 
 			o.Out, err = next()
 		case "profile":
 			o.Profile, err = next()
+		case "data":
+			o.Data, err = next()
+			if _, ok := specs["data"]; ok && err == nil {
+				o.Extra["data"] = o.Data // option propre déclarée par l'outil (compatibilité)
+			}
 		case "lang":
 			var l string
 			l, err = next()
@@ -341,7 +357,7 @@ func writable(dir string) bool {
 func (t *Tool) run(cmd *Command, opts Options, stdout, stderr io.Writer) int {
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt)
 	defer stop()
-	c := &Context{Context: ctx, Tool: t, Cmd: cmd, Opts: opts, Lang: opts.Lang, Host: winutil.Host(), Started: time.Now(), Stdout: stdout, Stderr: stderr}
+	c := &Context{Context: ctx, Tool: t, Cmd: cmd, Opts: opts, Lang: opts.Lang, Host: winutil.Host(), Started: time.Now(), Stdout: stdout, Stderr: stderr, DataDir: opts.Data}
 	if opts.Apply && !cmd.Writes {
 		c.Logf("%s", c.T("cli.apply_readonly", "cmd", cmd.Name))
 	}
@@ -413,7 +429,7 @@ func safeRun(cmd *Command, c *Context) (oc *Outcome, err error) {
 			n := runtime.Stack(buf, false)
 			err = fmt.Errorf("erreur interne : %v\n%s", r, buf[:n])
 			// Rapport local dans <outil>-data/plantages (socle/crash).
-			crash.Handle(c.Tool.Name, c.Tool.Version, []string{cmd.Name}, filepath.Join(datadir.Resolve(c.Tool.Name, ""), crash.DirName), c.Stderr, r, buf[:n])
+			crash.Handle(c.Tool.Name, c.Tool.Version, []string{cmd.Name}, filepath.Join(c.DataPath(), crash.DirName), c.Stderr, r, buf[:n])
 		}
 	}()
 	return cmd.Run(c)
@@ -570,7 +586,7 @@ func (t *Tool) Contract() Info {
 	info := Info{
 		Contract: Version, Tool: t.Name, Title: t.Title, Version: t.Version,
 		OS: "windows", Arch: runtime.GOARCH, Writes: t.Writes,
-		Flags:     []string{"--json", "--out", "--profile", "--dry-run", "--apply", "--lang", "--quiet"},
+		Flags:     []string{"--json", "--out", "--profile", "--dry-run", "--apply", "--lang", "--quiet", "--data"},
 		ExitCodes: ExitCodeDescriptions,
 		Outputs:   []string{ResultFile, ReportFile, MarkdownFile, ArtefactsDir + "/"},
 		Langs:     i18n.Langs,

@@ -118,7 +118,7 @@ func TestErrors(t *testing.T) {
 	if _, err := os.Stat(filepath.Join(dir, ResultFile)); err != nil {
 		t.Fatal("result.json absent après erreur")
 	}
-	if code, _, _ := run(t, "panic"); code != suite.ExitError {
+	if code, _, _ := run(t, "panic", "--data", t.TempDir()); code != suite.ExitError {
 		t.Fatal(code)
 	}
 	if code, _, _ := run(t, "inconnue"); code != suite.ExitUsage {
@@ -184,5 +184,18 @@ func TestSuiteProfiles(t *testing.T) {
 	c = tool.MainIO([]string{"suite", "run", "--profile", "nettoyage", "--out", dir2, "--data", t.TempDir()}, &out, &errb)
 	if _, ex, _ := ReadResult(dir2); c != suite.ExitOK || ex.Mode != "dry-run" {
 		t.Fatal(c, ex)
+	}
+}
+
+// --data est une option commune (demande du lot etabli) : le rapport de
+// plantage d'une commande va dans <--data>/plantages.
+func TestCommonDataOption(t *testing.T) {
+	dir := t.TempDir()
+	code, _, _ := run(t, "panic", "--data", dir)
+	if code != suite.ExitError {
+		t.Fatalf("code %d", code)
+	}
+	if m, _ := filepath.Glob(filepath.Join(dir, "plantages", "plantage-*.txt")); len(m) != 1 {
+		t.Fatalf("rapport dans --data : %v", m)
 	}
 }
