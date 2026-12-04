@@ -48,3 +48,11 @@
 | TK4 | HaloPSA (tenant d'essai) : création, action « Note », pièce jointe | Conforme ; vérifier le champ `team` et l'endpoint `/api/Attachment` | ☐ |
 | TK5 | Autotask (sandbox) : ticket, note, pièce jointe (`Tickets/{id}/Attachments`) | Conforme ; vérifier l'URL de zone (`webservicesN`) | ☐ |
 | TK6 | Mauvais jeton, URL HTTP, certificat interne (avec et sans `ca_file`) | Messages traduits ; HTTP refusé ; TLS vérifié | ☐ |
+
+## Distribution winget et Scoop (`tools/distrib`)
+
+| # | Vérification | Attendu | État |
+|---|---|---|---|
+| DI1 | Release réelle (Casse) : `go run ./tools/distrib -paquet casse -version <v> -sums <SHA256SUMS>` puis `winget validate --manifest …` | Manifeste valide | ☐ |
+| DI2 | `winget install --manifest …` sur VM x64 et ARM64 ; `casse --version` depuis un nouveau terminal | Alias fonctionnel ; `outils\` présent ; `casse-data` créé à côté de l'exe | ☐ |
+| DI3 | `scoop install .\casse.json` ; mise à jour avec une version suivante | `casse-data` conservé (persist) | ☐ |

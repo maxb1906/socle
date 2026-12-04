@@ -1,0 +1,71 @@
+# Description des paquets winget et Scoop (socle/tools/distrib). Les archives sont celles des releases GitHub :
+# <paquet>-<version>-windows-<amd64|arm64>.zip, avec l'exe principal à la racine de l'archive, listées dans le
+# SHA256SUMS de la release.
+proprietaire: maxb1906
+editeur: maxb1906
+licence: GPL-3.0-only
+paquets:
+  feuillet:
+    id: Maxb1906.Feuillet
+    nom: Feuillet
+    depot: feuillet
+    exe: feuillet.exe
+    alias: feuillet
+    donnees: feuillet-data
+    court:
+      fr: Boîte à outils PDF portable, hors ligne et sans réseau
+      nl: Draagbare PDF-toolbox, offline en zonder netwerk
+      en: Portable, offline, network-free PDF toolbox
+    description:
+      fr: Fusionner, découper, compresser, caviarder, signer et comparer des PDF sans rien envoyer sur Internet. Aucun accès réseau, aucune télémétrie.
+      nl: PDF's samenvoegen, splitsen, comprimeren, onherkenbaar maken, ondertekenen en vergelijken zonder iets naar het internet te sturen. Geen netwerktoegang, geen telemetrie.
+      en: Merge, split, compress, redact, sign and compare PDFs without sending anything to the Internet. No network access, no telemetry.
+    tags: [pdf, offline, portable, redaction, eid]
+  geometre:
+    id: Maxb1906.Geometre
+    nom: Géomètre
+    depot: geometre
+    exe: geometre.exe
+    alias: geometre
+    donnees: geometre-data
+    court:
+      fr: Suite d'audit de sécurité Windows et réseau pour PME et administrations
+      nl: Suite voor Windows- en netwerkbeveiligingsaudits voor kmo's en overheden
+      en: Windows and network security audit suite for SMEs and public bodies
+    description:
+      fr: Console et outils portables d'audit en lecture seule (poste, réseau, Active Directory, M365), synthèse CyberFundamentals/NIS2, rapports FR/NL/EN.
+      nl: Console en draagbare audittools in alleen-lezen (pc, netwerk, Active Directory, M365), CyberFundamentals/NIS2-overzicht, rapporten in FR/NL/EN.
+      en: Console and portable read-only audit tools (endpoint, network, Active Directory, M365), CyberFundamentals/NIS2 summary, FR/NL/EN reports.
+    tags: [audit, security, cyberfundamentals, nis2, portable]
+  casse:
+    id: Maxb1906.Casse
+    nom: Casse
+    depot: casse
+    exe: casse.exe
+    alias: casse
+    donnees: casse-data
+    court:
+      fr: Suite de diagnostic et dépannage Windows pour techniciens
+      nl: Suite voor diagnose en probleemoplossing van Windows voor technici
+      en: Windows diagnostics and troubleshooting suite for technicians
+    description:
+      fr: Console et outils portables de diagnostic (impression, réseau, audio-visio, mises à jour, session…), lecture seule par défaut, rapports FR/NL/EN.
+      nl: Console en draagbare diagnosetools (afdrukken, netwerk, audio/video, updates, sessie…), standaard alleen-lezen, rapporten in FR/NL/EN.
+      en: Console and portable diagnostic tools (printing, network, audio/video, updates, sign-in…), read-only by default, FR/NL/EN reports.
+    tags: [diagnostics, troubleshooting, helpdesk, portable]
+  etabli:
+    id: Maxb1906.Etabli
+    nom: Établi
+    depot: etabli
+    exe: etabli.exe
+    alias: etabli
+    donnees: etabli-data
+    court:
+      fr: Suite d'intervention Windows (préparation, migration, durcissement) avec garde-fous
+      nl: Suite voor Windows-interventies (voorbereiding, migratie, hardening) met vangnetten
+      en: Windows intervention suite (setup, migration, hardening) with safety nets
+    description:
+      fr: Console et outils portables d'intervention ; chaque écriture passe par une simulation, une confirmation, un journal et un filet de retour arrière.
+      nl: Console en draagbare interventietools; elke wijziging gaat via een simulatie, een bevestiging, een logboek en een terugvalmogelijkheid.
+      en: Console and portable intervention tools; every change goes through a dry run, a confirmation, a log and a rollback safety net.
+    tags: [deployment, migration, hardening, portable]
