@@ -84,6 +84,7 @@ func runCLICode(t *Tool, args []string, stdin io.Reader, stdout, stderr io.Write
 	if lang == "" {
 		lang = i18n.Detect()
 	}
+	lang = i18n.Available(lang)
 	l := i18n.For(lang)
 	if err != nil {
 		fmt.Fprintln(stderr, err)

@@ -16,6 +16,8 @@ func systemLang() string {
 		return "nl"
 	case 0x09:
 		return "en"
+	case 0x07:
+		return "de"
 	}
 	return ""
 }

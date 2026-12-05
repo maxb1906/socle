@@ -270,7 +270,11 @@ func sameVars(a, b string) bool {
 // remplace la précédente.
 func New(sources ...fs.FS) (*Bundle, error) {
 	b := &Bundle{catalogs: map[string]map[string]string{FR: {}, EN: {}}}
+	allDE := true // l'allemand n'est retenu que si chaque source le fournit
 	for _, src := range sources {
+		if _, err := fs.Stat(src, DE+".json"); err != nil {
+			allDE = false
+		}
 		for _, lang := range append(append([]string{}, Langs...), DE) {
 			data, err := fs.ReadFile(src, lang+".json")
 			if err != nil {
@@ -290,6 +294,9 @@ func New(sources ...fs.FS) (*Bundle, error) {
 				b.catalogs[lang][k] = v
 			}
 		}
+	}
+	if !allDE {
+		delete(b.catalogs, DE)
 	}
 	return b, nil
 }

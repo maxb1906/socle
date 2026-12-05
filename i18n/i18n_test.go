@@ -89,7 +89,23 @@ func TestOptionalGerman(t *testing.T) {
 	if len(m) != 1 || m[0] != "de:y (a)" {
 		t.Errorf("%v", m) // b n'a pas de de.json : pas exigé
 	}
-	if l := b.Languages(); len(l) != 4 || l[3] != "de" {
-		t.Error(l)
+	if l := b.Languages(); len(l) != 3 {
+		t.Error(l) // b sans de.json : l'allemand n'est pas annoncé
+	}
+}
+
+func TestAvailable(t *testing.T) {
+	if Available("fr") != "fr" || Available("xx") != Fallback {
+		t.Error("Available")
+	}
+	t.Setenv("CASSE_LANG", "de-BE")
+	want := Fallback
+	for _, l := range Default.Languages() {
+		if l == "de" {
+			want = "de"
+		}
+	}
+	if Detect() != want {
+		t.Error(Detect())
 	}
 }

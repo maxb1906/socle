@@ -34,11 +34,12 @@ type Bundle struct {
 	msgs map[string]map[string]string
 	src  map[string]string          // clé → origine (pour diagnostics de complétude)
 	opt  map[string]map[string]bool // origine → langues facultatives chargées
+	orig map[string]bool            // origines chargées
 }
 
 // NewBundle crée un catalogue vide.
 func NewBundle() *Bundle {
-	return &Bundle{msgs: map[string]map[string]string{}, src: map[string]string{}, opt: map[string]map[string]bool{}}
+	return &Bundle{msgs: map[string]map[string]string{}, src: map[string]string{}, opt: map[string]map[string]bool{}, orig: map[string]bool{}}
 }
 
 // Default est le catalogue global, préchargé avec les chaînes communes.
@@ -55,6 +56,7 @@ var Default = func() *Bundle {
 func (b *Bundle) Load(fsys fs.FS, dir, origin string) error {
 	b.mu.Lock()
 	defer b.mu.Unlock()
+	b.orig[origin] = true
 	for _, lang := range append(append([]string{}, Supported...), Optional...) {
 		data, err := fs.ReadFile(fsys, path.Join(dir, lang+".json"))
 		if err != nil {
@@ -208,13 +210,20 @@ func isOptional(l string) bool {
 }
 
 // Languages renvoie les langues disponibles : obligatoires, puis
-// facultatives ayant au moins un catalogue chargé.
+// facultatives fournies par toutes les origines chargées (un outil dont le
+// catalogue propre n'a pas de.json n'annonce pas l'allemand).
 func (b *Bundle) Languages() []string {
 	b.mu.RLock()
 	defer b.mu.RUnlock()
 	out := append([]string{}, Supported...)
 	for _, l := range Optional {
-		if len(b.msgs[l]) > 0 {
+		all := len(b.orig) > 0
+		for o := range b.orig {
+			if !b.opt[o][l] {
+				all = false
+			}
+		}
+		if all {
 			out = append(out, l)
 		}
 	}
@@ -225,13 +234,24 @@ func (b *Bundle) Languages() []string {
 // Windows, LANG/LC_ALL, puis repli.
 func Detect() string {
 	if l := Normalize(os.Getenv("CASSE_LANG")); l != "" {
-		return l
+		return Available(l)
 	}
 	if l := systemLang(); l != "" {
-		return l
+		return Available(l)
 	}
 	for _, v := range []string{"LC_ALL", "LC_MESSAGES", "LANG"} {
 		if l := Normalize(os.Getenv(v)); l != "" {
+			return Available(l)
+		}
+	}
+	return Fallback
+}
+
+// Available renvoie l si le catalogue global l'offre en entier (langue
+// facultative), sinon la langue de repli.
+func Available(l string) string {
+	for _, a := range Default.Languages() {
+		if a == l {
 			return l
 		}
 	}

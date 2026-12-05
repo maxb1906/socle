@@ -148,6 +148,9 @@ var builtins = map[string]builtin{
 			return nil, err
 		}
 		l := i18n.Normalize(a.Lang)
+		if l != "" {
+			l = i18n.Available(l)
+		}
 		if l == "" {
 			return nil, fmt.Errorf("langue non prise en charge : %s", a.Lang)
 		}

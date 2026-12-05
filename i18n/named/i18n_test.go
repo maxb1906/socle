@@ -57,3 +57,12 @@ func TestGerman(t *testing.T) {
 		t.Error("sans catalogue de")
 	}
 }
+
+func TestGermanAllOrNothing(t *testing.T) {
+	common := fstest.MapFS{"fr.json": {Data: []byte(`{"a":"A"}`)}, "en.json": {Data: []byte(`{"a":"A"}`)}, "de.json": {Data: []byte(`{"a":"A de"}`)}}
+	tool := fstest.MapFS{"fr.json": {Data: []byte(`{"b":"B"}`)}, "en.json": {Data: []byte(`{"b":"B en"}`)}}
+	b := MustNew(common, tool)
+	if b.HasLang(DE) || b.CheckComplete() != nil || b.Tf("de", "b") != "B en" {
+		t.Error("outil sans de.json : allemand annoncé ou incomplet")
+	}
+}
