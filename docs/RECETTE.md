@@ -64,3 +64,5 @@
 | DE1 | Windows avec langue d'affichage allemande : lancer la console (fenêtre et `geometre help`) | Interface en allemand sans action ; sélecteur de langue proposant Deutsch | ☐ |
 | DE2 | Profil exécuté en allemand sur un outil **sans** `de.json` (v2.0) et sur Feuillet 2.1 | L'outil sans allemand reçoit `--lang en` (pas de code 7) ; Feuillet reçoit `de` ; synthèse en allemand, parties d'outils en anglais | ☐ |
 | DE3 | Relecture des libellés allemands (console, synthèse PDF, ticket) par un germanophone | Pas de contresens ; libellés non tronqués dans la fenêtre | ☐ |
+| DE4 | Windows en allemand : lancer Rodage, Cadastre, Relevé, Scellé, Jalon, Trousseau (interfaces graphiques) | Interface en allemand d'office (Rodage, Cadastre : détection LANG_GERMAN) ou via le bouton DE ; aucune clé brute affichée | ☐ |
+| DE5 | Profil de console en allemand sur un outil à `replace ../socle` (p. ex. Casse « Impression », Établi « Standardrechner ») | Libellés de profils en allemand ; l'outil reçoit `--lang de` et rend un rapport allemand | ☐ |
