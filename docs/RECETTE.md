@@ -56,3 +56,11 @@
 | DI1 | Release réelle (Casse) : `go run ./tools/distrib -paquet casse -version <v> -sums <SHA256SUMS>` puis `winget validate --manifest …` | Manifeste valide | ☐ |
 | DI2 | `winget install --manifest …` sur VM x64 et ARM64 ; `casse --version` depuis un nouveau terminal | Alias fonctionnel ; `outils\` présent ; `casse-data` créé à côté de l'exe | ☐ |
 | DI3 | `scoop install .\casse.json` ; mise à jour avec une version suivante | `casse-data` conservé (persist) | ☐ |
+
+## Allemand (langue facultative `de`)
+
+| # | Vérification | Attendu | État |
+|---|---|---|---|
+| DE1 | Windows avec langue d'affichage allemande : lancer la console (fenêtre et `geometre help`) | Interface en allemand sans action ; sélecteur de langue proposant Deutsch | ☐ |
+| DE2 | Profil exécuté en allemand sur un outil **sans** `de.json` (v2.0) et sur Feuillet 2.1 | L'outil sans allemand reçoit `--lang en` (pas de code 7) ; Feuillet reçoit `de` ; synthèse en allemand, parties d'outils en anglais | ☐ |
+| DE3 | Relecture des libellés allemands (console, synthèse PDF, ticket) par un germanophone | Pas de contresens ; libellés non tronqués dans la fenêtre | ☐ |
