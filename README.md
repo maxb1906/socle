@@ -16,6 +16,7 @@ Module `github.com/maxb1906/socle/v2` (v2 : réorganisation des suites, décembr
 | [`winutil`](winutil), [`winapi`](winapi), [`winlite`](winlite), [`eventlog`](eventlog), [`discovery`](discovery), [`smbprobe`](smbprobe), [`buildinfo`](buildinfo), [`testbench`](testbench), [`uikit`](uikit) | Windows, journaux d'événements, découverte réseau, négociation SMB, banc de test, interface. |
 | [`crash`](crash) | Rapport local de plantage des outils (panique et erreur fatale), sans télémétrie, joint au dossier d'intervention. |
 | [`vulndb`](vulndb) | Base réduite de vulnérabilités (KEV CISA, plages NVD) embarquée, comparaison de versions, `Match` ; générée au build par `vulndb/gen` / `tools/vulngen` (seul code réseau, jamais dans un outil livré). |
+| [`drawio`](drawio) | Écriture de schémas diagrams.net (`.drawio`, XML non compressé) : `Graph`, `Node`, `Edge`, `Group`, `Write` ; disposition en grille. Partagé par Arpent (`topo --drawio`) et Épure. |
 | [`detect`](detect) | Détecteurs de données personnelles (registre national et IBAN avec contrôle modulo 97, courriel, téléphone) partagés par Feuillet et les audits. |
 
 **Feuillet reste zéro réseau** : `make zeronet` contrôle les paquets du socle qu'il importe.
