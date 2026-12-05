@@ -31,16 +31,17 @@ var ticketWords = map[string][6]string{
 	"fr": {"Statut", "Points d'attention", "Lacunes", "aucun point d'attention", "Rapport", "critiques/élevés"},
 	"nl": {"Status", "Aandachtspunten", "Hiaten", "geen aandachtspunten", "Rapport", "kritiek/hoog"},
 	"en": {"Status", "Findings", "Gaps", "no findings", "Report", "critical/high"},
+	"de": {"Status", "Befunde", "Lücken", "keine Befunde", "Bericht", "kritisch/hoch"},
 }
 
-var statusWords = map[Status][3]string{
-	StatusOK:      {"OK", "OK", "OK"},
-	StatusWarn:    {"avertissements", "waarschuwingen", "warnings"},
-	StatusFail:    {"problèmes", "problemen", "problems"},
-	StatusPartial: {"partiel (interrompu)", "gedeeltelijk (onderbroken)", "partial (interrupted)"},
-	StatusError:   {"erreur d'exécution", "uitvoeringsfout", "execution error"},
-	StatusDenied:  {"droits insuffisants", "onvoldoende rechten", "insufficient rights"},
-	StatusRefused: {"action refusée", "actie geweigerd", "action refused"},
+var statusWords = map[Status][4]string{
+	StatusOK:      {"OK", "OK", "OK", "OK"},
+	StatusWarn:    {"avertissements", "waarschuwingen", "warnings", "Warnungen"},
+	StatusFail:    {"problèmes", "problemen", "problems", "Probleme"},
+	StatusPartial: {"partiel (interrompu)", "gedeeltelijk (onderbroken)", "partial (interrupted)", "teilweise (unterbrochen)"},
+	StatusError:   {"erreur d'exécution", "uitvoeringsfout", "execution error", "Ausführungsfehler"},
+	StatusDenied:  {"droits insuffisants", "onvoldoende rechten", "insufficient rights", "unzureichende Rechte"},
+	StatusRefused: {"action refusée", "actie geweigerd", "action refused", "Aktion abgelehnt"},
 }
 
 // BuildTicket construit un résumé ticket de 5 à 10 lignes depuis un résultat.
@@ -49,7 +50,7 @@ func BuildTicket(r *Result, lang string) []string {
 		lang = "fr"
 	}
 	w := ticketWords[lang]
-	li := map[string]int{"fr": 0, "nl": 1, "en": 2}[lang]
+	li := map[string]int{"fr": 0, "nl": 1, "en": 2, "de": 3}[lang]
 	st := string(r.Status)
 	if sw, ok := statusWords[r.Status]; ok {
 		st = sw[li]

@@ -54,7 +54,7 @@ Schéma : [`suite/schema/manifest.schema.json`](suite/schema/manifest.schema.jso
 
 ```
 <outil> suite run --profile <id> --out <dossier> --data <dossier>
-                  --lang fr|nl|en --report-lang fr|nl|en
+                  --lang fr|nl|en|de --report-lang fr|nl|en|de
                   [--params params.json] [--deadline 600s] [--events ndjson|none] [--run-id <id>]
 ```
 
@@ -130,6 +130,8 @@ Lecture seule par défaut. Toute écriture passe par [`safety`](safety) : **simu
 
 FR / NL / EN partout : catalogues `fr.json`, `nl.json`, `en.json` ([`i18n`](i18n) : variables `fmt`, détection de la langue de Windows ; [`i18n/named`](i18n/named) : variables `{nom}`), tests de complétude (`Missing`, `FormatMismatch`, `CheckComplete`).
 
+**Allemand (DE), facultatif** : un outil qui fournit `de.json` l'annonce dans son manifeste (`"langs": ["de"]`, rempli par `cli` et `app` d'après les catalogues chargés) et accepte `--lang de` / `--report-lang de` ; ses `Text` portent `de` (`suite.T4`). Repli : `de → en → fr` (`Text.In`, `i18n`, `i18n/named`). `suite.ValidLang` accepte `de` ; la console ne transmet `de` qu'à un outil qui l'annonce (`suite.RunLang`), sinon `en`. Un catalogue `de.json` présent doit être complet (même contrôle que NL) ; absent, il n'est pas exigé.
+
 ## 7. Données
 
 Tout dans `<outil>-data/` à côté de l'exe, ou dans `--data` fourni par la console ([`datadir`](datadir) : option `--data`, variable `<OUTIL>_DATA`). Repli sur `%LOCALAPPDATA%\<outil>-data` **seulement** si le support est en lecture seule, puis sur le dossier temporaire. Journal dans `<outil>-data/journal`, cache WebView2 dans `<outil>-data/webview2`, configuration dans `<outil>-data/config.yaml` (clés communes `technician`, `lang`, `report_lang`, `issuer` : paquet [`config`](config)). Rien d'autre dans `%APPDATA%`, `%LOCALAPPDATA%` ou `%ProgramData%`, sauf exception documentée par l'outil (corbeille de Purge sur le volume système, voir son README).
@@ -188,4 +190,4 @@ Le kit vérifie : manifeste valide, contrat 2, sans effet de bord ; **code 7** s
 |---|---|
 | 1 | Géomètre : manifeste, `suite run`, NDJSON, `result.json`, codes 0–4 |
 | 2 | Trois suites : codes 0–8 (usage 3 → 7), FR/NL/EN, `journal`, `ticket`, `reboot_required`, statuts `denied`/`refused`, `link` ; `manifest.json` d'Établi et `report-v1` de Casse absorbés |
-| 2 (ajouts compatibles) | `checks` facultatif dans `result.json` ; lacune `crash` et artefact `plantage.txt` quand l'outil panique ([`crash`](crash)) ; `suite catalog --json` facultatif ; option commune `--data` des outils à commandes (décembre 2026) |
+| 2 (ajouts compatibles) | `checks` facultatif dans `result.json` ; lacune `crash` et artefact `plantage.txt` quand l'outil panique ([`crash`](crash)) ; `suite catalog --json` facultatif ; option commune `--data` des outils à commandes (décembre 2026) ; langue facultative `de` (`Text.de`, `Manifest.langs`) |

@@ -28,7 +28,7 @@ func TestVersionHelpAndUsage(t *testing.T) {
 		t.Errorf("commande inconnue : %d", c)
 	}
 	var out, errb bytes.Buffer
-	if c := run(context.Background(), []string{"--lang", "de", "version"}, nil, &out, &errb); c != 7 {
+	if c := run(context.Background(), []string{"--lang", "es", "version"}, nil, &out, &errb); c != 7 {
 		t.Errorf("langue inconnue : %d", c)
 	}
 }

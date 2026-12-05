@@ -54,6 +54,7 @@ type Job struct {
 	Version  string         `json:"version,omitempty"`
 	SHA256   string         `json:"sha256,omitempty"`
 	Contract string         `json:"contract,omitempty"` // version du contrat de l'outil
+	Langs    []string       `json:"langs,omitempty"`    // langues facultatives annoncées (de)
 
 	State    string        `json:"state"`
 	Status   suite.Status  `json:"status,omitempty"`

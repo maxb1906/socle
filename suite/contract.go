@@ -41,8 +41,29 @@ func ContractAccepted(v string) bool {
 // Languages liste les langues du contrat v2 (interface et rapports).
 var Languages = []string{"fr", "nl", "en"}
 
+// OptionalLanguages : langues facultatives (contrat 2.1). Un outil qui ne les
+// a pas répond en anglais ; la console ne les transmet qu'à un outil qui les
+// annonce (Manifest.Langs).
+var OptionalLanguages = []string{"de"}
+
 // ValidLang indique une langue du contrat.
-func ValidLang(l string) bool { return l == "fr" || l == "nl" || l == "en" }
+func ValidLang(l string) bool { return l == "fr" || l == "nl" || l == "en" || l == "de" }
+
+// RunLang renvoie la langue à transmettre à un outil : lang s'il est
+// obligatoire ou annoncé par l'outil (langs), sinon l'anglais.
+func RunLang(lang string, langs []string) string {
+	for _, l := range Languages {
+		if l == lang {
+			return lang
+		}
+	}
+	for _, l := range langs {
+		if l == lang {
+			return lang
+		}
+	}
+	return "en"
+}
 
 // TicketMin et TicketMax bornent le résumé « ticket » de result.json.
 const (
@@ -220,6 +241,7 @@ type Text struct {
 	FR string `json:"fr"`
 	NL string `json:"nl,omitempty"`
 	EN string `json:"en"`
+	DE string `json:"de,omitempty"` // facultatif (contrat 2.1)
 }
 
 // T construit un Text français/anglais.
@@ -228,12 +250,19 @@ func T(fr, en string) Text { return Text{FR: fr, EN: en} }
 // T3 construit un Text dans les trois langues.
 func T3(fr, nl, en string) Text { return Text{FR: fr, NL: nl, EN: en} }
 
-// In rend le texte dans la langue demandée (nl → en → fr ; en → fr).
+// T4 construit un Text dans les quatre langues.
+func T4(fr, nl, en, de string) Text { return Text{FR: fr, NL: nl, EN: en, DE: de} }
+
+// In rend le texte dans la langue demandée (nl → en → fr ; de → en → fr ;
+// en → fr).
 func (t Text) In(lang string) string {
 	if lang == "nl" && t.NL != "" {
 		return t.NL
 	}
-	if (lang == "en" || lang == "nl") && t.EN != "" {
+	if lang == "de" && t.DE != "" {
+		return t.DE
+	}
+	if (lang == "en" || lang == "nl" || lang == "de") && t.EN != "" {
 		return t.EN
 	}
 	if t.FR != "" {
@@ -243,7 +272,7 @@ func (t Text) In(lang string) string {
 }
 
 // IsZero indique un texte vide dans toutes les langues.
-func (t Text) IsZero() bool { return t.FR == "" && t.EN == "" && t.NL == "" }
+func (t Text) IsZero() bool { return t.FR == "" && t.EN == "" && t.NL == "" && t.DE == "" }
 
 // Profile est un profil d'exécution annoncé par le manifeste.
 type Profile struct {
@@ -269,6 +298,9 @@ type Manifest struct {
 	Scope    Scope     `json:"scope"`
 	Profiles []Profile `json:"profiles"`
 	Outputs  []string  `json:"outputs"` // formats natifs produits : html, md, json, pdf, csv…
+	// Langs : langues facultatives prises en charge en plus de fr, nl, en
+	// (contrat 2.1 : « de »).
+	Langs []string `json:"langs,omitempty"`
 }
 
 // Profile renvoie le profil id (nil s'il n'existe pas).

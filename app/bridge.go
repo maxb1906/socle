@@ -138,7 +138,7 @@ var builtins = map[string]builtin{
 		si := winapi.System()
 		return map[string]any{
 			"tool": b.Tool.ID, "suite": b.Tool.Suite, "title": c.T(b.Tool.TitleKey),
-			"build": bi, "lang": c.L.Lang, "langs": i18n.Supported, "offline": b.Tool.Offline,
+			"build": bi, "lang": c.L.Lang, "langs": i18n.Default.Languages(), "offline": b.Tool.Offline,
 			"system": si, "messages": i18n.Default.Messages(c.L.Lang), "journal": b.Journal.Path(),
 		}, nil
 	},

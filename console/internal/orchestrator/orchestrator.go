@@ -291,6 +291,9 @@ func (o *Orchestrator) runJob(ctx context.Context, pl *Plan, m *Machine, s Sessi
 	if tool.Manifest != nil && tool.Manifest.Contract != "" {
 		j.Contract = tool.Manifest.Contract
 	}
+	if tool.Manifest != nil {
+		j.Langs = tool.Manifest.Langs
+	}
 	var tp *suite.Profile
 	if tool.Manifest != nil {
 		tp = tool.Manifest.Profile(j.Step.Profile)
@@ -392,7 +395,7 @@ func (o *Orchestrator) collect(ctx context.Context, j *Job, exit int, runErr err
 
 // args construit la ligne de commande « suite run » d'une étape.
 func (o *Orchestrator) args(pl *Plan, j *Job) ([]string, error) {
-	args := []string{"suite", "run", "--profile", j.Step.Profile, "--lang", ToolLang(j.Contract, pl.Lang), "--report-lang", ToolLang(j.Contract, pl.ReportLang),
+	args := []string{"suite", "run", "--profile", j.Step.Profile, "--lang", ToolLang(j.Contract, pl.Lang, j.Langs...), "--report-lang", ToolLang(j.Contract, pl.ReportLang, j.Langs...),
 		"--deadline", j.Deadline.String(), "--events", "ndjson", "--run-id", pl.RunID}
 	if len(j.Params) > 0 {
 		args = append(args, "--params", "{{params}}")
@@ -446,11 +449,13 @@ func (o *Orchestrator) params(pl *Plan, j *Job, tp *suite.Profile) map[string]an
 
 // ToolLang adapte la langue transmise à un outil : un outil au contrat 1 ne
 // connaît que fr et en (néerlandais → anglais, comme le repli des textes).
-func ToolLang(contract, lang string) string {
+// L'allemand (facultatif, contrat 2.1) n'est transmis qu'à un outil qui
+// l'annonce (langs) ; sinon l'outil répond en anglais.
+func ToolLang(contract, lang string, langs ...string) string {
 	if contract == "1" && lang == "nl" {
 		return "en"
 	}
-	return lang
+	return suite.RunLang(lang, langs)
 }
 
 // OutputToken désigne, dans un paramètre d'étape, le dossier de sortie d'une

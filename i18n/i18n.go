@@ -18,6 +18,10 @@ import (
 // Supported liste les langues prises en charge, dans l'ordre d'affichage.
 var Supported = []string{"fr", "nl", "en"}
 
+// Optional liste les langues facultatives : chargées si le catalogue existe,
+// sinon repli anglais (allemand : de → en).
+var Optional = []string{"de"}
+
 // Fallback est la langue de repli.
 const Fallback = "en"
 
@@ -28,12 +32,13 @@ var commonFS embed.FS
 type Bundle struct {
 	mu   sync.RWMutex
 	msgs map[string]map[string]string
-	src  map[string]string // clé → origine (pour diagnostics de complétude)
+	src  map[string]string          // clé → origine (pour diagnostics de complétude)
+	opt  map[string]map[string]bool // origine → langues facultatives chargées
 }
 
 // NewBundle crée un catalogue vide.
 func NewBundle() *Bundle {
-	return &Bundle{msgs: map[string]map[string]string{}, src: map[string]string{}}
+	return &Bundle{msgs: map[string]map[string]string{}, src: map[string]string{}, opt: map[string]map[string]bool{}}
 }
 
 // Default est le catalogue global, préchargé avec les chaînes communes.
@@ -50,10 +55,19 @@ var Default = func() *Bundle {
 func (b *Bundle) Load(fsys fs.FS, dir, origin string) error {
 	b.mu.Lock()
 	defer b.mu.Unlock()
-	for _, lang := range Supported {
+	for _, lang := range append(append([]string{}, Supported...), Optional...) {
 		data, err := fs.ReadFile(fsys, path.Join(dir, lang+".json"))
 		if err != nil {
+			if isOptional(lang) {
+				continue
+			}
 			return fmt.Errorf("i18n %s: %w", origin, err)
+		}
+		if isOptional(lang) {
+			if b.opt[origin] == nil {
+				b.opt[origin] = map[string]bool{}
+			}
+			b.opt[origin][lang] = true
 		}
 		var m map[string]string
 		if err := json.Unmarshal(data, &m); err != nil {
@@ -124,7 +138,10 @@ func (b *Bundle) Missing() []string {
 	}
 	var miss []string
 	for k := range all {
-		for _, l := range Supported {
+		for _, l := range append(append([]string{}, Supported...), Optional...) {
+			if isOptional(l) && !b.opt[b.src[k]][l] {
+				continue // catalogue facultatif absent pour cette origine : repli
+			}
 			if v, ok := b.msgs[l][k]; !ok || strings.TrimSpace(v) == "" {
 				miss = append(miss, l+":"+k+" ("+b.src[k]+")")
 			}
@@ -141,7 +158,7 @@ func (b *Bundle) FormatMismatch() []string {
 	var bad []string
 	for k, ref := range b.msgs[Fallback] {
 		n := countVerbs(ref)
-		for _, l := range Supported {
+		for _, l := range append(append([]string{}, Supported...), Optional...) {
 			if v, ok := b.msgs[l][k]; ok && countVerbs(v) != n {
 				bad = append(bad, l+":"+k)
 			}
@@ -173,12 +190,35 @@ func Normalize(s string) string {
 		return ""
 	}
 	p := s[:2]
-	for _, l := range Supported {
+	for _, l := range append(append([]string{}, Supported...), Optional...) {
 		if p == l {
 			return l
 		}
 	}
 	return ""
+}
+
+func isOptional(l string) bool {
+	for _, o := range Optional {
+		if o == l {
+			return true
+		}
+	}
+	return false
+}
+
+// Languages renvoie les langues disponibles : obligatoires, puis
+// facultatives ayant au moins un catalogue chargé.
+func (b *Bundle) Languages() []string {
+	b.mu.RLock()
+	defer b.mu.RUnlock()
+	out := append([]string{}, Supported...)
+	for _, l := range Optional {
+		if len(b.msgs[l]) > 0 {
+			out = append(out, l)
+		}
+	}
+	return out
 }
 
 // Detect choisit la langue : variable CASSE_LANG, langue de l'interface

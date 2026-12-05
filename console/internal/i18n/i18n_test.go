@@ -59,7 +59,7 @@ func TestUsedKeysExist(t *testing.T) {
 }
 
 func TestNorm(t *testing.T) {
-	for in, want := range map[string]string{"fr-BE": FR, "en_US.UTF-8": EN, "de": "", "": ""} {
+	for in, want := range map[string]string{"fr-BE": FR, "en_US.UTF-8": EN, "de-BE": DE, "es": "", "": ""} {
 		if Norm(in) != want {
 			t.Errorf("%q → %q", in, Norm(in))
 		}

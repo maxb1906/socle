@@ -56,6 +56,12 @@ func (s suiteTool) Manifest() suite.Manifest {
 	for _, p := range s.t.Contract.Profiles {
 		m.Profiles = append(m.Profiles, p.Profile)
 	}
+	for _, l := range i18n.Default.Languages() {
+		if !suite.ValidLang(l) || l == "fr" || l == "nl" || l == "en" {
+			continue
+		}
+		m.Langs = append(m.Langs, l)
+	}
 	return m
 }
 

@@ -42,7 +42,7 @@ func TestTAndFallback(t *testing.T) {
 }
 
 func TestNormalize(t *testing.T) {
-	for in, want := range map[string]string{"fr-BE": "fr", "nl_BE.UTF-8": "nl", "EN": "en", "de": "", "": ""} {
+	for in, want := range map[string]string{"fr-BE": "fr", "nl_BE.UTF-8": "nl", "EN": "en", "de-BE": "de", "es": "", "": ""} {
 		if got := Normalize(in); got != want {
 			t.Errorf("%q→%q", in, got)
 		}
@@ -66,5 +66,30 @@ func TestRecorder(t *testing.T) {
 	}
 	if got, ok := rec.Translate(b, "texte libre", "en"); ok || got != "texte libre" {
 		t.Fatal(got, ok)
+	}
+}
+
+func TestOptionalGerman(t *testing.T) {
+	b := NewBundle()
+	fsys := fstest.MapFS{
+		"a/fr.json": {Data: []byte(`{"x":"X %d","y":"Y"}`)}, "a/nl.json": {Data: []byte(`{"x":"X %d","y":"Y"}`)},
+		"a/en.json": {Data: []byte(`{"x":"X %d en","y":"Y en"}`)}, "a/de.json": {Data: []byte(`{"x":"X %d de"}`)},
+		"b/fr.json": {Data: []byte(`{"z":"Z"}`)}, "b/nl.json": {Data: []byte(`{"z":"Z"}`)}, "b/en.json": {Data: []byte(`{"z":"Z en"}`)},
+	}
+	if err := b.Load(fsys, "a", "a"); err != nil {
+		t.Fatal(err)
+	}
+	if err := b.Load(fsys, "b", "b"); err != nil {
+		t.Fatal(err)
+	}
+	if b.T("de", "x", 2) != "X 2 de" || b.T("de", "y") != "Y en" || b.T("de", "z") != "Z en" {
+		t.Error(b.T("de", "x", 2), b.T("de", "y"))
+	}
+	m := b.Missing()
+	if len(m) != 1 || m[0] != "de:y (a)" {
+		t.Errorf("%v", m) // b n'a pas de de.json : pas exigé
+	}
+	if l := b.Languages(); len(l) != 4 || l[3] != "de" {
+		t.Error(l)
 	}
 }

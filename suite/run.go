@@ -176,9 +176,9 @@ func parseRun(args []string, m *Manifest, stderr io.Writer) (*Request, bool, err
 	case *data == "":
 		return nil, false, usageError{"--data is required"}
 	case !ValidLang(*lang):
-		return nil, false, usageError{"--lang must be fr, nl or en"}
+		return nil, false, usageError{"--lang must be fr, nl, en or de"}
 	case *reportLang != "" && !ValidLang(*reportLang):
-		return nil, false, usageError{"--report-lang must be fr, nl or en"}
+		return nil, false, usageError{"--report-lang must be fr, nl, en or de"}
 	case *events != "ndjson" && *events != "none":
 		return nil, false, usageError{"--events must be ndjson or none"}
 	case *deadline < 0:

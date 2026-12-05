@@ -19,6 +19,7 @@ const (
 	FR = "fr"
 	NL = "nl"
 	EN = "en"
+	DE = "de" // facultative : repli de → en → fr
 )
 
 // Bundle et Translator du module commun.
@@ -73,6 +74,8 @@ func Norm(lang string) string {
 		return NL
 	case strings.HasPrefix(l, "en"):
 		return EN
+	case strings.HasPrefix(l, "de"):
+		return DE
 	}
 	return ""
 }

@@ -595,7 +595,7 @@ func (t *Tool) Contract() Info {
 		Flags:     []string{"--json", "--out", "--profile", "--dry-run", "--apply", "--lang", "--quiet", "--data"},
 		ExitCodes: ExitCodeDescriptions,
 		Outputs:   []string{ResultFile, ReportFile, MarkdownFile, ArtefactsDir + "/"},
-		Langs:     i18n.Langs,
+		Langs:     append(append([]string{}, i18n.Langs...), optionalLangs(t.Bundle)...),
 	}
 	for _, c := range t.Commands {
 		info.Commands = append(info.Commands, CommandInfo{Name: c.Name, Desc: c.Desc, Risk: c.Risk, Writes: c.Writes, Admin: c.Admin, Args: c.Args, Flags: c.Flags, Output: c.Output})

@@ -54,7 +54,22 @@ func (s suiteTool) Manifest() suite.Manifest {
 			m.Profiles = append(m.Profiles, p.Profile)
 		}
 	}
+	m.Langs = optionalLangs(s.t.Bundle)
 	return m
+}
+
+// optionalLangs : langues facultatives dont l'outil a un catalogue.
+func optionalLangs(b *i18n.Bundle) []string {
+	if b == nil {
+		return nil
+	}
+	var out []string
+	for _, l := range suite.OptionalLanguages {
+		if b.HasLang(l) {
+			out = append(out, l)
+		}
+	}
+	return out
 }
 
 func (s suiteTool) Run(ctx context.Context, req *suite.Request, em *suite.Emitter) (*suite.Result, error) {

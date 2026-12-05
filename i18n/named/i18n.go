@@ -27,6 +27,7 @@ const (
 	FR = "fr"
 	NL = "nl"
 	EN = "en"
+	DE = "de" // facultative (contrat 2.1) : repli de → en → fr
 )
 
 // Langs liste les langues du contrat v2, dans l'ordre d'affichage.
@@ -40,8 +41,21 @@ func Normalize(lang string) string {
 		return EN
 	case strings.HasPrefix(l, "nl"):
 		return NL
+	case strings.HasPrefix(l, "de"):
+		return DE
 	}
 	return FR
+}
+
+// chain renvoie l'ordre de recherche d'une langue.
+func chain(lang string) []string {
+	switch lang {
+	case DE:
+		return []string{DE, EN, FR}
+	case FR:
+		return []string{FR}
+	}
+	return []string{lang, FR}
 }
 
 // Fallback est la langue utilisée quand une clé manque dans la langue demandée.
@@ -115,7 +129,14 @@ func (b *Bundle) Keys(lang string) []string {
 // Translator renvoie un traducteur pour lang (langue de repli si absente).
 func (b *Bundle) Translator(lang string) *Translator {
 	if !b.HasLang(lang) {
-		lang = Fallback
+		lang = Normalize(lang)
+	}
+	if !b.HasLang(lang) {
+		if lang == DE && b.HasLang(EN) {
+			lang = EN
+		} else {
+			lang = Fallback
+		}
 	}
 	return &Translator{bundle: b, lang: lang}
 }
@@ -124,11 +145,11 @@ func (b *Bundle) Translator(lang string) *Translator {
 // (pour une interface graphique).
 func (b *Bundle) Catalog(lang string) map[string]string {
 	out := make(map[string]string, len(b.catalogs[Fallback]))
-	for k, v := range b.catalogs[Fallback] {
-		out[k] = v
-	}
-	for k, v := range b.catalogs[lang] {
-		out[k] = v
+	c := chain(lang)
+	for i := len(c) - 1; i >= 0; i-- {
+		for k, v := range b.catalogs[c[i]] {
+			out[k] = v
+		}
 	}
 	return out
 }
@@ -171,11 +192,14 @@ func (t *Translator) N(key string, args ...any) string {
 }
 
 func (t *Translator) raw(key string) string {
-	if msg, ok := t.bundle.catalogs[t.lang][key]; ok {
-		return msg
-	}
-	if msg, ok := t.bundle.catalogs[Fallback][key]; ok {
-		return msg
+	return t.bundle.lookup(t.lang, key)
+}
+
+func (b *Bundle) lookup(lang, key string) string {
+	for _, l := range chain(lang) {
+		if msg, ok := b.catalogs[l][key]; ok {
+			return msg
+		}
 	}
 	return key
 }
@@ -247,10 +271,10 @@ func sameVars(a, b string) bool {
 func New(sources ...fs.FS) (*Bundle, error) {
 	b := &Bundle{catalogs: map[string]map[string]string{FR: {}, EN: {}}}
 	for _, src := range sources {
-		for _, lang := range Langs {
+		for _, lang := range append(append([]string{}, Langs...), DE) {
 			data, err := fs.ReadFile(src, lang+".json")
 			if err != nil {
-				if lang == NL {
+				if lang == NL || lang == DE {
 					continue
 				}
 				return nil, fmt.Errorf("catalogue %s : %w", lang, err)
@@ -294,20 +318,16 @@ func (b *Bundle) T(lang, key string) string { return b.Tf(lang, key) }
 // Tf traduit une clé et remplace les variables, passées par paires
 // nom, valeur : Tf("fr", "boot.slow", "nom", "Spooler", "s", 12).
 func (b *Bundle) Tf(lang, key string, kv ...any) string {
-	lang = Normalize(lang)
-	msg, ok := b.catalogs[lang][key]
-	if !ok {
-		msg, ok = b.catalogs[FR][key]
-	}
-	if !ok {
-		msg = key
-	}
-	return Format(msg, Pairs(kv...))
+	return Format(b.lookup(Normalize(lang), key), Pairs(kv...))
 }
 
 // Text rend une clé dans les trois langues du contrat.
 func (b *Bundle) Text(key string, kv ...any) suite.Text {
-	return suite.Text{FR: b.Tf(FR, key, kv...), NL: b.Tf(NL, key, kv...), EN: b.Tf(EN, key, kv...)}
+	t := suite.Text{FR: b.Tf(FR, key, kv...), NL: b.Tf(NL, key, kv...), EN: b.Tf(EN, key, kv...)}
+	if b.HasLang(DE) {
+		t.DE = b.Tf(DE, key, kv...)
+	}
+	return t
 }
 
 // Messages renvoie le catalogue complet d'une langue (pour le front),
