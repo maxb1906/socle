@@ -1,0 +1,12 @@
+# Correspondance calibre → CyFun 2023 (proposition du lot geometre, 04/12/2026, intégrée par le lot socle).
+# constat : identifiant de constat de result.json (motif « * » accepté) ; exigences : identifiants du référentiel.
+outil: calibre
+referentiel: cyfun-2023
+regles:
+  - {constat: "calibre.admin.*", exigences: [PR.AC-3, PR.AC-5, PR.PT-3]}
+  - {constat: "calibre.rule.*", exigences: [PR.AC-5, PR.PT-4]}
+  - {constat: "calibre.snmp.*", exigences: [PR.AC-1, PR.PT-3]}
+  - {constat: "calibre.user.*", exigences: [PR.AC-1, PR.AC-7]}
+  - {constat: "calibre.log.no_remote", exigences: [PR.PT-1, DE.CM-1]}
+  - {constat: "calibre.ntp.missing", exigences: [PR.PT-1]}
+  - {constat: "calibre.fw.*", exigences: [ID.AM-2, PR.IP-12]}

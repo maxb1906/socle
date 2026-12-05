@@ -1,0 +1,10 @@
+# Correspondance girouette → CyFun 2023 (proposition du lot geometre, 04/12/2026, intégrée par le lot socle).
+# constat : identifiant de constat de result.json (motif « * » accepté) ; exigences : identifiants du référentiel.
+outil: girouette
+referentiel: cyfun-2023
+regles:
+  - {constat: "girouette.net.*", exigences: [PR.AC-5, PR.DS-2]}
+  - {constat: "girouette.rogue.*", exigences: [DE.CM-7, ID.AM-1]}
+  - {constat: "girouette.channel.*", exigences: [PR.DS-4]}
+  - {constat: "girouette.profile.*", exigences: [PR.AC-3, PR.IP-1]}
+  - {constat: "girouette.nearby.weak", exigences: [ID.RA-1]}

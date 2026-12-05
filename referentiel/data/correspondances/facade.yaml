@@ -1,0 +1,18 @@
+# Correspondance facade → CyFun 2023 (proposition du lot geometre, 04/12/2026, intégrée par le lot socle).
+# constat : identifiant de constat de result.json (motif « * » accepté) ; exigences : identifiants du référentiel.
+outil: facade
+referentiel: cyfun-2023
+regles:
+  - {constat: "facade.spf.*", exigences: [PR.DS-5, PR.IP-1]}
+  - {constat: "facade.dmarc.*", exigences: [PR.DS-5, DE.CM-1]}
+  - {constat: "facade.dkim.notfound", exigences: [PR.DS-6]}
+  - {constat: "facade.mail.nomx", exigences: [PR.DS-5]}
+  - {constat: "facade.mtasts.*", exigences: [PR.DS-2]}
+  - {constat: "facade.tlsrpt.missing", exigences: [DE.CM-1]}
+  - {constat: "facade.dnssec.off", exigences: [PR.DS-6]}
+  - {constat: "facade.caa.missing", exigences: [PR.IP-1]}
+  - {constat: "facade.cname.dangling", exigences: [ID.AM-2, PR.IP-1]}
+  - {constat: "facade.domain.nxdomain", exigences: [ID.AM-2]}
+  - {constat: "facade.port.*", exigences: [PR.AC-3, PR.AC-5, PR.PT-3]}
+  - {constat: "facade.target.unresolved", exigences: [ID.AM-1]}
+  - {constat: "facade.tls.*", exigences: [PR.DS-2]}

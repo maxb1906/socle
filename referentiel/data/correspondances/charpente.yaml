@@ -1,0 +1,14 @@
+# Correspondance charpente → CyFun 2023 (proposition du lot geometre, 04/12/2026, intégrée par le lot socle).
+# constat : identifiant de constat de result.json (motif « * » accepté) ; exigences : identifiants du référentiel.
+outil: charpente
+referentiel: cyfun-2023
+regles:
+  - {constat: "charpente.snapshot.old", exigences: [PR.IP-4]}
+  - {constat: "charpente.storage.*", exigences: [PR.DS-4]}
+  - {constat: "charpente.dhcp.*", exigences: [PR.DS-4]}
+  - {constat: "charpente.sql.eol", exigences: [ID.AM-2, PR.IP-12]}
+  - {constat: "charpente.hypervisor.eol", exigences: [ID.AM-2, PR.IP-12]}
+  - {constat: "charpente.hyperv.config_old", exigences: [PR.IP-1]}
+  - {constat: "charpente.sql.mixed_auth", exigences: [PR.AC-1]}
+  - {constat: "charpente.sql.localsystem", exigences: [PR.AC-4]}
+  - {constat: "charpente.dns.*", exigences: [PR.AC-5, PR.DS-5]}

@@ -1,0 +1,6 @@
+# Correspondance epure → CyFun 2023 (proposition du lot geometre, 04/12/2026, intégrée par le lot socle).
+# constat : identifiant de constat de result.json (motif « * » accepté) ; exigences : identifiants du référentiel.
+outil: epure
+referentiel: cyfun-2023
+regles:
+  - {constat: "epure.coverage.unaudited", exigences: [ID.AM-1, ID.AM-2]}
