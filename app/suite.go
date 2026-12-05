@@ -7,6 +7,7 @@ import (
 	"io"
 	"os"
 	"path/filepath"
+	"slices"
 
 	"github.com/maxb1906/socle/v2/buildinfo"
 	"github.com/maxb1906/socle/v2/i18n"
@@ -137,11 +138,15 @@ func (s suiteTool) Run(ctx context.Context, req *suite.Request, em *suite.Emitte
 	if err := r.SaveFiles(filepath.Join(req.Out, SuiteReportJSON), filepath.Join(req.Out, SuiteReportHTML), filepath.Join(req.Out, SuiteTicket)); err != nil {
 		return nil, err
 	}
+	de := slices.Contains(i18n.Default.Languages(), "de")
 	tr := func(text string) suite.Text {
 		t := suite.Text{}
 		t.FR, _ = rec.Translate(i18n.Default, text, "fr")
 		t.NL, _ = rec.Translate(i18n.Default, text, "nl")
 		t.EN, _ = rec.Translate(i18n.Default, text, "en")
+		if de {
+			t.DE, _ = rec.Translate(i18n.Default, text, "de")
+		}
 		return t
 	}
 	res := r.ToResult(tr)
