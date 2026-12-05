@@ -43,7 +43,7 @@
   "report.signature": "Signature",
   "report.date": "Date",
   "report.reboot": "A restart of the computer is required.",
-  "cli.usage": "Usage: {tool} <command> [--json] [--out <folder>] [--profile <file>] [--dry-run|--apply] [--lang fr|nl|en] [--quiet] [--data <folder>]\n       {tool} --contract\n       {tool} suite info --json | suite run …   (suite consoles)\n       {tool}            (no argument: graphical interface)",
+  "cli.usage": "Usage: {tool} <command> [--json] [--out <folder>] [--profile <file>] [--dry-run|--apply] [--lang fr|nl|en|de] [--quiet] [--data <folder>]\n       {tool} --contract\n       {tool} suite info --json | suite run …   (suite consoles)\n       {tool}            (no argument: graphical interface)",
   "cli.commands": "Commands:",
   "cli.common_flags": "Common options:",
   "cli.unknown_command": "unknown command: {cmd}",
